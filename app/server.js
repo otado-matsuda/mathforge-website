@@ -64,18 +64,25 @@ function sendError(res, status, message) {
   res.end(message);
 }
 
-/** Resolve a URL path inside ROOT safely (no path traversal). */
-function resolvePath(urlPath) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
-  } catch {
-    return null;
-  }
-  if (decoded.includes('\0')) return null;
-  const resolved = path.normalize(path.join(ROOT, decoded));
+/** Resolve a decoded URL pathname inside ROOT safely (no path traversal). */
+function resolvePath(pathname) {
+  const resolved = path.normalize(path.join(ROOT, pathname));
   if (resolved !== ROOT && !resolved.startsWith(ROOT + path.sep)) return null;
   return resolved;
+}
+
+// Hosting panels may mount this app under a subfolder (e.g. /app) and forward
+// the full URL path; fall back to the path without that mount prefix.
+const MOUNT_PREFIX = '/' + path.basename(__dirname);
+
+function statFile(base) {
+  let filePath = base;
+  let stat = statOrNull(filePath);
+  if (stat && stat.isDirectory()) {
+    filePath = path.join(filePath, 'index.html');
+    stat = statOrNull(filePath);
+  }
+  return stat ? filePath : null;
 }
 
 function statOrNull(filePath) {
@@ -102,29 +109,38 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let filePath = resolvePath(req.url || '/');
-  if (!filePath) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
+  } catch {
+    sendError(res, 403, 'Forbidden');
+    return;
+  }
+  if (pathname.includes('\0')) {
     sendError(res, 403, 'Forbidden');
     return;
   }
 
-  let stat = statOrNull(filePath);
-  if (stat && stat.isDirectory()) {
-    filePath = path.join(filePath, 'index.html');
-    stat = statOrNull(filePath);
+  const base = resolvePath(pathname);
+  if (!base) {
+    sendError(res, 403, 'Forbidden');
+    return;
   }
 
-  if (!stat) {
-    // SPA fallback: extension-less routes serve the app shell.
-    if (!path.extname(filePath)) {
-      filePath = path.join(ROOT, 'index.html');
-      stat = statOrNull(filePath);
-    }
-    if (!stat) {
-      sendError(res, 404, 'Not found');
-      return;
-    }
+  let filePath = statFile(base);
+  if (!filePath && (pathname === MOUNT_PREFIX || pathname.startsWith(MOUNT_PREFIX + '/'))) {
+    const alt = resolvePath(pathname.slice(MOUNT_PREFIX.length) || '/');
+    if (alt) filePath = statFile(alt);
   }
+  if (!filePath && !path.extname(pathname)) {
+    // SPA fallback: extension-less routes serve the app shell.
+    filePath = statFile(ROOT);
+  }
+  if (!filePath) {
+    sendError(res, 404, 'Not found');
+    return;
+  }
+  const stat = statOrNull(filePath);
 
   const ext = path.extname(filePath).toLowerCase();
   const type = MIME[ext] || 'application/octet-stream';

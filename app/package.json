@@ -1,0 +1,8 @@
+{
+  "name": "mathforge-app",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

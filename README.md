@@ -31,8 +31,29 @@ npm install     # install dependencies
 npm run dev     # start the development server
 npm run build   # production build
 npm run preview # preview the production build
+npm start       # serve the production build with server.js (zero-dependency)
 npm test        # engine smoke tests (parser, numerics, symbolic, scientific)
 ```
+
+## Deployment
+
+The build output (`dist/`) is a fully static site — upload it to any web host.
+
+**Shared hosting with a Node.js app panel** (e.g. SmarterASP.NET "Application & Runtime"):
+
+1. Run `npm run build` locally.
+2. Upload `server.js` and the **contents of `dist/`** into the same folder
+   (or upload `server.js` next to the whole `dist/` folder — both layouts work).
+3. In the panel: **Enable Node.JS**, set the startup file to `server.js`, save.
+
+`server.js` is a zero-dependency static server (Node.js standard library only —
+no `npm install` needed on the host). It reads the port from `process.env.PORT`,
+serves correct MIME types, enables gzip and falls back to `index.html` for
+app routes.
+
+**Plain static hosting** (no Node.js): upload the contents of `dist/` and set
+`index.html` as the default document. The app uses hash-based routing, so no
+URL rewrite rules are required.
 
 ## Structure
 

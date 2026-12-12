@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT || process.env.HTTP_PLATFORM_PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 const distDir = path.join(__dirname, 'dist');

@@ -5,7 +5,7 @@
   "description": "MathForge — a premium bilingual mathematical platform for students and educators.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-server.mjs",
     "preview": "vite preview",
     "start": "node server.js",
     "test": "node scripts/engine-smoke.mjs"

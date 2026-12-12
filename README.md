@@ -41,18 +41,20 @@ The build output (`dist/`) is a fully static site — upload it to any web host.
 
 **Shared hosting with a Node.js app panel** (e.g. SmarterASP.NET "Application & Runtime"):
 
-1. Run `npm run build` locally.
-2. Upload `server.js` and the **contents of `dist/`** into the same folder
-   (or upload `server.js` next to the whole `dist/` folder — both layouts work).
+1. Run `npm run build` locally, or let the host's GitHub Deploy build the repo.
+2. The Node.js app lives in the `app/` folder (`app/server.js`); the build
+   output (`dist/`) sits next to it. With GitHub Deploy both are placed
+   automatically.
 3. In the panel: **Enable Node.JS**, then **Create NodeJS Application** with:
-   - *Choose application folder*: `/` (the folder containing `server.js` and `dist/`)
+   - *Choose application folder*: `/app`
    - *Node.JS Module*: `Node.JS + httpPlatform`
    - *Application startup file*: `server.js`
 
-`server.js` is a zero-dependency static server (Node.js standard library only —
+`app/server.js` is a zero-dependency static server (Node.js standard library only —
 no `npm install` needed on the host). It reads the port from `process.env.PORT`
-or `process.env.HTTP_PLATFORM_PORT` (IIS httpPlatform), serves correct MIME
-types, enables gzip and falls back to `index.html` for app routes.
+or `process.env.HTTP_PLATFORM_PORT` (IIS httpPlatform), finds the built site in
+`../dist`, `./dist` or its own folder, serves correct MIME types, enables gzip
+and falls back to `index.html` for app routes.
 
 **Plain static hosting** (no Node.js): upload the contents of `dist/` and set
 `index.html` as the default document. The app uses hash-based routing, so no

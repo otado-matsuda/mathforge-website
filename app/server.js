@@ -6,9 +6,11 @@
  * (e.g. "Application & Runtime → Node.js App"): set the startup file to
  * `server.js` and it serves the built site.
  *
- *   - Reads the port from process.env.PORT (falls back to 3000)
- *   - Serves ./dist when present (repo layout), otherwise the folder
- *     that contains this file (when server.js sits next to the build)
+ *   - Reads the port from process.env.PORT or process.env.HTTP_PLATFORM_PORT
+ *     (IIS httpPlatform), falling back to 3000
+ *   - Locates the built site in ./dist, ../dist (app/ next to the build
+ *     output), or the folder that contains this file (server.js placed
+ *     inside the built files)
  *   - Correct MIME types, SPA fallback, gzip for text assets,
  *     path-traversal protection
  *   - No npm install required — Node.js standard library only
@@ -25,8 +27,12 @@ const zlib = require('zlib');
 const PORT = Number(process.env.PORT || process.env.HTTP_PLATFORM_PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
-const distDir = path.join(__dirname, 'dist');
-const ROOT = fs.existsSync(path.join(distDir, 'index.html')) ? distDir : __dirname;
+const candidates = [
+  path.join(__dirname, 'dist'),
+  path.join(__dirname, '..', 'dist'),
+  __dirname,
+];
+const ROOT = candidates.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) || __dirname;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

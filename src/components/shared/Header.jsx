@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { themePreviews } from '../../utils/themePreviews.js';
+import { scrollToSection } from '../../utils/scroll.js';
 
 /**
  * Global navigation header, shared by every page.
@@ -14,14 +15,13 @@ export default function Header() {
   const { t, lang, setLang, languages } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
   // Close the menu whenever the route changes.
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname, location.hash]);
+  }, [navigate]);
 
   // Escape closes the menu; focus is kept inside the panel while open.
   useEffect(() => {
@@ -39,19 +39,19 @@ export default function Header() {
   }, [menuOpen]);
 
   const navItems = [
-    { key: 'home', to: '/' },
-    { key: 'tools', to: '/#tools' },
-    { key: 'features', to: '/#features' },
-    { key: 'about', to: '/#about' },
+    { key: 'home', section: null },
+    { key: 'tools', section: 'tools' },
+    { key: 'features', section: 'features' },
+    { key: 'about', section: 'about' },
   ];
 
-  const handleNav = (e, to) => {
-    // Section links: scroll smoothly when already on the landing page.
-    if (to.startsWith('/#') && location.pathname === '/') {
-      e.preventDefault();
-      const id = to.slice(2);
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.replaceState(null, '', to);
+  const handleNav = (e, item) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    if (item.section) {
+      scrollToSection(navigate, item.section);
+    } else {
+      navigate('/');
     }
   };
 
@@ -68,9 +68,9 @@ export default function Header() {
             {navItems.map((item) => (
               <Link
                 key={item.key}
-                to={item.to}
+                to="/"
                 className="nav-link"
-                onClick={(e) => handleNav(e, item.to)}
+                onClick={(e) => handleNav(e, item)}
               >
                 {t(`nav.${item.key}`)}
               </Link>
@@ -137,13 +137,9 @@ export default function Header() {
           {navItems.map((item) => (
             <Link
               key={item.key}
-              to={item.to}
+              to="/"
               className="menu-nav-link"
-              onClick={(e) => {
-                handleNav(e, item.to);
-                setMenuOpen(false);
-                if (!item.to.startsWith('/#')) navigate(item.to);
-              }}
+              onClick={(e) => handleNav(e, item)}
             >
               {t(`nav.${item.key}`)}
             </Link>

@@ -8,14 +8,134 @@
       content="MathForge — a premium mathematical workspace: graphing calculator, scientific calculator and interactive mathematics for students and educators."
     />
     <meta name="theme-color" content="#090B0E" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
     <title>MathForge — Premium Mathematical Workspace</title>
+    <style>
+      /* Pre-hydration boot screen — replaced automatically when React mounts.
+         If the app cannot start, the watchdog below turns it into a visible
+         diagnostic message instead of a blank page. */
+      #mf-boot {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #090b0e;
+        color: #e9edf2;
+        font-family: 'Vazirmatn', 'Segoe UI', Arial, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      #mf-boot .mf-boot-logo {
+        width: 58px;
+        height: 58px;
+        opacity: 0.9;
+      }
+      #mf-boot .mf-boot-text {
+        font-size: 0.95rem;
+        color: #a9b2bd;
+      }
+      #mf-boot .mf-boot-spin {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 3px solid #2a3340;
+        border-top-color: #d7dce3;
+        animation: mf-spin 0.9s linear infinite;
+      }
+      @keyframes mf-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      #mf-boot.mf-boot-error .mf-boot-spin {
+        display: none;
+      }
+      #mf-boot .mf-boot-box {
+        max-width: 620px;
+        background: #12171d;
+        border: 1px solid #2a3340;
+        border-radius: 14px;
+        padding: 22px 26px;
+        text-align: start;
+        font-size: 0.92rem;
+        line-height: 1.9;
+      }
+      #mf-boot .mf-boot-box h2 {
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+      }
+      #mf-boot .mf-boot-box code {
+        background: #0a0e12;
+        padding: 1px 7px;
+        border-radius: 6px;
+        font-size: 0.85em;
+      }
+      #mf-boot .mf-boot-box ol {
+        margin: 10px 0 0;
+        padding-inline-start: 20px;
+      }
+    </style>
+    <script>
+      // Watchdog: if React never mounts (blocked/missing scripts, MIME errors,
+      // JS crash before render), replace the spinner with a diagnostic message.
+      (function () {
+        function showBootError(detail) {
+          var el = document.getElementById('mf-boot');
+          if (!el) return;
+          el.classList.add('mf-boot-error');
+          var box = document.createElement('div');
+          box.className = 'mf-boot-box';
+          box.innerHTML =
+            '<h2>MathForge could not start / راه‌اندازی MathForge ناموفق بود</h2>' +
+            '<div dir="rtl">اپلیکیشن بارگذاری نشد. معمولاً یکی از این موارد علت است:</div>' +
+            '<ol dir="rtl">' +
+            '<li>پوشهٔ <code>assets</code> کنار <code>index.html</code> آپلود نشده است.</li>' +
+            '<li>سرور فایل‌های <code>.js</code> را با نوع اشتباه (MIME) برمی‌گرداند.</li>' +
+            '<li>فایل‌های خروجی <code>npm run build</code> به‌طور کامل آپلود نشده‌اند.</li>' +
+            '</ol>' +
+            '<div dir="ltr" style="margin-top:10px">The app failed to load. Check that the ' +
+            '<code>assets</code> folder is uploaded next to <code>index.html</code>, that <code>.js</code> ' +
+            'files are served as JavaScript, and open the browser console for details.</div>' +
+            (detail ? '<div dir="ltr" style="margin-top:10px;color:#f28b82">Detail: ' + detail + '</div>' : '');
+          el.innerHTML = '';
+          el.appendChild(box);
+        }
+        window.__mfShowBootError = showBootError;
+        // Catch blocked / failed asset loads (module scripts, css, fonts).
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e && e.target;
+            if (t && (t.src || t.href) && t !== window) {
+              showBootError('Failed to load ' + (t.src || t.href));
+            }
+          },
+          true
+        );
+        // If nothing mounted after 10s, show the message.
+        window.__mfBootTimer = setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!root || root.querySelector('#mf-boot')) showBootError('');
+        }, 10000);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="root">
+      <div id="mf-boot">
+        <svg class="mf-boot-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <ellipse cx="32" cy="32" rx="28.5" ry="17" transform="rotate(-24 32 32)" stroke="#D7DCE3" stroke-width="1.6" opacity="0.55" />
+          <path d="M15.5 45.5V21.8c0-.8 1-1.2 1.6-.6l14.2 15.8c.4.4 1 .4 1.4 0l14.2-15.8c.6-.6 1.6-.2 1.6.6v23.7" stroke="#E9EDF2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="mf-boot-spin"></div>
+        <div class="mf-boot-text">MathForge · در حال بارگذاری…</div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>

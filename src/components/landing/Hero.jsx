@@ -35,9 +35,13 @@ export default function Hero() {
               />
             </svg>
           </Link>
-          <a href="#tools" className="btn btn-secondary hero-cta">
+          <button
+            type="button"
+            className="btn btn-secondary hero-cta"
+            onClick={() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
             {t('hero.ctaSecondary')}
-          </a>
+          </button>
         </div>
 
         <dl className="hero-stats">

@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react';
 // The dev and preview servers bind to 0.0.0.0 so live previews work in
 // sandboxed / containerized environments.
 export default defineConfig({
+  // Relative asset URLs ("./assets/…") so the build works from any
+  // host or subdirectory — including shared hosting temp domains.
+  base: './',
   plugins: [react()],
   server: {
     host: true,

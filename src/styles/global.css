@@ -232,6 +232,49 @@ textarea {
   }
 }
 
+/* ---------- Boot / error fallback page ---------- */
+
+.boot-error-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: var(--bg);
+}
+
+.boot-error-box {
+  max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  box-shadow: 0 24px 60px -30px var(--shadow-color);
+}
+
+.boot-error-box h1 {
+  font-size: 1.35rem;
+  margin-bottom: 12px;
+}
+
+.boot-error-box a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.boot-error-detail {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
 /* ---------- Scrollbar (subtle) ---------- */
 
 ::-webkit-scrollbar {

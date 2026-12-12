@@ -137,5 +137,12 @@
       </div>
     </div>
     <script type="module" src="./src/main.jsx"></script>
+    <script>
+      // If this unbuilt source entry is served directly (the host serves the
+      // repo root statically instead of the built app), jump to the app.
+      if (document.querySelector('script[src*="/src/"]')) {
+        location.replace('/app/' + location.hash);
+      }
+    </script>
   </body>
 </html>

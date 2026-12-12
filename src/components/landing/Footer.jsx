@@ -1,11 +1,26 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../shared/Logo.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { scrollToSection } from '../../utils/scroll.js';
 
 /** Global footer — brand, navigation and tools. */
 export default function Footer() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const year = new Date().getFullYear();
+
+  const sectionLink = (key, id) => (
+    <Link
+      to="/"
+      className="footer-link"
+      onClick={(e) => {
+        e.preventDefault();
+        scrollToSection(navigate, id);
+      }}
+    >
+      {t(`nav.${key}`)}
+    </Link>
+  );
 
   return (
     <footer className="site-footer">
@@ -21,9 +36,9 @@ export default function Footer() {
         <nav className="footer-col" aria-label={t('footer.navigation')}>
           <h4 className="footer-heading">{t('footer.navigation')}</h4>
           <Link to="/" className="footer-link">{t('nav.home')}</Link>
-          <Link to="/#tools" className="footer-link">{t('nav.tools')}</Link>
-          <Link to="/#features" className="footer-link">{t('nav.features')}</Link>
-          <Link to="/#about" className="footer-link">{t('nav.about')}</Link>
+          {sectionLink('tools', 'tools')}
+          {sectionLink('features', 'features')}
+          {sectionLink('about', 'about')}
         </nav>
 
         <nav className="footer-col" aria-label={t('footer.toolsTitle')}>

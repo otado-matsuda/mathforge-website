@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local tooling / caches
+.vite/
+.cache/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

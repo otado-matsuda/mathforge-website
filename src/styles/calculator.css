@@ -1,0 +1,808 @@
+/* ============================================================
+   MathForge — Graphing calculator workspace styles.
+   ============================================================ */
+
+.calculator-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.calculator-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(330px, 400px) 1fr;
+  gap: 0;
+  min-height: calc(100dvh - var(--header-height));
+}
+
+/* ---------- Sidebar ---------- */
+
+.calculator-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 18px 32px;
+  border-inline-end: 1px solid var(--border);
+  background: var(--bg-secondary);
+  overflow-y: auto;
+  max-height: calc(100dvh - var(--header-height));
+}
+
+.panel-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.panel-subtitle {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.panel-note {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  margin: 10px 0;
+}
+
+.panel-empty {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  padding: 10px 2px;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Expression panel ---------- */
+
+.expr-panel,
+.analysis-panel,
+.geometry-panel,
+.graph-settings {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.expr-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.expr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.expr-row {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--bg);
+  transition: border-color var(--transition-fast);
+}
+
+.expr-row:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.expr-row.has-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.expr-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.expr-color-btn {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+  padding: 0;
+}
+
+.expr-color-dot {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.color-popover {
+  position: absolute;
+  top: 46px;
+  inset-inline-start: 10px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 7px;
+  padding: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 40px -18px var(--shadow-color);
+}
+
+.color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+}
+
+.color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.expr-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.expr-row-actions {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.icon-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.icon-btn.danger:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.expr-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+  min-height: 22px;
+  flex-wrap: wrap;
+}
+
+.expr-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.expr-params {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.param-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+.param-slider-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.param-name {
+  font-style: italic;
+  font-weight: 700;
+  min-width: 18px;
+  color: var(--accent);
+}
+
+.param-number {
+  width: 76px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  direction: ltr;
+}
+
+.param-reset {
+  margin-inline-start: auto;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.param-reset:hover {
+  color: var(--accent);
+}
+
+.param-range {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.expr-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.expr-range-field {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.expr-range input[type='number'] {
+  width: 68px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+.expr-history {
+  margin-top: 18px;
+}
+
+.expr-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.expr-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.history-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.history-chip:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.expr-hints {
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.expr-hints summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.expr-hints ul {
+  margin: 10px 0 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+}
+
+/* ---------- MathLive input ---------- */
+
+.mf-container {
+  min-height: 42px;
+  direction: ltr;
+}
+
+math-field.mf-input {
+  width: 100%;
+  font-size: 1.16rem;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  --caret-color: var(--accent);
+  --selection-background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  --selection-color: var(--text-primary);
+  --placeholder-color: var(--text-muted);
+  --contains-highlight: color-mix(in srgb, var(--accent) 16%, transparent);
+  --smart-fence-color: var(--text-secondary);
+}
+
+math-field.mf-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.mf-fallback {
+  width: 100%;
+  font-size: 1.02rem;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+/* ---------- Graph area ---------- */
+
+.calculator-graph {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 12px;
+}
+
+.graph-title {
+  font-size: 1.32rem;
+  margin: 0;
+}
+
+.graph-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin: 2px 0 0;
+}
+
+.graph-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.tool-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.tool-btn.active,
+.tool-btn.toggle.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.tool-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 6px;
+}
+
+.tool-menu {
+  position: relative;
+}
+
+.tool-popover {
+  position: absolute;
+  top: 44px;
+  inset-inline-start: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 40px -18px var(--shadow-color);
+  padding: 6px;
+}
+
+.tool-popover button {
+  text-align: start;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.tool-popover button:hover {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+
+.graph-stage {
+  position: relative;
+  flex: 1;
+  min-height: 480px;
+  background: var(--surface);
+}
+
+.graph-stage:fullscreen {
+  min-height: 100vh;
+  background: var(--surface);
+}
+
+.graph-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.graph-coords {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 14px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 999px;
+  pointer-events: none;
+  min-height: 28px;
+  min-width: 160px;
+  text-align: center;
+}
+
+/* ---------- Graph settings ---------- */
+
+.graph-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.graph-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.switch-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.thickness-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.thickness-row input {
+  accent-color: var(--accent);
+}
+
+/* ---------- Analysis ---------- */
+
+.analysis-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.analysis-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analysis-select select {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.analysis-x0 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analysis-x0 input {
+  width: 110px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+.analysis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.analysis-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.analysis-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analysis-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  background: var(--bg);
+}
+
+.analysis-item-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.analysis-line {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 3px 0;
+}
+
+.analysis-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+/* ---------- Geometry ---------- */
+
+.geometry-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.geometry-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.geo-btn {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.geo-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.geo-btn.active {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.geometry-objects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.geometry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.geometry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 0.86rem;
+}
+
+.geometry-measure {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1080px) {
+  .calculator-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .calculator-sidebar {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+    max-height: none;
+  }
+
+  .graph-stage {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 620px) {
+  .calculator-sidebar {
+    padding: 14px 12px 24px;
+  }
+
+  .graph-head {
+    padding: 14px 16px 8px;
+  }
+
+  .graph-toolbar {
+    padding: 8px 12px;
+  }
+
+  .graph-stage {
+    min-height: 360px;
+  }
+
+  .expr-row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

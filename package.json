@@ -1,0 +1,28 @@
+{
+  "name": "mathforge-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MathForge — a premium bilingual mathematical platform for students and educators.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/engine-smoke.mjs"
+  },
+  "dependencies": {
+    "jsxgraph": "^1.11.0",
+    "katex": "^0.16.11",
+    "mathjs": "^13.2.0",
+    "mathlive": "^0.101.0",
+    "nerdamer": "^1.1.13",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.0",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

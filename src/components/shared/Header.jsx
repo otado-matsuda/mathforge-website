@@ -1,0 +1,200 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Logo from './Logo.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
+import { themePreviews } from '../../utils/themePreviews.js';
+
+/**
+ * Global navigation header, shared by every page.
+ * Contains: brand, primary navigation, language selector and a menu
+ * ("hamburger") panel with the theme selector.
+ */
+export default function Header() {
+  const { t, lang, setLang, languages } = useLanguage();
+  const { theme, setTheme, themes } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const menuRef = useRef(null);
+
+  // Close the menu whenever the route changes.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // Escape closes the menu; focus is kept inside the panel while open.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    menuRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
+  const navItems = [
+    { key: 'home', to: '/' },
+    { key: 'tools', to: '/#tools' },
+    { key: 'features', to: '/#features' },
+    { key: 'about', to: '/#about' },
+  ];
+
+  const handleNav = (e, to) => {
+    // Section links: scroll smoothly when already on the landing page.
+    if (to.startsWith('/#') && location.pathname === '/') {
+      e.preventDefault();
+      const id = to.slice(2);
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', to);
+    }
+  };
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link to="/" className="brand" aria-label={t('app.name')}>
+            <Logo size={38} />
+            <span className="brand-name">{t('app.name')}</span>
+          </Link>
+
+          <nav className="header-nav" aria-label={t('nav.menu')}>
+            {navItems.map((item) => (
+              <Link
+                key={item.key}
+                to={item.to}
+                className="nav-link"
+                onClick={(e) => handleNav(e, item.to)}
+              >
+                {t(`nav.${item.key}`)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <div className="lang-switch" role="group" aria-label={t('nav.language')}>
+              {languages.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  className={`lang-btn ${lang === l.code ? 'active' : ''}`}
+                  onClick={() => setLang(l.code)}
+                  aria-pressed={lang === l.code}
+                >
+                  {l.code === 'en' ? 'EN' : 'فا'}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="menu-btn"
+              aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span className={`menu-icon ${menuOpen ? 'open' : ''}`}>
+                <span />
+                <span />
+                <span />
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div className="menu-overlay" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      )}
+
+      <aside
+        ref={menuRef}
+        className={`menu-panel ${menuOpen ? 'open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('nav.menu')}
+        tabIndex={-1}
+      >
+        <div className="menu-panel-header">
+          <span className="menu-panel-title">{t('nav.menu')}</span>
+          <button
+            type="button"
+            className="menu-close"
+            aria-label={t('nav.closeMenu')}
+            onClick={() => setMenuOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
+
+        <nav className="menu-nav" aria-label={t('nav.menu')}>
+          {navItems.map((item) => (
+            <Link
+              key={item.key}
+              to={item.to}
+              className="menu-nav-link"
+              onClick={(e) => {
+                handleNav(e, item.to);
+                setMenuOpen(false);
+                if (!item.to.startsWith('/#')) navigate(item.to);
+              }}
+            >
+              {t(`nav.${item.key}`)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="menu-section">
+          <div className="menu-section-title">{t('nav.language')}</div>
+          <div className="lang-switch wide" role="group" aria-label={t('nav.language')}>
+            {languages.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                className={`lang-btn ${lang === l.code ? 'active' : ''}`}
+                onClick={() => setLang(l.code)}
+                aria-pressed={lang === l.code}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="menu-section">
+          <div className="menu-section-title">{t('nav.theme')}</div>
+          <div className="theme-grid" role="radiogroup" aria-label={t('themes.label')}>
+            {themes.map((th) => {
+              const preview = themePreviews[th.id] || { bg: '#888', accent: '#fff' };
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === th.id}
+                  className={`theme-chip ${theme === th.id ? 'active' : ''}`}
+                  onClick={() => setTheme(th.id)}
+                  title={t(`themes.${th.id}`)}
+                >
+                  <span
+                    className="theme-swatch"
+                    style={{ background: preview.bg, borderColor: preview.accent }}
+                  >
+                    <span className="theme-swatch-dot" style={{ background: preview.accent }} />
+                  </span>
+                  <span className="theme-chip-label">{t(`themes.${th.id}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

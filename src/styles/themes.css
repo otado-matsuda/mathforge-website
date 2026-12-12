@@ -1,0 +1,361 @@
+/* ============================================================
+   MathForge — Centralized theme system (12 themes).
+   Every color used by components must come from these variables.
+   ============================================================ */
+
+:root {
+  /* Typography */
+  --font-sans: 'Vazirmatn', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+
+  /* Transitions */
+  --transition-fast: 160ms ease;
+  --transition-med: 280ms ease;
+  --transition-slow: 520ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --header-height: 68px;
+  --content-width: 1180px;
+}
+
+/* ---------- 1. Midnight Black (dark) ---------- */
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #090b0e;
+  --bg-secondary: #11151a;
+  --surface: #12171d;
+  --surface-elevated: #1a2027;
+  --text-primary: #e9edf2;
+  --text-secondary: #a9b2bd;
+  --text-muted: #6c7683;
+  --accent: #d7dce3;
+  --accent-hover: #eef1f5;
+  --accent-contrast: #090b0e;
+  --border: #222a33;
+  --border-strong: #313b47;
+  --danger: #f28b82;
+  --success: #81c995;
+  --warning: #fdd663;
+  --input-bg: #0d1116;
+  --key-bg: #171d24;
+  --key-bg-hover: #20272f;
+  --header-bg: rgba(9, 11, 14, 0.82);
+  --overlay: rgba(4, 6, 8, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #d7dce3;
+  --axis-color: #e9edf2;
+}
+
+/* ---------- 2. Emerald Black (dark) ---------- */
+[data-theme='emerald'] {
+  color-scheme: dark;
+  --bg: #080d0b;
+  --bg-secondary: #101a15;
+  --surface: #0d1512;
+  --surface-elevated: #14211b;
+  --text-primary: #e7f2ed;
+  --text-secondary: #a3b8af;
+  --text-muted: #5f7268;
+  --accent: #20c997;
+  --accent-hover: #2edba6;
+  --accent-contrast: #06231a;
+  --border: #1c2a23;
+  --border-strong: #2a3d33;
+  --danger: #f28b82;
+  --success: #20c997;
+  --warning: #fdd663;
+  --input-bg: #0a110e;
+  --key-bg: #122019;
+  --key-bg-hover: #1a2c23;
+  --header-bg: rgba(8, 13, 11, 0.82);
+  --overlay: rgba(3, 7, 5, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #20c997;
+  --axis-color: #9be7cd;
+}
+
+/* ---------- 3. Violet Black (dark) ---------- */
+[data-theme='violet'] {
+  color-scheme: dark;
+  --bg: #0b0912;
+  --bg-secondary: #171224;
+  --surface: #120e1d;
+  --surface-elevated: #1c1630;
+  --text-primary: #ede9f6;
+  --text-secondary: #b0a6c6;
+  --text-muted: #6e628a;
+  --accent: #a78bfa;
+  --accent-hover: #b79dfb;
+  --accent-contrast: #17102b;
+  --border: #241d38;
+  --border-strong: #352a52;
+  --danger: #f28b82;
+  --success: #81c995;
+  --warning: #fdd663;
+  --input-bg: #0e0b17;
+  --key-bg: #191327;
+  --key-bg-hover: #221a35;
+  --header-bg: rgba(11, 9, 18, 0.82);
+  --overlay: rgba(5, 3, 10, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #a78bfa;
+  --axis-color: #cfc2fb;
+}
+
+/* ---------- 4. Orange Black (dark) ---------- */
+[data-theme='orange'] {
+  color-scheme: dark;
+  --bg: #100b07;
+  --bg-secondary: #1d140e;
+  --surface: #191009;
+  --surface-elevated: #241811;
+  --text-primary: #f6ede4;
+  --text-secondary: #bfa893;
+  --text-muted: #7d6550;
+  --accent: #ff9b45;
+  --accent-hover: #ffaf63;
+  --accent-contrast: #241205;
+  --border: #2b1f16;
+  --border-strong: #42301f;
+  --danger: #f28b82;
+  --success: #81c995;
+  --warning: #fdd663;
+  --input-bg: #140d08;
+  --key-bg: #211509;
+  --key-bg-hover: #2c1d10;
+  --header-bg: rgba(16, 11, 7, 0.82);
+  --overlay: rgba(8, 5, 2, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #ff9b45;
+  --axis-color: #ffd0a3;
+}
+
+/* ---------- 5. Deep Blue (dark) ---------- */
+[data-theme='deep-blue'] {
+  color-scheme: dark;
+  --bg: #080d18;
+  --bg-secondary: #101b2d;
+  --surface: #0c1424;
+  --surface-elevated: #142238;
+  --text-primary: #e6edf7;
+  --text-secondary: #a2b1c6;
+  --text-muted: #62708a;
+  --accent: #60a5fa;
+  --accent-hover: #7db6fb;
+  --accent-contrast: #0a1b33;
+  --border: #1b2a42;
+  --border-strong: #2a3d5c;
+  --danger: #f28b82;
+  --success: #81c995;
+  --warning: #fdd663;
+  --input-bg: #0a101d;
+  --key-bg: #122032;
+  --key-bg-hover: #1a2b42;
+  --header-bg: rgba(8, 13, 24, 0.82);
+  --overlay: rgba(3, 6, 12, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #60a5fa;
+  --axis-color: #b2d4fc;
+}
+
+/* ---------- 6. Graphite (dark) ---------- */
+[data-theme='graphite'] {
+  color-scheme: dark;
+  --bg: #151515;
+  --bg-secondary: #222222;
+  --surface: #1c1c1c;
+  --surface-elevated: #272727;
+  --text-primary: #ededed;
+  --text-secondary: #b0b0b0;
+  --text-muted: #767676;
+  --accent: #d1d5db;
+  --accent-hover: #e2e5e9;
+  --accent-contrast: #151515;
+  --border: #303030;
+  --border-strong: #414141;
+  --danger: #f28b82;
+  --success: #81c995;
+  --warning: #fdd663;
+  --input-bg: #181818;
+  --key-bg: #242424;
+  --key-bg-hover: #2e2e2e;
+  --header-bg: rgba(21, 21, 21, 0.82);
+  --overlay: rgba(8, 8, 8, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --grid-color: #d1d5db;
+  --axis-color: #ededed;
+}
+
+/* ---------- 7. Soft Cream (light — refined from Pure White) ---------- */
+[data-theme='soft-cream'] {
+  color-scheme: light;
+  --bg: #f8f1e5;
+  --bg-secondary: #f3ebdd;
+  --surface: #fff9ef;
+  --surface-elevated: #fffcf6;
+  --text-primary: #24211d;
+  --text-secondary: #746d63;
+  --text-muted: #b8ad9d;
+  --accent: #2563eb;
+  --accent-hover: #1d4fd8;
+  --accent-contrast: #ffffff;
+  --border: #e6dccb;
+  --border-strong: #d2c4ac;
+  --danger: #c0392b;
+  --success: #1e8a5f;
+  --warning: #b7791f;
+  --input-bg: #fffcf6;
+  --key-bg: #f6eddd;
+  --key-bg-hover: #eee2cc;
+  --header-bg: rgba(248, 241, 229, 0.86);
+  --overlay: rgba(60, 45, 25, 0.32);
+  --shadow-color: rgba(90, 70, 40, 0.16);
+  --grid-color: #2563eb;
+  --axis-color: #24211d;
+}
+
+/* ---------- 8. Soft Lavender (light) ---------- */
+[data-theme='lavender'] {
+  color-scheme: light;
+  --bg: #faf8ff;
+  --bg-secondary: #f0ebff;
+  --surface: #fdfbff;
+  --surface-elevated: #fffeff;
+  --text-primary: #2b2440;
+  --text-secondary: #6e6488;
+  --text-muted: #a79bc2;
+  --accent: #805ad5;
+  --accent-hover: #6f4cc0;
+  --accent-contrast: #ffffff;
+  --border: #e2d9f5;
+  --border-strong: #cbbce8;
+  --danger: #c0392b;
+  --success: #1e8a5f;
+  --warning: #b7791f;
+  --input-bg: #fffeff;
+  --key-bg: #f2edfd;
+  --key-bg-hover: #e8e0fa;
+  --header-bg: rgba(250, 248, 255, 0.86);
+  --overlay: rgba(50, 35, 90, 0.3);
+  --shadow-color: rgba(70, 50, 120, 0.14);
+  --grid-color: #805ad5;
+  --axis-color: #2b2440;
+}
+
+/* ---------- 9. Mint (light) ---------- */
+[data-theme='mint'] {
+  color-scheme: light;
+  --bg: #f5fffa;
+  --bg-secondary: #e6f7ef;
+  --surface: #fcfffd;
+  --surface-elevated: #fefffe;
+  --text-primary: #17352b;
+  --text-secondary: #557a6c;
+  --text-muted: #93b3a6;
+  --accent: #159b70;
+  --accent-hover: #118761;
+  --accent-contrast: #ffffff;
+  --border: #d4e9df;
+  --border-strong: #b4d4c5;
+  --danger: #c0392b;
+  --success: #159b70;
+  --warning: #b7791f;
+  --input-bg: #fefffe;
+  --key-bg: #eaf7f0;
+  --key-bg-hover: #ddefe5;
+  --header-bg: rgba(245, 255, 250, 0.86);
+  --overlay: rgba(25, 60, 45, 0.3);
+  --shadow-color: rgba(30, 90, 65, 0.14);
+  --grid-color: #159b70;
+  --axis-color: #17352b;
+}
+
+/* ---------- 10. Warm Orange (light) ---------- */
+[data-theme='warm-orange'] {
+  color-scheme: light;
+  --bg: #fffaf5;
+  --bg-secondary: #fff0e2;
+  --surface: #fffdf9;
+  --surface-elevated: #fffefb;
+  --text-primary: #38261a;
+  --text-secondary: #7e6250;
+  --text-muted: #bea18c;
+  --accent: #e87932;
+  --accent-hover: #d96b24;
+  --accent-contrast: #ffffff;
+  --border: #f2dfcc;
+  --border-strong: #e2c3a4;
+  --danger: #c0392b;
+  --success: #1e8a5f;
+  --warning: #b7791f;
+  --input-bg: #fffefb;
+  --key-bg: #ffefe0;
+  --key-bg-hover: #fbe3cb;
+  --header-bg: rgba(255, 250, 245, 0.86);
+  --overlay: rgba(80, 45, 20, 0.3);
+  --shadow-color: rgba(120, 70, 30, 0.15);
+  --grid-color: #e87932;
+  --axis-color: #38261a;
+}
+
+/* ---------- 11. Ice Blue (light) ---------- */
+[data-theme='ice-blue'] {
+  color-scheme: light;
+  --bg: #f4faff;
+  --bg-secondary: #e8f3ff;
+  --surface: #fbfdff;
+  --surface-elevated: #fefeff;
+  --text-primary: #1b2b3c;
+  --text-secondary: #56708a;
+  --text-muted: #96aec5;
+  --accent: #2879c7;
+  --accent-hover: #1f67ac;
+  --accent-contrast: #ffffff;
+  --border: #d7e6f5;
+  --border-strong: #b4cfe8;
+  --danger: #c0392b;
+  --success: #1e8a5f;
+  --warning: #b7791f;
+  --input-bg: #fefeff;
+  --key-bg: #eaf3fc;
+  --key-bg-hover: #dbe9f8;
+  --header-bg: rgba(244, 250, 255, 0.86);
+  --overlay: rgba(25, 55, 90, 0.3);
+  --shadow-color: rgba(40, 90, 150, 0.14);
+  --grid-color: #2879c7;
+  --axis-color: #1b2b3c;
+}
+
+/* ---------- 12. Soft Gray (light) ---------- */
+[data-theme='soft-gray'] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --bg-secondary: #e9ebef;
+  --surface: #fdfdfe;
+  --surface-elevated: #fefefe;
+  --text-primary: #23272e;
+  --text-secondary: #616a76;
+  --text-muted: #a0a7b2;
+  --accent: #475569;
+  --accent-hover: #3a4553;
+  --accent-contrast: #ffffff;
+  --border: #dde0e5;
+  --border-strong: #c2c7cf;
+  --danger: #c0392b;
+  --success: #1e8a5f;
+  --warning: #b7791f;
+  --input-bg: #fefefe;
+  --key-bg: #ebedf1;
+  --key-bg-hover: #e0e3e9;
+  --header-bg: rgba(245, 246, 248, 0.86);
+  --overlay: rgba(35, 40, 50, 0.32);
+  --shadow-color: rgba(40, 50, 65, 0.14);
+  --grid-color: #475569;
+  --axis-color: #23272e;
+}

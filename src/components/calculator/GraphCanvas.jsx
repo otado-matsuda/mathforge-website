@@ -1,0 +1,266 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  addBoardText,
+  addMarkerPoint,
+  boardViewport,
+  createBoard,
+  freeBoard,
+  onViewportChange,
+  removeElements,
+  renderExpression,
+  resolveCssColor,
+} from '../../engines/graph/graphEngine.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+
+/**
+ * The interactive JSXGraph canvas.
+ *
+ * Owns the JSXGraph board lifecycle (create / re-theme / destroy) and draws
+ * expression curves, analysis markers and geometry objects. All higher-level
+ * state (expression list, analysis, geometry tools) lives in the page.
+ */
+export default function GraphCanvas({
+  boardRef,
+  containerRef,
+  expressions,
+  parsedById,
+  colorFor,
+  settings,
+  themeId,
+  markers = [],
+  geometryMode = 'select',
+  onBoardClick,
+  onViewport,
+  initialBBox,
+}) {
+  const { t } = useLanguage();
+  const exprElementsRef = useRef(new Map());
+  const markerElementsRef = useRef([]);
+  const [coords, setCoords] = useState(null);
+  const onBoardClickRef = useRef(onBoardClick);
+  onBoardClickRef.current = onBoardClick;
+
+  /* ---------- board lifecycle (recreated when the theme changes) ---------- */
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    // Preserve the current viewport across theme re-creation.
+    const previousBBox = boardRef.current ? [...boardRef.current.getBoundingBox()] : initialBBox;
+
+    const { board } = createBoard(container, {
+      boundingbox: previousBBox ?? undefined,
+    });
+    boardRef.current = board;
+
+    const offViewport = onViewportChange(board, (vp) => {
+      onViewport?.(vp);
+    });
+
+    // Forward clicks in geometry modes (user coordinates).
+    const downHandler = (e) => {
+      if (geometryModeRef.current === 'select') return;
+      try {
+        const coordsUsr = board.getUsrCoordsOfEvent(e);
+        onBoardClickRef.current?.(coordsUsr[0], coordsUsr[1]);
+      } catch {
+        /* ignore */
+      }
+    };
+    board.on('down', downHandler);
+
+    // Coordinate readout.
+    const moveHandler = (e) => {
+      try {
+        const c = board.getUsrCoordsOfEvent(e);
+        setCoords([c[0], c[1]]);
+      } catch {
+        /* ignore */
+      }
+    };
+    const leaveHandler = () => setCoords(null);
+    container.addEventListener('mousemove', moveHandler);
+    container.addEventListener('mouseleave', leaveHandler);
+
+    return () => {
+      offViewport();
+      container.removeEventListener('mousemove', moveHandler);
+      container.removeEventListener('mouseleave', leaveHandler);
+      try {
+        board.off('down', downHandler);
+      } catch {
+        /* ignore */
+      }
+      exprElementsRef.current.clear();
+      markerElementsRef.current = [];
+      boardRef.current = null;
+      // Full cleanup — prevents JSXGraph memory leaks.
+      freeBoard(board);
+    };
+    // Recreate only on theme change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themeId]);
+
+  /* ---------- keep a live ref of geometryMode for the click handler ---------- */
+  const geometryModeRef = useRef(geometryMode);
+  geometryModeRef.current = geometryMode;
+
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    try {
+      // Disable panning while a geometry tool is active.
+      if (board.options?.pan) board.options.pan.enabled = geometryMode === 'select';
+      if (containerRef.current) {
+        containerRef.current.style.cursor = geometryMode === 'select' ? 'grab' : 'crosshair';
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [geometryMode]);
+
+  /* ---------- expression curves ---------- */
+  const drawExpressions = useCallback(() => {
+    const board = boardRef.current;
+    if (!board) return;
+
+    // Remove previous curves.
+    for (const elements of exprElementsRef.current.values()) {
+      removeElements(board, elements);
+    }
+    exprElementsRef.current.clear();
+
+    const thickness = settings?.thickness ?? 2.6;
+
+    expressions.forEach((row, index) => {
+      if (!row.visible || !row.source?.trim()) return;
+      const parsed = parsedById[row.id];
+      if (!parsed || parsed.error) return;
+
+      const rawColor = row.colorOverride ?? colorFor(row, index);
+      const color = resolveCssColor(rawColor);
+
+      // Merge parameter values (row values override defaults).
+      const params = { ...(parsed.paramDefaults || {}) };
+      for (const p of parsed.params || []) {
+        const v = row.params?.[p];
+        params[p] = Number.isFinite(v) ? v : params[p];
+      }
+
+      // Parameter range overrides for parametric / polar curves.
+      const effective = { ...parsed };
+      if (row.tRange && parsed.tRange) {
+        const [a, b] = row.tRange;
+        if (Number.isFinite(a) && Number.isFinite(b) && b > a) {
+          effective.tRange = [a, b];
+        }
+      }
+
+      const elements = renderExpression(board, effective, {
+        color,
+        width: thickness,
+        visible: true,
+        params,
+      });
+      exprElementsRef.current.set(row.id, elements);
+    });
+
+    board.update();
+  }, [expressions, parsedById, colorFor, settings?.thickness, boardRef]);
+
+  // Redraw when expressions change…
+  useEffect(() => {
+    drawExpressions();
+  }, [drawExpressions]);
+
+  // …and when the theme re-creates the board.
+  useEffect(() => {
+    drawExpressions();
+  }, [themeId, drawExpressions]);
+
+  /* ---------- analysis markers ---------- */
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    removeElements(board, markerElementsRef.current);
+    markerElementsRef.current = [];
+
+    for (const m of markers) {
+      if (m.type === 'point') {
+        const p = addMarkerPoint(board, m.x, m.y, { name: m.label ?? '' });
+        markerElementsRef.current.push(p);
+        if (m.label) {
+          const txt = addBoardText(board, [m.x + 0.25, m.y + 0.25], m.label, resolveCssColor('var(--text-secondary)'));
+          markerElementsRef.current.push(txt);
+        }
+      } else if (m.type === 'tangent') {
+        const { xMin, xMax } = boardViewport(board);
+        const y1 = m.y0 + m.slope * (xMin - m.x0);
+        const y2 = m.y0 + m.slope * (xMax - m.x0);
+        try {
+          const line = board.create(
+            'line',
+            [
+              [xMin, y1],
+              [xMax, y2],
+            ],
+            {
+              strokeColor: '#E8746B',
+              strokeWidth: 2,
+              dash: 2,
+              straightFirst: false,
+              straightLast: false,
+              fixed: true,
+              highlight: false,
+            }
+          );
+          markerElementsRef.current.push(line);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    board.update();
+  }, [markers, themeId, boardRef]);
+
+  /* ---------- settings: grid / axes / labels ---------- */
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    try {
+      const grid = board.grids?.[0] ?? board.objectsList?.find((o) => o.elType === 'grid');
+      if (grid) grid.setAttribute({ visible: settings.grid !== false });
+      if (board.defaultAxes?.x) {
+        board.defaultAxes.x.setAttribute({ visible: settings.axes !== false });
+        if (board.defaultAxes.x.label) {
+          board.defaultAxes.x.label.setAttribute({ visible: settings.axisLabels !== false });
+        }
+        board.defaultAxes.x.defaultTicks?.setAttribute({ visible: settings.axes !== false });
+      }
+      if (board.defaultAxes?.y) {
+        board.defaultAxes.y.setAttribute({ visible: settings.axes !== false });
+        if (board.defaultAxes.y.label) {
+          board.defaultAxes.y.label.setAttribute({ visible: settings.axisLabels !== false });
+        }
+        board.defaultAxes.y.defaultTicks?.setAttribute({ visible: settings.axes !== false });
+      }
+      board.update();
+    } catch {
+      /* ignore */
+    }
+  }, [settings.grid, settings.axes, settings.axisLabels, themeId, boardRef]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="graph-canvas"
+      dir="ltr"
+      role="application"
+      aria-label={t('calculator.title')}
+    >
+      <div className="graph-coords math-ltr" dir="ltr">
+        {coords ? `x: ${coords[0].toFixed(2)}   y: ${coords[1].toFixed(2)}` : ''}
+      </div>
+    </div>
+  );
+}

@@ -44,12 +44,15 @@ The build output (`dist/`) is a fully static site — upload it to any web host.
 1. Run `npm run build` locally.
 2. Upload `server.js` and the **contents of `dist/`** into the same folder
    (or upload `server.js` next to the whole `dist/` folder — both layouts work).
-3. In the panel: **Enable Node.JS**, set the startup file to `server.js`, save.
+3. In the panel: **Enable Node.JS**, then **Create NodeJS Application** with:
+   - *Choose application folder*: `/` (the folder containing `server.js` and `dist/`)
+   - *Node.JS Module*: `Node.JS + httpPlatform`
+   - *Application startup file*: `server.js`
 
 `server.js` is a zero-dependency static server (Node.js standard library only —
-no `npm install` needed on the host). It reads the port from `process.env.PORT`,
-serves correct MIME types, enables gzip and falls back to `index.html` for
-app routes.
+no `npm install` needed on the host). It reads the port from `process.env.PORT`
+or `process.env.HTTP_PLATFORM_PORT` (IIS httpPlatform), serves correct MIME
+types, enables gzip and falls back to `index.html` for app routes.
 
 **Plain static hosting** (no Node.js): upload the contents of `dist/` and set
 `index.html` as the default document. The app uses hash-based routing, so no

@@ -1,6 +1,6 @@
 /**
  * Smooth-scroll to a landing-page section from anywhere in the app.
- * Works with HashRouter (no URL hash involved).
+ * Works with BrowserRouter and keeps section navigation hash-free.
  */
 export function scrollToSection(navigate, id) {
   const attempt = () => {

@@ -1,42 +1,9 @@
 import { useMemo, useState } from 'react';
-import { exactRoots } from '../engines/math/symbolicEngine.js';
-import { findRoots, safeAt } from '../engines/math/numericalEngine.js';
-import { parseExpression } from '../engines/parser/expressionParser.js';
+import { solveEquation } from '../engines/math/solverEngine.js';
 import { prettyNumber } from '../utils/expressionUtils.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 const EXAMPLES = ['x^2 - 5x + 6 = 0', '2x + 3 = 7', 'x^3 - 8 = 0'];
-
-function solveEquation(source) {
-  const text = source.trim();
-  const equalAt = text.indexOf('=');
-  if (!text || equalAt < 0 || equalAt !== text.lastIndexOf('=')) {
-    return { error: 'format' };
-  }
-  const left = text.slice(0, equalAt).trim();
-  const right = text.slice(equalAt + 1).trim();
-  if (!left || !right) return { error: 'format' };
-  const expression = `(${left})-(${right})`;
-  const exact = exactRoots(expression, 'x')
-    .filter((item) => Number.isFinite(item.value))
-    .sort((a, b) => a.value - b.value);
-  const parsed = parseExpression(expression);
-  let numeric = [];
-  if (!parsed.error && parsed.kind === 'explicit') {
-    numeric = findRoots((x) => safeAt((value) => parsed.y(value, {}), x), -100, 100, 1200);
-  }
-  const unique = [];
-  for (const item of exact) {
-    if (!unique.some((known) => Math.abs(known.value - item.value) < 1e-7)) unique.push(item);
-  }
-  for (const value of numeric) {
-    if (!unique.some((known) => Math.abs(known.value - value) < 1e-5)) {
-      unique.push({ exact: prettyNumber(value), value, approximate: true });
-    }
-  }
-  unique.sort((a, b) => a.value - b.value);
-  return { roots: unique, expression };
-}
 
 export default function SolverCalculatorPage() {
   const { lang } = useLanguage();
@@ -61,7 +28,7 @@ export default function SolverCalculatorPage() {
 
   const run = () => {
     const next = solveEquation(equation);
-    if (next.error) {
+    if (!next.ok) {
       setError(labels.format);
       setResult(null);
     } else {

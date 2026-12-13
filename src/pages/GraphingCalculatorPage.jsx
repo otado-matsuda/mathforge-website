@@ -252,7 +252,10 @@ export default function GraphingCalculatorPage() {
       if (geometryMode === 'segment') {
         geomCounterRef.current.segment += 1;
         const label = `S${geomCounterRef.current.segment}`;
-        els.push(addPoint(board, a[0], a[1], {}), addPoint(board, b[0], b[1], {}), addSegment(board, els[0], els[1]));
+        const p1 = addPoint(board, a[0], a[1], {});
+        const p2 = addPoint(board, b[0], b[1], {});
+        const segment = addSegment(board, p1, p2);
+        els.push(p1, p2, segment);
         geomElementsRef.current.set(id, els);
         setGeometryObjects((list) => [...list, { id, type: 'segment', label }]);
       } else if (geometryMode === 'line') {

@@ -79,7 +79,7 @@ export const translations = {
         geometry: {
           title: 'Geometry Tools',
           description:
-            'Constructions, measurements and transformations on an interactive geometric plane.',
+            'Construct points, segments, lines, circles and polygons; measure distances and slopes on an interactive plane.',
         },
         matrices: {
           title: 'Matrices & Statistics',
@@ -405,7 +405,7 @@ export const translations = {
       kicker: 'ابزارهای ریاضی',
       title: 'کارگاهی رو به رشد برای ریاضیات',
       subtitle:
-        'هر ابزار به‌عنوان یک فضای کاری متمرکز و حرفه‌ای طراحی شده است. ابزارهای موجود کاملاً کاربردی‌اند و ابزارهای آینده به‌وضوح مشخص شده‌اند.',
+        'هر شش ابزار آمادهٔ استفاده‌اند؛ تحلیل و هندسه نیز به‌صورت یکپارچه در ماشین‌حساب گرافیکی قرار دارند.',
       actionOpen: 'باز کردن ابزار',
       actionSoon: 'به‌زودی',
       statusAvailable: 'موجود',
@@ -434,7 +434,7 @@ export const translations = {
         geometry: {
           title: 'ابزارهای هندسه',
           description:
-            'ساخت‌وساز، اندازه‌گیری و تبدیل‌ها بر صفحهٔ هندسی تعاملی.',
+            'ساخت نقطه، پاره‌خط، خط، دایره و چندضلعی و اندازه‌گیری فاصله و شیب روی صفحهٔ تعاملی.',
         },
         matrices: {
           title: 'ماتریس‌ها و آمار',

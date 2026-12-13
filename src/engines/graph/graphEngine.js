@@ -46,6 +46,8 @@ export function graphPalette(element = document.documentElement) {
     '#E88FA8',
     '#9AA7B4',
     '#F0965B',
+    '#55B7E8', '#B6D957', '#E06CB4', '#8B7CF6', '#D18B55',
+    '#43A6A0', '#C7A1F0', '#E16D5D', '#6E9F58', '#D5A642',
   ];
 }
 

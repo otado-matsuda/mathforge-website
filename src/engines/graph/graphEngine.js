@@ -71,7 +71,7 @@ export function createBoard(container, { colors, boundingbox = DEFAULT_BBOX } = 
     keepAspectRatio: true,
     showCopyright: false,
     showNavigation: false,
-    pan: { enabled: true, needTwoFingers: false },
+    pan: { enabled: true, needTwoFingers: false, needShift: false },
     zoom: { enabled: true, needTwoFingers: false, wheel: true, factorX: 1.12, factorY: 1.12 },
     defaultAxes: {
       x: {

@@ -23,8 +23,8 @@ export default function Hero() {
         <p className="hero-desc">{t('hero.description')}</p>
 
         <div className="hero-actions">
-          <Link to="/math-ai" className="btn btn-primary hero-cta">
-            Ask AI About Math
+          <Link to="/graphing-calculator" className="btn btn-primary hero-cta">
+            {t('hero.ctaPrimary')}
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M3 8h10M9 4l4 4-4 4"
@@ -35,8 +35,8 @@ export default function Hero() {
               />
             </svg>
           </Link>
-          <Link to="/graphing-calculator" className="btn btn-secondary hero-cta">
-            Open Graphing Calculator
+          <Link to="/#tools" className="btn btn-secondary hero-cta">
+            {t('hero.ctaSecondary')}
           </Link>
         </div>
       </div>

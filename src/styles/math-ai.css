@@ -1,0 +1,53 @@
+/* ---------- Math AI workspace ---------- */
+.math-ai-page {
+  min-height: calc(100dvh - var(--header-height));
+  padding: 34px 22px 70px;
+  background:
+    radial-gradient(ellipse at 50% 12%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%),
+    var(--bg);
+}
+.math-ai-shell { width: min(900px, 100%); margin: 0 auto; }
+.math-ai-topline { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.math-ai-back { color:var(--text-secondary); font-weight:700; font-size:.9rem; }
+.math-ai-status { display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:.7rem; font-weight:800; letter-spacing:.14em; }
+.math-ai-status i { width:7px; height:7px; border-radius:50%; background:#35c98a; box-shadow:0 0 12px #35c98a; }
+.math-ai-intro { text-align:center; padding:56px 10px 38px; }
+.math-ai-orb { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 18px; border-radius:19px; color:var(--accent); background:color-mix(in srgb,var(--accent) 13%,var(--surface)); border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border)); box-shadow:0 12px 44px -20px var(--accent); }
+.math-ai-orb span { font-size:2rem; font-family:Georgia,serif; }
+.math-ai-eyebrow { color:var(--accent); font-size:.7rem; font-weight:800; letter-spacing:.2em; margin-bottom:12px; }
+.math-ai-intro h1 { font-size:clamp(2rem,5vw,3.35rem); letter-spacing:-.045em; margin-bottom:12px; }
+.math-ai-intro>p:last-child { color:var(--text-secondary); max-width:590px; margin:0 auto; }
+.math-ai-chat { min-height:390px; padding:26px; border:1px solid var(--border); border-radius:24px; background:color-mix(in srgb,var(--surface) 92%,transparent); box-shadow:0 28px 80px -55px var(--shadow-color); }
+.math-ai-empty { text-align:center; padding:28px 0 24px; }
+.math-ai-spark { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:12px; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); font-size:1.35rem; }
+.math-ai-empty h2 { font-size:1.2rem; margin:15px 0 5px; }
+.math-ai-empty>p { color:var(--text-muted); font-size:.9rem; margin-bottom:22px; }
+.math-ai-suggestions { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left; }
+.math-ai-suggestions button { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:58px; padding:12px 15px; border:1px solid var(--border); border-radius:13px; background:var(--bg-secondary); color:var(--text-secondary); text-align:left; font-size:.84rem; transition:border-color .2s,color .2s,transform .2s; }
+.math-ai-suggestions button:hover { border-color:var(--accent); color:var(--text-primary); transform:translateY(-2px); }
+.math-ai-suggestions button span { color:var(--accent); }
+.math-ai-messages { display:flex; flex-direction:column; gap:18px; padding:8px 0 22px; }
+.math-ai-message { display:flex; gap:13px; align-items:flex-start; }
+.math-ai-avatar { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:var(--bg-secondary); border:1px solid var(--border); color:var(--accent); font-weight:800; }
+.math-ai-message small { color:var(--text-muted); font-size:.66rem; font-weight:800; letter-spacing:.12em; }
+.math-ai-message p { margin:5px 0 0; color:var(--text-primary); white-space:pre-wrap; overflow-wrap:anywhere; }
+.math-ai-notice { margin:8px 0 16px; padding:10px 13px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border)); border-radius:10px; color:var(--text-secondary); font-size:.82rem; background:color-mix(in srgb,var(--accent) 6%,transparent); }
+.math-ai-composer { padding:14px; border:1px solid var(--border-strong); border-radius:16px; background:var(--bg); transition:border-color .2s,box-shadow .2s; }
+.math-ai-composer:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent); }
+.math-ai-composer textarea { display:block; width:100%; min-height:54px; resize:vertical; border:0; outline:0; background:transparent; color:var(--text-primary); font:inherit; font-size:.96rem; }
+.math-ai-composer textarea::placeholder { color:var(--text-muted); }
+.math-ai-composer-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--text-muted); font-size:.72rem; }
+.math-ai-composer-foot button { width:38px; height:38px; border:0; border-radius:11px; background:var(--accent); color:var(--accent-contrast); font-size:1.45rem; font-weight:800; }
+.math-ai-composer-foot button:disabled { opacity:.4; cursor:not-allowed; }
+.math-ai-disclaimer { margin:12px 0 0; text-align:center; color:var(--text-muted); font-size:.72rem; }
+.math-ai-shortcuts { display:flex; justify-content:center; flex-wrap:wrap; gap:24px; padding:22px 0; }
+.math-ai-shortcuts a { color:var(--text-secondary); font-size:.84rem; font-weight:700; }
+.math-ai-shortcuts a:hover { color:var(--accent); }
+@media(max-width:620px) {
+  .math-ai-page { padding:22px 14px 50px; }
+  .math-ai-intro { padding:42px 4px 28px; }
+  .math-ai-chat { padding:16px; border-radius:18px; }
+  .math-ai-suggestions { grid-template-columns:1fr; }
+  .math-ai-composer-foot { align-items:flex-end; }
+  .math-ai-composer-foot span { max-width:220px; }
+}

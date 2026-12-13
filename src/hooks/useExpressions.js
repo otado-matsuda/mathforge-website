@@ -17,6 +17,14 @@ function nextId() {
   return `expr-${Date.now().toString(36)}-${idCounter}`;
 }
 
+function nextColorIndex(rows) {
+  const used = new Set(rows.map((row) => row.colorIndex));
+  for (let index = 0; index < 20; index += 1) {
+    if (!used.has(index)) return index;
+  }
+  return rows.length;
+}
+
 function makeRow(source = '', index = 0, extra = {}) {
   return {
     id: nextId(),
@@ -64,7 +72,7 @@ export function useExpressions() {
   }, [expressions]);
 
   const addExpression = useCallback((source = '') => {
-    setExpressions((list) => [...list, makeRow(source, list.length)]);
+    setExpressions((list) => [...list, makeRow(source, nextColorIndex(list))]);
   }, []);
 
   const updateExpression = useCallback((id, patch) => {
@@ -79,7 +87,7 @@ export function useExpressions() {
     setExpressions((list) => {
       const idx = list.findIndex((row) => row.id === id);
       if (idx === -1) return list;
-      const copy = makeRow(list[idx].source, list.length, {
+      const copy = makeRow(list[idx].source, nextColorIndex(list), {
         visible: list[idx].visible,
         params: { ...list[idx].params },
         tRange: list[idx].tRange ? [...list[idx].tRange] : null,

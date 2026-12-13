@@ -62,8 +62,24 @@ export default function MathAIPage() {
           messages: next.slice(-20).map(({ role, text }) => ({ role, content: text })),
         }),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'The AI service could not answer right now.');
+      const responseText = await response.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = {};
+      }
+      if (!response.ok) {
+        const serverMessage = typeof data.error === 'string' ? data.error : '';
+        const responsePreview = responseText && !serverMessage
+          ? responseText.slice(0, 500).replace(/\\s+/g, ' ')
+          : '';
+        throw new Error(
+          serverMessage ||
+          `Math AI server error (HTTP ${response.status}). ${responsePreview || 'The server returned no readable error details.'}`
+        );
+      }
+      if (!responseText) throw new Error(`Math AI server returned an empty response (HTTP ${response.status}).`);
       if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('The AI returned an empty response.');
       setMessages((items) => [...items, { role: 'assistant', text: data.reply }]);
     } catch (err) {

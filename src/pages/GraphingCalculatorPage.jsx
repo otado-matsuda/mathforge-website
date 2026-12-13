@@ -58,7 +58,6 @@ export default function GraphingCalculatorPage() {
   const [geometryMode, setGeometryMode] = useState('select');
   const [geometryObjects, setGeometryObjects] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
 
   const boardRef = useRef(null);
   const stageRef = useRef(null);
@@ -177,21 +176,6 @@ export default function GraphingCalculatorPage() {
   const onExportPng = () => boardRef.current && exportBoardPng(boardRef.current, jsxCss);
   const onExportSvg = () => boardRef.current && exportBoardSvg(boardRef.current, jsxCss);
 
-  const onFullscreen = () => {
-    const el = stageRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.();
-    } else {
-      el.requestFullscreen?.();
-    }
-  };
-
-  useEffect(() => {
-    const onChange = () => setFullscreen(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
 
   /* ---------- geometry tools ---------- */
   const deleteGeometryObject = useCallback((id) => {
@@ -388,11 +372,9 @@ export default function GraphingCalculatorPage() {
             onToggleAxes={() => updateSettings({ axes: !settings.axes })}
             onExportPng={onExportPng}
             onExportSvg={onExportSvg}
-            onFullscreen={onFullscreen}
             settings={settings}
             settingsOpen={settingsOpen}
             onToggleSettings={() => setSettingsOpen((v) => !v)}
-            fullscreenActive={fullscreen}
           />
 
           <div className="graph-stage" ref={stageRef}>

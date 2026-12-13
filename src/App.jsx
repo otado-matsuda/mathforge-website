@@ -14,6 +14,7 @@ import './styles/global.css';
 import './styles/landing.css';
 import './styles/calculator.css';
 import './styles/scientific.css';
+import './styles/math-ai.css';
 
 /**
  * BrowserRouter provides clean, shareable paths. The basename is inferred

@@ -69,7 +69,7 @@ export default function GraphCanvas({
     };
     board.on('down', downHandler);
 
-    // Coordinate readout.
+    // Coordinate readout follows mouse, pen and touch pointers.
     const moveHandler = (e) => {
       try {
         const c = board.getUsrCoordsOfEvent(e);
@@ -79,13 +79,22 @@ export default function GraphCanvas({
       }
     };
     const leaveHandler = () => setCoords(null);
+    container.addEventListener('pointermove', moveHandler);
     container.addEventListener('mousemove', moveHandler);
     container.addEventListener('mouseleave', leaveHandler);
+    container.style.touchAction = 'none';
+    const downCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grabbing'; };
+    const upCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grab'; };
+    container.addEventListener('pointerdown', downCursor);
+    window.addEventListener('pointerup', upCursor);
 
     return () => {
       offViewport();
+      container.removeEventListener('pointermove', moveHandler);
       container.removeEventListener('mousemove', moveHandler);
       container.removeEventListener('mouseleave', leaveHandler);
+      container.removeEventListener('pointerdown', downCursor);
+      window.removeEventListener('pointerup', upCursor);
       try {
         board.off('down', downHandler);
       } catch {
@@ -167,6 +176,23 @@ export default function GraphCanvas({
 
     board.update();
   }, [expressions, parsedById, colorFor, settings?.thickness, boardRef]);
+
+  // Redraw sampled curves after panning or zooming so the whole function
+  // remains visible throughout the new viewport.
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return undefined;
+    let timer;
+    const handleBounds = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => drawExpressions(), 110);
+    };
+    board.on('boundingbox', handleBounds);
+    return () => {
+      clearTimeout(timer);
+      board.off('boundingbox', handleBounds);
+    };
+  }, [drawExpressions, themeId]);
 
   // Redraw when expressions change…
   useEffect(() => {

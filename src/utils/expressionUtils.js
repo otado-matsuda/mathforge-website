@@ -206,6 +206,8 @@ export const GRAPH_COLORS = [
   '#F5A9B8',
   '#B8C2CC',
   '#FFAD7A',
+  '#55B7E8', '#B6D957', '#E06CB4', '#8B7CF6', '#D18B55',
+  '#43A6A0', '#C7A1F0', '#E16D5D', '#6E9F58', '#D5A642',
 ];
 
 export function graphColorForIndex(index) {

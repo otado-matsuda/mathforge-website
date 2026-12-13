@@ -106,7 +106,7 @@ function cacheHeader(filePath) {
 
 
 const chatRate = new Map();
-const CHAT_MODEL = process.env.ORCAROUTER_MODEL || 'deepseek/deepseek-v4-flash-free';
+const CHAT_MODEL = process.env.ORCAROUTER_MODEL || 'deepseek/deepseek-v4-pro';
 const CHAT_SYSTEM = 'You are MathForge, a careful mathematics assistant for secondary-school students. Answer math questions clearly and step by step, use readable LaTeX where useful, explain the reason behind each step, and never invent a formula. If the question is not mathematical, politely redirect the user to mathematics. Keep explanations age-appropriate and supportive.';
 
 function sendJson(res, status, payload) {

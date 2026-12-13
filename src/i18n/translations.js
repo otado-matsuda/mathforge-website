@@ -39,7 +39,7 @@ export const translations = {
       'soft-gray': 'Soft Gray',
     },
     hero: {
-      badge: 'Now with graphing & scientific calculators',
+      badge: 'Now with six mathematical tools',
       title: 'Mathematics, forged with precision.',
       description:
         'MathForge is a professional mathematical workspace for students, educators, and curious minds — interactive graphing, scientific calculation, and expression tools in one elegant, bilingual interface.',
@@ -394,7 +394,7 @@ export const translations = {
       'soft-gray': 'خاکستری نرم',
     },
     hero: {
-      badge: 'اکنون با ماشین‌حساب‌های گرافیکی و علمی',
+      badge: 'اکنون با شش ابزار کاربردی ریاضی',
       title: 'ریاضیات، با دقت ساخته‌شده.',
       description:
         'مث‌فورج یک فضای کاری ریاضی حرفه‌ای برای دانش‌آموزان، معلمان و علاقه‌مندان به ریاضی است — گراف‌کشی تعاملی، محاسبات علمی و ابزارهای عبارت، همه در یک رابط دوزبانهٔ یکپارچه.',

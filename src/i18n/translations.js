@@ -50,7 +50,7 @@ export const translations = {
       kicker: 'Mathematical tools',
       title: 'A growing workshop for mathematics',
       subtitle:
-        'Every tool is designed as a focused, professional workspace. Available tools are fully functional; upcoming tools are clearly marked.',
+        'Every tool is designed as a focused, professional workspace. All six tools are ready to use, with analysis and geometry integrated into graphing.',
       actionOpen: 'Open tool',
       actionSoon: 'Coming soon',
       statusAvailable: 'Available',
@@ -69,12 +69,12 @@ export const translations = {
         analysis: {
           title: 'Mathematical Analysis',
           description:
-            'Limits, derivatives, integrals and series exploration with step-by-step symbolic insight.',
+            'Roots, intercepts, extrema, derivatives, tangent lines, intersections, and domain/range analysis.',
         },
         solver: {
           title: 'Equation Solver',
           description:
-            'Solve algebraic and transcendental equations symbolically and numerically, with exact forms where possible.',
+            'Solve common algebraic equations with exact roots where possible and a numerical fallback.',
         },
         geometry: {
           title: 'Geometry Tools',
@@ -84,7 +84,7 @@ export const translations = {
         matrices: {
           title: 'Matrices & Statistics',
           description:
-            'Matrix operations, determinants, regression and descriptive statistics in a dedicated workspace.',
+            'Matrix arithmetic, determinants, inverses, transposes, and descriptive statistics.',
         },
       },
     },
@@ -424,12 +424,12 @@ export const translations = {
         analysis: {
           title: 'تحلیل ریاضی',
           description:
-            'کاوش حد، مشتق، انتگرال و سری‌ها همراه با بینش‌های نمادین گام‌به‌گام.',
+            'ریشه‌ها، عرض از مبدأ، نقاط اکسترمم، مشتق، خط مماس، نقاط برخورد و بررسی دامنه و برد.',
         },
         solver: {
           title: 'حل‌کنندهٔ معادله',
           description:
-            'حل معادلات جبری و فراجبری به‌صورت نمادین و عددی، همراه با شکل‌های دقیق در صورت امکان.',
+            'حل معادلات جبری رایج با ریشه‌های دقیق در صورت امکان و روش عددی کمکی.',
         },
         geometry: {
           title: 'ابزارهای هندسه',
@@ -439,7 +439,7 @@ export const translations = {
         matrices: {
           title: 'ماتریس‌ها و آمار',
           description:
-            'عملیات ماتریسی، دترمینانت، رگرسیون و آمار توصیفی در یک فضای کاری اختصاصی.',
+            'محاسبات ماتریسی، دترمینانت، معکوس، ترانهاده و آمار توصیفی.',
         },
       },
     },

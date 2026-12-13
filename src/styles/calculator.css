@@ -127,9 +127,29 @@
 }
 
 .expr-row-main {
-  display: flex;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
+  row-gap: 9px;
+}
+
+.expr-row-main > .expr-color-btn {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.expr-row-main > .expr-input-wrap {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+.expr-row-main > .expr-row-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .expr-color-btn {
@@ -387,14 +407,17 @@ kbd {
 /* ---------- MathLive input ---------- */
 
 .mf-container {
-  min-height: 42px;
+  min-height: 54px;
   direction: ltr;
 }
 
 math-field.mf-input {
+  display: block;
   width: 100%;
-  font-size: 1.16rem;
-  padding: 7px 11px;
+  min-height: 54px;
+  box-sizing: border-box;
+  font-size: 1.2rem;
+  padding: 10px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--input-bg);

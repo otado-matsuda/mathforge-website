@@ -11,7 +11,7 @@ export default function GeometryPanel({ mode, onModeChange, objects, onClear, on
   const { t } = useLanguage();
 
   return (
-    <section className="geometry-panel">
+    <section className="geometry-panel" id="geometry">
       <h2 className="panel-title">{t('calculator.geometry.title')}</h2>
 
       <div className="geometry-modes" role="toolbar" aria-label={t('calculator.geometry.title')}>

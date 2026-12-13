@@ -43,8 +43,15 @@ const ICONS = {
 };
 
 const TOOL_KEYS = ['graphing', 'scientific', 'analysis', 'solver', 'geometry', 'matrices'];
-const AVAILABLE = new Set(['graphing', 'scientific']);
-const ROUTES = { graphing: '/graphing-calculator', scientific: '/scientific-calculator' };
+const AVAILABLE = new Set(TOOL_KEYS);
+const ROUTES = {
+  graphing: '/graphing-calculator',
+  scientific: '/scientific-calculator',
+  analysis: '/analysis-calculator',
+  solver: '/equation-solver',
+  geometry: '/geometry-calculator',
+  matrices: '/matrix-calculator',
+};
 
 /**
  * Mathematical tools section — modern feature cards.

@@ -34,6 +34,15 @@ const DEFAULT_BBOX = [-10, 10, 10, -10];
  */
 export default function GraphingCalculatorPage() {
   const { t } = useLanguage();
+
+  useEffect(() => {
+    const targetId = window.location.hash.slice(1);
+    if (!targetId) return undefined;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const { theme } = useTheme();
 
   const {

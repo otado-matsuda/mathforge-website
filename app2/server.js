@@ -112,6 +112,14 @@ function handle(req, res) {
     return;
   }
 
+  // Keep relative Vite asset URLs under the selected IIS application path.
+  const mountRoot = pathname.match(/^\/(app2|app)$/);
+  if (mountRoot) {
+    res.writeHead(308, { Location: mountRoot[0] + '/', 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+
   const base = resolvePath(pathname);
   if (!base) {
     sendError(res, 403, 'Forbidden');

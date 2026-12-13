@@ -121,6 +121,13 @@ function handle(req, res) {
     return;
   }
 
+  // Relative Vite asset URLs require a trailing slash on the mount URL.
+  if (pathname === MOUNT_PREFIX) {
+    res.writeHead(308, { Location: MOUNT_PREFIX + '/', 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+
   const base = resolvePath(pathname);
   if (!base) {
     sendError(res, 403, 'Forbidden');

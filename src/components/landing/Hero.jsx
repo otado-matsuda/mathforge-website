@@ -23,8 +23,8 @@ export default function Hero() {
         <p className="hero-desc">{t('hero.description')}</p>
 
         <div className="hero-actions">
-          <Link to="/graphing-calculator" className="btn btn-primary hero-cta">
-            {t('hero.ctaPrimary')}
+          <Link to="/math-ai" className="btn btn-primary hero-cta">
+            Ask AI About Math
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M3 8h10M9 4l4 4-4 4"
@@ -35,13 +35,9 @@ export default function Hero() {
               />
             </svg>
           </Link>
-          <button
-            type="button"
-            className="btn btn-secondary hero-cta"
-            onClick={() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          >
-            {t('hero.ctaSecondary')}
-          </button>
+          <Link to="/graphing-calculator" className="btn btn-secondary hero-cta">
+            Open Graphing Calculator
+          </Link>
         </div>
       </div>
     </section>

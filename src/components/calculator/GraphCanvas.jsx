@@ -80,7 +80,6 @@ export default function GraphCanvas({
     };
     const leaveHandler = () => setCoords(null);
     container.addEventListener('pointermove', moveHandler);
-    container.addEventListener('mousemove', moveHandler);
     container.addEventListener('mouseleave', leaveHandler);
     container.style.touchAction = 'none';
     const downCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grabbing'; };
@@ -91,7 +90,6 @@ export default function GraphCanvas({
     return () => {
       offViewport();
       container.removeEventListener('pointermove', moveHandler);
-      container.removeEventListener('mousemove', moveHandler);
       container.removeEventListener('mouseleave', leaveHandler);
       container.removeEventListener('pointerdown', downCursor);
       window.removeEventListener('pointerup', upCursor);

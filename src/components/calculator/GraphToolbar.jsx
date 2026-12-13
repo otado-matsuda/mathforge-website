@@ -12,11 +12,9 @@ export default function GraphToolbar({
   onToggleAxes,
   onExportPng,
   onExportSvg,
-  onFullscreen,
   settings,
   settingsOpen,
   onToggleSettings,
-  fullscreenActive,
 }) {
   const { t } = useLanguage();
   const [exportOpen, setExportOpen] = useState(false);
@@ -92,15 +90,6 @@ export default function GraphToolbar({
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" strokeLinecap="round" /></svg>
       </button>
 
-      <button
-        type="button"
-        className="tool-btn"
-        onClick={onFullscreen}
-        title={fullscreenActive ? t('calculator.toolbar.exitFullscreen') : t('calculator.toolbar.fullscreen')}
-        aria-label={t('calculator.toolbar.fullscreen')}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
     </div>
   );
 }

@@ -1,89 +1,12 @@
 import { useMemo, useState } from 'react';
+import { parseMatrix, performMatrixOperation, summarizeData } from '../engines/math/matrixEngine.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { prettyNumber } from '../utils/expressionUtils.js';
 
-function parseMatrix(source) {
-  let value;
-  try { value = JSON.parse(source); } catch { throw new Error('format'); }
-  if (!Array.isArray(value) || !value.length || !value.every(Array.isArray)) throw new Error('format');
-  const width = value[0].length;
-  if (!width || !value.every((row) => row.length === width)) throw new Error('shape');
-  if (!value.every((row) => row.every((cell) => typeof cell === 'number' && Number.isFinite(cell)))) throw new Error('number');
-  if (value.length > 8 || width > 8) throw new Error('size');
-  return value;
-}
-const sameShape = (a, b) => a.length === b.length && a[0].length === b[0].length;
-function transpose(a) { return a[0].map((_, col) => a.map((row) => row[col])); }
-function add(a, b, sign = 1) {
-  if (!sameShape(a, b)) throw new Error('shape');
-  return a.map((row, i) => row.map((v, j) => v + sign * b[i][j]));
-}
-function multiply(a, b) {
-  if (a[0].length !== b.length) throw new Error('shape');
-  return a.map((row) => b[0].map((_, col) => row.reduce((sum, value, k) => sum + value * b[k][col], 0)));
-}
-function determinant(input) {
-  if (input.length !== input[0].length) throw new Error('square');
-  const a = input.map((row) => [...row]);
-  let det = 1;
-  for (let col = 0; col < a.length; col += 1) {
-    let pivot = col;
-    for (let row = col + 1; row < a.length; row += 1) if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
-    if (Math.abs(a[pivot][col]) < 1e-12) return 0;
-    if (pivot !== col) { [a[pivot], a[col]] = [a[col], a[pivot]]; det *= -1; }
-    const value = a[col][col];
-    det *= value;
-    for (let row = col + 1; row < a.length; row += 1) {
-      const factor = a[row][col] / value;
-      for (let j = col + 1; j < a.length; j += 1) a[row][j] -= factor * a[col][j];
-    }
-  }
-  return det;
-}
-function inverse(input) {
-  if (input.length !== input[0].length) throw new Error('square');
-  const n = input.length;
-  const a = input.map((row, i) => [...row, ...row.map((_, j) => i === j ? 1 : 0)]);
-  for (let col = 0; col < n; col += 1) {
-    let pivot = col;
-    for (let row = col + 1; row < n; row += 1) if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
-    if (Math.abs(a[pivot][col]) < 1e-12) throw new Error('singular');
-    [a[pivot], a[col]] = [a[col], a[pivot]];
-    const divisor = a[col][col];
-    a[col] = a[col].map((v) => v / divisor);
-    for (let row = 0; row < n; row += 1) {
-      if (row === col) continue;
-      const factor = a[row][col];
-      a[row] = a[row].map((v, j) => v - factor * a[col][j]);
-    }
-  }
-  return a.map((row) => row.slice(n));
-}
-function calculate(a, b, operation) {
-  if (operation === 'transpose') return transpose(a);
-  if (operation === 'determinant') return determinant(a);
-  if (operation === 'inverse') return inverse(a);
-  if (operation === 'add') return add(a, b);
-  if (operation === 'subtract') return add(a, b, -1);
-  return multiply(a, b);
-}
-function statistics(values) {
-  if (!values.length || values.some((v) => !Number.isFinite(v))) throw new Error('number');
-  const sorted = [...values].sort((a, b) => a - b);
-  const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
-  const median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-  const counts = new Map();
-  values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
-  const maxCount = Math.max(...counts.values());
-  const modes = [...counts].filter(([, count]) => count === maxCount && maxCount > 1).map(([v]) => v);
-  const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
-  return { count: values.length, mean, median, mode: modes.length ? modes.join(', ') : '—', min: sorted[0], max: sorted.at(-1), range: sorted.at(-1) - sorted[0], variance, deviation: Math.sqrt(variance) };
-}
 function formatResult(value) {
   if (typeof value === 'number') return prettyNumber(value);
-  return value.map((row) => row.map((v) => prettyNumber(v)));
+  return value.map((row) => row.map((cell) => prettyNumber(cell)));
 }
-
 export default function MatrixCalculatorPage() {
   const { lang } = useLanguage();
   const fa = lang === 'fa';
@@ -119,7 +42,7 @@ export default function MatrixCalculatorPage() {
     try {
       const a = parseMatrix(matrixA);
       const b = ['add', 'subtract', 'multiply'].includes(operation) ? parseMatrix(matrixB) : null;
-      setMatrixResult(formatResult(calculate(a, b, operation)));
+      setMatrixResult(formatResult(performMatrixOperation(a, b, operation)));
       setMatrixError('');
     } catch (error) {
       const key = error.message === 'shape' || error.message === 'square' || error.message === 'singular' || error.message === 'number' || error.message === 'size' ? error.message : 'invalid';
@@ -131,7 +54,7 @@ export default function MatrixCalculatorPage() {
     try {
       const values = dataset.split(',').map((item) => item.trim()).filter(Boolean).map(Number);
       if (!values.length || values.some((v) => !Number.isFinite(v))) throw new Error('number');
-      setStatsResult(statistics(values));
+      setStatsResult(summarizeData(values));
       setStatsError('');
     } catch { setStatsError(labels.number); setStatsResult(null); }
   };

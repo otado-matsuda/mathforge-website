@@ -27,10 +27,22 @@ export default defineConfig({
         // Keep heavy libraries in separate chunks for better caching.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (id.includes('mathjs') || id.includes('decimal.js') || id.includes('complex.js') || id.includes('fraction.js') || id.includes('tiny-emitter') || id.includes('typed-function')) {
-            return 'mathjs';
+          // JSXGraph and mathjs have a runtime dependency on each other
+          // (JSXGraph imports mathjs Complex while graph code imports both).
+          // Keeping them in separate manual chunks creates a circular chunk
+          // initialization and can throw "Cannot access ... before initialization".
+          // Bundle them together so their module initialization order is safe.
+          if (
+            id.includes('mathjs') ||
+            id.includes('decimal.js') ||
+            id.includes('complex.js') ||
+            id.includes('fraction.js') ||
+            id.includes('tiny-emitter') ||
+            id.includes('typed-function') ||
+            id.includes('jsxgraph')
+          ) {
+            return 'math-graph-vendor';
           }
-          if (id.includes('jsxgraph')) return 'jsxgraph';
           if (id.includes('katex')) return 'katex';
           if (id.includes('nerdamer')) return 'nerdamer';
           if (id.includes('react') || id.includes('scheduler') || id.includes('router')) {

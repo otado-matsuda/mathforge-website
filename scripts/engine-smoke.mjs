@@ -42,6 +42,14 @@ console.log('— parser —');
   check('explicit kind', e.kind === 'explicit' && !e.error);
   check('explicit value', close(e.y(3, {}), 5));
 
+  const trig = parseExpression('sin(x) + cos(x)');
+  check('function names are not parameters', !trig.error && trig.params.length === 0);
+  check('trigonometric graph evaluation', close(trig.y(0, {}), 1));
+
+  const trigParam = parseExpression('sin(a*x) + cos(x)');
+  check('real parameter remains detectable', trigParam.params.length === 1 && trigParam.params[0] === 'a');
+  check('trigonometric graph with parameter', close(trigParam.y(0, { a: 2 }), 1));
+
   const plain = parseExpression('2x + 3');
   check('implicit multiplication', !plain.error && close(plain.y(2, {}), 7));
 

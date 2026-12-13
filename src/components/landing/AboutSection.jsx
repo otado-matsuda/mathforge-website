@@ -19,12 +19,6 @@ export default function AboutSection() {
           <h2 className="section-title">{t('about.title')}</h2>
           <p className="about-text">{t('about.text1')}</p>
           <p className="about-text">{t('about.text2')}</p>
-
-          <ul className="about-points">
-            <li>{t('about.point1')}</li>
-            <li>{t('about.point2')}</li>
-            <li>{t('about.point3')}</li>
-          </ul>
         </div>
       </div>
     </section>

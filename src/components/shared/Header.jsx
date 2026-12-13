@@ -15,6 +15,7 @@ export default function Header() {
   const { t, lang, setLang, languages } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
@@ -78,20 +79,6 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
-            <div className="lang-switch" role="group" aria-label={t('nav.language')}>
-              {languages.map((l) => (
-                <button
-                  key={l.code}
-                  type="button"
-                  className={`lang-btn ${lang === l.code ? 'active' : ''}`}
-                  onClick={() => setLang(l.code)}
-                  aria-pressed={lang === l.code}
-                >
-                  {l.code === 'en' ? 'EN' : 'فا'}
-                </button>
-              ))}
-            </div>
-
             <button
               type="button"
               className="menu-btn"
@@ -147,20 +134,53 @@ export default function Header() {
         </nav>
 
         <div className="menu-section">
-          <div className="menu-section-title">{t('nav.language')}</div>
-          <div className="lang-switch wide" role="group" aria-label={t('nav.language')}>
-            {languages.map((l) => (
-              <button
-                key={l.code}
-                type="button"
-                className={`lang-btn ${lang === l.code ? 'active' : ''}`}
-                onClick={() => setLang(l.code)}
-                aria-pressed={lang === l.code}
-              >
-                {l.label}
-              </button>
-            ))}
+          <div
+            className="menu-section-title"
+            role="button"
+            tabIndex={0}
+            aria-expanded={langOpen}
+            onClick={() => setLangOpen((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setLangOpen((v) => !v);
+              }
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+              marginBottom: langOpen ? 12 : 0,
+            }}
+          >
+            <span>{t('nav.language')}</span>
+            <span
+              aria-hidden="true"
+              style={{
+                fontSize: '0.9em',
+                transform: langOpen ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.2s',
+              }}
+            >
+              ▾
+            </span>
           </div>
+          {langOpen && (
+            <div className="lang-switch wide" role="group" aria-label={t('nav.language')}>
+              {languages.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  className={`lang-btn ${lang === l.code ? 'active' : ''}`}
+                  onClick={() => setLang(l.code)}
+                  aria-pressed={lang === l.code}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="menu-section">

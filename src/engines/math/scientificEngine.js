@@ -16,14 +16,31 @@ function buildScope(angleMode, ans) {
   const toRad = (x) => (angleMode === 'DEG' ? x * DEG2RAD : x);
   const fromRad = (x) => (angleMode === 'DEG' ? x * RAD2DEG : x);
 
+  const nearZero = (value) => Math.abs(value) < 1e-12;
+
   return {
-    // Trigonometry
+    // Trigonometry. Treat mathematical singularities as domain errors
+    // instead of returning misleading, enormous floating-point values.
     sin: (x) => Math.sin(toRad(x)),
     cos: (x) => Math.cos(toRad(x)),
-    tan: (x) => Math.tan(toRad(x)),
-    cot: (x) => 1 / Math.tan(toRad(x)),
-    sec: (x) => 1 / Math.cos(toRad(x)),
-    csc: (x) => 1 / Math.sin(toRad(x)),
+    tan: (x) => {
+      const angle = toRad(x);
+      const denominator = Math.cos(angle);
+      return nearZero(denominator) ? Number.NaN : Math.sin(angle) / denominator;
+    },
+    cot: (x) => {
+      const angle = toRad(x);
+      const denominator = Math.sin(angle);
+      return nearZero(denominator) ? Number.NaN : Math.cos(angle) / denominator;
+    },
+    sec: (x) => {
+      const denominator = Math.cos(toRad(x));
+      return nearZero(denominator) ? Number.NaN : 1 / denominator;
+    },
+    csc: (x) => {
+      const denominator = Math.sin(toRad(x));
+      return nearZero(denominator) ? Number.NaN : 1 / denominator;
+    },
     // Inverse trigonometry (outputs converted to the active angle unit)
     asin: (x) => fromRad(Math.asin(x)),
     acos: (x) => fromRad(Math.acos(x)),

@@ -330,7 +330,7 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
             restored={restored}
           />}
 
-          {workspaceMode === 'graphing' && settingsOpen && (
+          {settingsOpen && (
             <GraphSettings
               settings={settings}
               onChange={updateSettings}
@@ -365,7 +365,7 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
             </div>
           </header>
 
-          {workspaceMode !== 'geometry' && <GraphToolbar
+          <GraphToolbar
             onZoomIn={onZoomIn}
             onZoomOut={onZoomOut}
             onReset={onReset}
@@ -376,14 +376,14 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
             settings={settings}
             settingsOpen={settingsOpen}
             onToggleSettings={() => setSettingsOpen((v) => !v)}
-          />}
+          />
 
           <div className="graph-stage" ref={stageRef}>
             <GraphCanvas
               boardRef={boardRef}
               containerRef={canvasContainerRef}
-              expressions={expressions}
-              parsedById={parsedById}
+              expressions={workspaceMode === 'geometry' ? [] : expressions}
+              parsedById={workspaceMode === 'geometry' ? {} : parsedById}
               colorFor={colorFor}
               settings={settings}
               themeId={theme}

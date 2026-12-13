@@ -40,16 +40,19 @@ jobs:
       - name: Build production website
         run: npm run build
 
-      - name: Publish built files to main for Git-based hosting
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Copy production files into both Node.js app folders
+        run: |
+          rsync -a --delete --exclude='server.js' --exclude='web.config' --exclude='package.json' dist/ app/
+          rsync -a --delete --exclude='server.js' --exclude='web.config' --exclude='package.json' dist/ app2/
+
+      - name: Commit production output for Git-based hosting
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist
+          git add -f dist app app2
           if git diff --cached --quiet; then
             echo "Production build is already up to date."
             exit 0
           fi
-          git commit -m "build: publish production assets [skip ci]"
+          git commit -m "build: publish production assets to app folders [skip ci]"
           git push origin HEAD:main

@@ -23,10 +23,12 @@ const zlib = require('zlib');
 const PORT = Number(process.env.HTTP_PLATFORM_PORT || process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
+// Prefer the app's own deployed production files. This avoids depending
+// on whether the hosting provider exposes the repository's parent folder.
 const candidates = [
+  __dirname,
   path.join(__dirname, 'dist'),
   path.join(__dirname, '..', 'dist'),
-  __dirname,
 ];
 const ROOT = candidates.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) || __dirname;
 

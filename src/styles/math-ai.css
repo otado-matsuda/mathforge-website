@@ -56,10 +56,10 @@
 /* Conversation workspace */
 .math-ai-page.is-chat-mode {
   position: fixed;
-  inset: var(--header-height) 0 0;
+  inset: 0;
   z-index: 20;
   min-height: 0;
-  height: calc(100dvh - var(--header-height));
+  height: 100dvh;
   padding: 0;
   overflow: hidden;
   background: var(--bg);
@@ -130,4 +130,10 @@
   .math-ai-page.is-chat-mode .math-ai-shell { padding:0 12px; }
   .math-ai-tools > span { display:none; }
   .math-ai-mode-switch button { flex:1; justify-content:center; }
+}
+
+body:has(.math-ai-page.is-chat-mode) .site-header,
+body:has(.math-ai-page.is-chat-mode) .menu-overlay,
+body:has(.math-ai-page.is-chat-mode) .menu-panel {
+  display: none !important;
 }

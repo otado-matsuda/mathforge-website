@@ -807,6 +807,18 @@ math-field.mf-input:focus-within {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {
+  .calculator-page {
+    height: auto;
+    min-height: calc(100dvh - var(--header-height));
+    overflow: visible;
+  }
+
+  .calculator-layout {
+    height: auto;
+    min-height: calc(100dvh - var(--header-height));
+    overflow: visible;
+  }
+
   .calculator-layout {
     grid-template-columns: 1fr;
   }

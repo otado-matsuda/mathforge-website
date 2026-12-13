@@ -1,17 +1,82 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0;url=/app/">
-  <title>MathForge</title>
-  <script>
-    // Keep the root domain as a simple redirect; never load the unbuilt JSX entry here.
-    window.location.replace('/app/' + window.location.hash);
-  </script>
-</head>
-<body>
-  <p>Opening <a href="/app/">MathForge</a>…</p>
-</body>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MathForge — a premium mathematical workspace: graphing calculator, scientific calculator and interactive mathematics for students and educators."
+    />
+    <meta name="theme-color" content="#090B0E" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <title>MathForge — Premium Mathematical Workspace</title>
+    <style>
+      /* Pre-hydration boot screen — replaced automatically when React mounts. */
+      #mf-boot {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #090b0e;
+        color: #e9edf2;
+        font-family: 'Vazirmatn', 'Segoe UI', Arial, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      #mf-boot .mf-boot-logo {
+        width: 58px;
+        height: 58px;
+        opacity: 0.9;
+      }
+      #mf-boot .mf-boot-text {
+        font-size: 0.95rem;
+        color: #a9b2bd;
+      }
+      #mf-boot .mf-boot-spin {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 3px solid #2a3340;
+        border-top-color: #d7dce3;
+        animation: mf-spin 0.9s linear infinite;
+      }
+      @keyframes mf-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BuBFGs4s.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react-vendor-djO6g3w8.js">
+    <link rel="modulepreload" crossorigin href="./assets/mathjs-B927a1iN.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsxgraph-c6r5EMjS.js">
+    <link rel="modulepreload" crossorigin href="./assets/katex-DStc31fQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/nerdamer-ChzPruM2.js">
+    <link rel="stylesheet" crossorigin href="./assets/katex-DLVrwanO.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-COJcP527.css">
+  </head>
+  <body>
+    <div id="root">
+      <div id="mf-boot">
+        <svg class="mf-boot-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <ellipse cx="32" cy="32" rx="28.5" ry="17" transform="rotate(-24 32 32)" stroke="#D7DCE3" stroke-width="1.6" opacity="0.55" />
+          <path d="M15.5 45.5V21.8c0-.8 1-1.2 1.6-.6l14.2 15.8c.4.4 1 .4 1.4 0l14.2-15.8c.6-.6 1.6-.2 1.6.6v23.7" stroke="#E9EDF2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="mf-boot-spin"></div>
+        <div class="mf-boot-text">MathForge · در حال بارگذاری…</div>
+      </div>
+    </div>
+    <script>
+      // If this unbuilt source entry is served directly (the host serves the
+      // repo root statically instead of the built app), jump to the app.
+      if (document.querySelector('script[src*="/src/"]')) {
+        location.replace('/app/' + location.hash);
+      }
+    </script>
+  </body>
 </html>

@@ -211,7 +211,7 @@ export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers })
 
   if (!usable.length) {
     return (
-      <section className="analysis-panel">
+      <section className="analysis-panel" id="analysis">
         <h2 className="panel-title">{t('calculator.analysis.title')}</h2>
         <p className="panel-empty">{t('calculator.emptyPanel')}</p>
       </section>

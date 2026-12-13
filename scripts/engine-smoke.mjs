@@ -18,6 +18,8 @@ import {
 } from '../src/engines/math/numericalEngine.js';
 import { exactRoots, symbolicDerivative } from '../src/engines/math/symbolicEngine.js';
 import { evaluateScientific, formatNumber } from '../src/engines/math/scientificEngine.js';
+import { solveEquation } from '../src/engines/math/solverEngine.js';
+import { parseMatrix, performMatrixOperation, summarizeData } from '../src/engines/math/matrixEngine.js';
 
 let passed = 0;
 let failed = 0;
@@ -148,6 +150,31 @@ console.log('— scientific engine —');
   check('division by zero → error', evaluateScientific('1/0').ok === false);
   check('invalid → error', evaluateScientific('2+*').ok === false);
   check('format trims float noise', formatNumber(0.1 + 0.2) === '0.3');
+}
+
+console.log('— equation solver —');
+{
+  const quadratic = solveEquation('x^2 - 5x + 6 = 0');
+  check('quadratic equation roots', quadratic.ok && quadratic.roots.length === 2 && close(quadratic.roots[0].value, 2) && close(quadratic.roots[1].value, 3));
+  const linear = solveEquation('2x + 3 = 7');
+  check('linear equation root', linear.ok && linear.roots.some((root) => close(root.value, 2)));
+  check('invalid equation format rejected', solveEquation('x^2 + 1').ok === false);
+}
+
+console.log('— matrix and statistics engine —');
+{
+  const a = parseMatrix('[[1,2],[3,4]]');
+  const b = parseMatrix('[[5,6],[7,8]]');
+  check('matrix addition', JSON.stringify(performMatrixOperation(a, b, 'add')) === '[[6,8],[10,12]]');
+  check('matrix multiplication', JSON.stringify(performMatrixOperation(a, b, 'multiply')) === '[[19,22],[43,50]]');
+  check('matrix determinant', close(performMatrixOperation(a, null, 'determinant'), -2));
+  const inv = performMatrixOperation(a, null, 'inverse');
+  check('matrix inverse', close(inv[0][0], -2) && close(inv[1][1], -0.5));
+  check('matrix transpose', JSON.stringify(performMatrixOperation(a, null, 'transpose')) === '[[1,3],[2,4]]');
+  check('ragged matrix rejected', (() => { try { parseMatrix('[[1,2],[3]]'); return false; } catch { return true; } })());
+  const stats = summarizeData([2, 4, 4, 4, 5, 5, 7, 9]);
+  check('descriptive statistics mean and median', close(stats.mean, 5) && close(stats.median, 4.5));
+  check('descriptive statistics mode', stats.mode === '4');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -209,6 +209,7 @@ export const translations = {
       },
       geometry: {
         title: 'Geometry',
+        pageSubtitle: 'Construct and measure geometric objects on an interactive coordinate plane.',
         select: 'Select / move',
         point: 'Point',
         segment: 'Segment',
@@ -227,6 +228,7 @@ export const translations = {
       },
       analysis: {
         title: 'Analysis',
+        pageSubtitle: 'Explore roots, extrema, derivatives, intersections, and function behavior.',
         selectExpression: 'Expression',
         run: 'Run',
         clear: 'Clear',
@@ -405,7 +407,7 @@ export const translations = {
       kicker: 'ابزارهای ریاضی',
       title: 'کارگاهی رو به رشد برای ریاضیات',
       subtitle:
-        'هر شش ابزار آمادهٔ استفاده‌اند؛ تحلیل و هندسه نیز به‌صورت یکپارچه در ماشین‌حساب گرافیکی قرار دارند.',
+        'شش فضای کاری مستقل ریاضی، هرکدام با ابزارها و چیدمان اختصاصی.',
       actionOpen: 'باز کردن ابزار',
       actionSoon: 'به‌زودی',
       statusAvailable: 'موجود',
@@ -564,6 +566,7 @@ export const translations = {
       },
       geometry: {
         title: 'هندسه',
+        pageSubtitle: 'ساخت و اندازه‌گیری اشیای هندسی روی صفحهٔ مختصات تعاملی.',
         select: 'انتخاب / جابه‌جایی',
         point: 'نقطه',
         segment: 'پاره‌خط',
@@ -581,7 +584,8 @@ export const translations = {
         slope: 'شیب',
       },
       analysis: {
-        title: 'تحلیل',
+        title: 'تحلیل ریاضی',
+        pageSubtitle: 'بررسی ریشه‌ها، اکسترمم‌ها، مشتق، نقاط برخورد و رفتار تابع.',
         selectExpression: 'عبارت',
         run: 'اجرا',
         clear: 'پاک کردن',

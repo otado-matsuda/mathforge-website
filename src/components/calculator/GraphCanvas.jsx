@@ -72,15 +72,21 @@ export default function GraphCanvas({
     // Coordinate readout follows mouse, pen and touch pointers.
     const moveHandler = (e) => {
       try {
-        const c = board.getUsrCoordsOfEvent(e);
-        setCoords([c[0], c[1]]);
+        const rect = container.getBoundingClientRect();
+        const bounds = board.getBoundingBox();
+        if (!rect.width || !rect.height) return;
+        const xRatio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const yRatio = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        const x = bounds[0] + xRatio * (bounds[2] - bounds[0]);
+        const y = bounds[1] + yRatio * (bounds[3] - bounds[1]);
+        setCoords([x, y]);
       } catch {
         /* ignore */
       }
     };
     const leaveHandler = () => setCoords(null);
     container.addEventListener('pointermove', moveHandler);
-    container.addEventListener('mouseleave', leaveHandler);
+    container.addEventListener('pointerleave', leaveHandler);
     container.style.touchAction = 'none';
     const downCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grabbing'; };
     const upCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grab'; };
@@ -90,7 +96,7 @@ export default function GraphCanvas({
     return () => {
       offViewport();
       container.removeEventListener('pointermove', moveHandler);
-      container.removeEventListener('mouseleave', leaveHandler);
+      container.removeEventListener('pointerleave', leaveHandler);
       container.removeEventListener('pointerdown', downCursor);
       window.removeEventListener('pointerup', upCursor);
       try {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import Header from './components/shared/Header.jsx';
@@ -7,6 +7,7 @@ import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import GraphingCalculatorPage from './pages/GraphingCalculatorPage.jsx';
 import ScientificCalculatorPage from './pages/ScientificCalculatorPage.jsx';
+import MathAIPage from './pages/MathAIPage.jsx';
 
 import './styles/themes.css';
 import './styles/global.css';
@@ -15,8 +16,8 @@ import './styles/calculator.css';
 import './styles/scientific.css';
 
 /**
- * HashRouter keeps the build portable: every route works on any static
- * host or subdirectory without server rewrite rules.
+ * BrowserRouter provides clean, shareable paths. The basename is inferred
+ * so the same build works under /app, /app2, or a root deployment.
  */
 function ScrollManager() {
   const location = useLocation();
@@ -27,10 +28,14 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const pathname = window.location.pathname;
+  const basename = pathname.startsWith('/app2/') || pathname === '/app2' ? '/app2'
+    : pathname.startsWith('/app/') || pathname === '/app' ? '/app' : '/';
+
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <HashRouter>
+        <BrowserRouter basename={basename}>
           <ScrollManager />
           <Header />
           <ErrorBoundary>
@@ -38,10 +43,11 @@ export default function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/graphing-calculator" element={<GraphingCalculatorPage />} />
               <Route path="/scientific-calculator" element={<ScientificCalculatorPage />} />
+              <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ErrorBoundary>
-        </HashRouter>
+        </BrowserRouter>
       </LanguageProvider>
     </ThemeProvider>
   );

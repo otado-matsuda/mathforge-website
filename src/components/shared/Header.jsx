@@ -74,6 +74,7 @@ export default function Header() {
                 {t(`nav.${item.key}`)}
               </Link>
             ))}
+            <Link to="/math-ai" className="nav-link">Math AI</Link>
           </nav>
 
           <div className="header-actions">
@@ -129,6 +130,8 @@ export default function Header() {
               {t(`nav.${item.key}`)}
             </Link>
           ))}
+          <Link to="/math-ai" className="menu-nav-link">Math AI</Link>
+          <Link to="/graphing-calculator" className="menu-nav-link">Graphing Calculator</Link>
         </nav>
 
         <div className="menu-section">

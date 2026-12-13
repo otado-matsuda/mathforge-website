@@ -45,12 +45,12 @@ export default function App() {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/graphing-calculator" element={<GraphingCalculatorPage />} />
+              <Route path="/graphing-calculator" element={<GraphingCalculatorPage workspaceMode="graphing" />} />
               <Route path="/scientific-calculator" element={<ScientificCalculatorPage />} />
               <Route path="/equation-solver" element={<SolverCalculatorPage />} />
               <Route path="/matrix-calculator" element={<MatrixCalculatorPage />} />
-              <Route path="/analysis-calculator" element={<Navigate to="/graphing-calculator#analysis" replace />} />
-              <Route path="/geometry-calculator" element={<Navigate to="/graphing-calculator#geometry" replace />} />
+              <Route path="/analysis-calculator" element={<GraphingCalculatorPage workspaceMode="analysis" />} />
+              <Route path="/geometry-calculator" element={<GraphingCalculatorPage workspaceMode="geometry" />} />
               <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -32,17 +32,9 @@ const DEFAULT_BBOX = [-10, 10, 10, -10];
 /**
  * The complete Graphing Calculator page.
  */
-export default function GraphingCalculatorPage() {
+export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
   const { t } = useLanguage();
 
-  useEffect(() => {
-    const targetId = window.location.hash.slice(1);
-    if (!targetId) return undefined;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
   const { theme } = useTheme();
 
   const {
@@ -304,7 +296,7 @@ export default function GraphingCalculatorPage() {
     <div className="calculator-page">
       <main className="calculator-layout">
         <aside className="calculator-sidebar">
-          <ExpressionPanel
+          {workspaceMode !== 'geometry' && <ExpressionPanel
             expressions={expressions}
             parsedById={parsedById}
             colorFor={colorFor}
@@ -336,9 +328,9 @@ export default function GraphingCalculatorPage() {
             history={history}
             onClearHistory={clearHistory}
             restored={restored}
-          />
+          />}
 
-          {settingsOpen && (
+          {workspaceMode === 'graphing' && settingsOpen && (
             <GraphSettings
               settings={settings}
               onChange={updateSettings}
@@ -346,7 +338,7 @@ export default function GraphingCalculatorPage() {
             />
           )}
 
-          <GeometryPanel
+          {workspaceMode === 'geometry' && <GeometryPanel
             mode={geometryMode}
             onModeChange={(m) => {
               pendingPointsRef.current = [];
@@ -355,25 +347,25 @@ export default function GraphingCalculatorPage() {
             objects={geometryObjects}
             onClear={clearGeometry}
             onDeleteObject={deleteGeometryObject}
-          />
+          />}
 
-          <AnalysisPanel
+          {workspaceMode === 'analysis' && <AnalysisPanel
             rows={expressions}
             parsedById={parsedById}
             viewport={viewport}
             onMarkers={setMarkers}
-          />
+          />}
         </aside>
 
         <section className="calculator-graph">
           <header className="graph-head">
             <div>
-              <h1 className="graph-title">{t('calculator.title')}</h1>
-              <p className="graph-subtitle">{t('calculator.subtitle')}</p>
+              <h1 className="graph-title">{workspaceMode === 'analysis' ? t('calculator.analysis.title') : workspaceMode === 'geometry' ? t('calculator.geometry.title') : t('calculator.title')}</h1>
+              <p className="graph-subtitle">{workspaceMode === 'analysis' ? t('calculator.analysis.pageSubtitle') : workspaceMode === 'geometry' ? t('calculator.geometry.pageSubtitle') : t('calculator.subtitle')}</p>
             </div>
           </header>
 
-          <GraphToolbar
+          {workspaceMode !== 'geometry' && <GraphToolbar
             onZoomIn={onZoomIn}
             onZoomOut={onZoomOut}
             onReset={onReset}
@@ -384,7 +376,7 @@ export default function GraphingCalculatorPage() {
             settings={settings}
             settingsOpen={settingsOpen}
             onToggleSettings={() => setSettingsOpen((v) => !v)}
-          />
+          />}
 
           <div className="graph-stage" ref={stageRef}>
             <GraphCanvas

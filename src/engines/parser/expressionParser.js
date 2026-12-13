@@ -99,8 +99,12 @@ function collectSymbols(node, out) {
     if (!RESERVED.has(name) && !KNOWN_FUNCTIONS.has(name)) out.add(name);
   }
   if (node.isFunctionNode) {
-    // The function name itself is not a parameter.
-    if (node.fn?.isSymbolNode) out.delete(node.fn.name);
+    // The callable name (e.g. "sin") is not a free variable.
+    // Do not visit FunctionNode.fn as a normal SymbolNode.
+    node.forEach((child) => {
+      if (child !== node.fn) collectSymbols(child, out);
+    });
+    return out;
   }
   if (typeof node.forEach === 'function') {
     node.forEach((child) => collectSymbols(child, out));

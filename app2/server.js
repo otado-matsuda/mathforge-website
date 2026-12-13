@@ -95,7 +95,88 @@ function cacheHeader(filePath) {
   return 'public, max-age=3600';
 }
 
+
+const chatRate = new Map();
+const CHAT_MODEL = process.env.ORCAROUTER_MODEL || 'deepseek/deepseek-v4-flash-free';
+const CHAT_SYSTEM = 'You are MathForge, a careful mathematics assistant for secondary-school students. Answer math questions clearly and step by step, use readable LaTeX where useful, explain the reason behind each step, and never invent a formula. If the question is not mathematical, politely redirect the user to mathematics. Keep explanations age-appropriate and supportive.';
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.end(JSON.stringify(payload));
+}
+
+async function handleChat(req, res) {
+  const key = process.env.ORCAROUTER_API_KEY;
+  if (!key) return sendJson(res, 503, { error: 'AI is not configured yet. The hosting environment needs ORCAROUTER_API_KEY.' });
+
+  const ip = req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const recent = (chatRate.get(ip) || []).filter((stamp) => now - stamp < 60_000);
+  if (recent.length >= 12) return sendJson(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
+  recent.push(now);
+  chatRate.set(ip, recent);
+
+  let raw = '';
+  try {
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 64 * 1024) return sendJson(res, 413, { error: 'Message is too large.' });
+    }
+    const body = JSON.parse(raw || '{}');
+    const mode = body.mode === 'tutor' ? 'tutor' : 'solver';
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
+    const safeMessages = messages
+      .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
+    if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== 'user') {
+      return sendJson(res, 400, { error: 'Please send a valid question.' });
+    }
+    const modeInstruction = mode === 'tutor'
+      ? 'Act as a patient tutor: teach the underlying concept, use small examples, and ask a short check-for-understanding question when appropriate.'
+      : 'Act as a problem solver: identify the given information, show a clear step-by-step solution, and state the final answer.';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45_000);
+    let upstream;
+    try {
+      upstream = await fetch('https://api.orcarouter.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: CHAT_MODEL,
+          messages: [{ role: 'system', content: CHAT_SYSTEM + ' ' + modeInstruction }, ...safeMessages],
+          temperature: 0.25,
+          max_tokens: 1800
+        }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const message = upstream.status === 401 || upstream.status === 403
+        ? 'The AI provider rejected the server key. Check ORCAROUTER_API_KEY in the hosting settings.'
+        : 'The AI provider is temporarily unavailable. Please try again later.';
+      return sendJson(res, 502, { error: message });
+    }
+    const content = result.choices?.[0]?.message?.content;
+    const reply = typeof content === 'string'
+      ? content
+      : Array.isArray(content) ? content.map((part) => part.text || '').join('\\n').trim() : '';
+    if (!reply) return sendJson(res, 502, { error: 'The AI provider returned an empty answer.' });
+    return sendJson(res, 200, { reply, model: result.model || CHAT_MODEL });
+  } catch (error) {
+    const status = error instanceof SyntaxError ? 400 : 500;
+    return sendJson(res, status, { error: status === 400 ? 'Invalid request.' : 'The AI request failed. Please try again.' });
+  }
+}
+
 function handle(req, res) {
+  const requestPath = (req.url || '/').split('?')[0];
+  if (req.method === 'POST' && (requestPath === '/api/chat' || requestPath.endsWith('/api/chat'))) {
+    handleChat(req, res);
+    return;
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
     res.end();

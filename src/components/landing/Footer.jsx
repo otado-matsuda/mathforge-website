@@ -57,6 +57,17 @@ export default function Footer() {
       <div className="container footer-bottom">
         <span>
           © {year} {t('app.name')}. {t('footer.copyright')}
+          <span style={{ display: 'block', marginTop: 4, fontSize: '0.72rem' }}>
+            made by{' '}
+            <a
+              href="https://github.com/otado-matsuda"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              otado
+            </a>
+          </span>
         </span>
         <span className="footer-made">{t('footer.madeWith')}</span>
       </div>

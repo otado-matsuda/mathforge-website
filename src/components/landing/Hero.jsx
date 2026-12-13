@@ -43,21 +43,6 @@ export default function Hero() {
             {t('hero.ctaSecondary')}
           </button>
         </div>
-
-        <dl className="hero-stats">
-          <div className="hero-stat">
-            <dt className="hero-stat-value">{t('hero.stat1Value')}</dt>
-            <dd className="hero-stat-label">{t('hero.stat1Label')}</dd>
-          </div>
-          <div className="hero-stat">
-            <dt className="hero-stat-value">{t('hero.stat2Value')}</dt>
-            <dd className="hero-stat-label">{t('hero.stat2Label')}</dd>
-          </div>
-          <div className="hero-stat">
-            <dt className="hero-stat-value">{t('hero.stat3Value')}</dt>
-            <dd className="hero-stat-label">{t('hero.stat3Label')}</dd>
-          </div>
-        </dl>
       </div>
     </section>
   );

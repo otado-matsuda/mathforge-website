@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const PORT = Number(process.env.PORT || process.env.HTTP_PLATFORM_PORT) || 3000;
+const PORT = Number(process.env.HTTP_PLATFORM_PORT || process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 const candidates = [
@@ -88,7 +88,7 @@ function statFile(base) {
 function statOrNull(filePath) {
   try {
     return fs.statSync(filePath);
-  } catch {
+  } catch (err) {
     return null;
   }
 }
@@ -102,7 +102,7 @@ function cacheHeader(filePath) {
   return 'public, max-age=3600';
 }
 
-const server = http.createServer((req, res) => {
+function handle(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
     res.end();
@@ -112,7 +112,7 @@ const server = http.createServer((req, res) => {
   let pathname;
   try {
     pathname = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
-  } catch {
+  } catch (err) {
     sendError(res, 403, 'Forbidden');
     return;
   }
@@ -169,11 +169,24 @@ const server = http.createServer((req, res) => {
     headers['Content-Encoding'] = 'gzip';
     headers['Vary'] = 'Accept-Encoding';
     res.writeHead(200, headers);
-    stream.pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    const gz = zlib.createGzip({ level: 6 });
+    gz.on('error', () => res.destroy());
+    res.on('error', () => {});
+    stream.pipe(gz).pipe(res);
   } else {
     headers['Content-Length'] = stat.size;
     res.writeHead(200, headers);
+    res.on('error', () => {});
     stream.pipe(res);
+  }
+}
+
+const server = http.createServer((req, res) => {
+  try {
+    handle(req, res);
+  } catch (err) {
+    if (!res.headersSent) sendError(res, 500, 'Internal error');
+    else res.end();
   }
 });
 

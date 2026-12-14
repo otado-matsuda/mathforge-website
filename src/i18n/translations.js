@@ -50,7 +50,7 @@ export const translations = {
       kicker: 'Mathematical tools',
       title: 'A growing workshop for mathematics',
       subtitle:
-        'Every tool is designed as a focused, professional workspace. All six tools are ready to use, with analysis and geometry integrated into graphing.',
+        'Every tool is designed as a focused, professional workspace. All six tools are ready to use, with dedicated workspaces for graphing, analysis and geometric construction.',
       actionOpen: 'Open tool',
       actionSoon: 'Coming soon',
       statusAvailable: 'Available',
@@ -59,7 +59,7 @@ export const translations = {
         graphing: {
           title: 'Graphing Calculator',
           description:
-            'Plot functions, parametric and polar curves, analyze roots, extrema and intersections, and tune parameters with live sliders.',
+            'Plot Cartesian, parametric, polar and trigonometric functions (sin, cos, tan), analyze roots and extrema, and tune parameters with live sliders.',
         },
         scientific: {
           title: 'Scientific Calculator',
@@ -79,7 +79,7 @@ export const translations = {
         geometry: {
           title: 'Geometry Tools',
           description:
-            'Construct points, segments, lines, circles and polygons; measure distances and slopes on an interactive plane.',
+            'Build precise geometric shapes from dimensions, diagonals and angles; inspect side lengths, diagonals, perimeter and area.',
         },
         matrices: {
           title: 'Matrices & Statistics',
@@ -416,7 +416,7 @@ export const translations = {
         graphing: {
           title: 'ماشین‌حساب گرافیکی',
           description:
-            'ترسیم توابع، منحنی‌های پارامتری و قطبی، تحلیل ریشه‌ها و نقاط بیشینه و کمینه و برخوردها، و تنظیم پارامترها با لغزنده‌های زنده.',
+            'ترسیم توابع دکارتی، پارامتری، قطبی و مثلثاتی مانند سینوس، کسینوس و تانژانت؛ تحلیل ریشه‌ها و تنظیم پارامترها.',
         },
         scientific: {
           title: 'ماشین‌حساب علمی',
@@ -436,7 +436,7 @@ export const translations = {
         geometry: {
           title: 'ابزارهای هندسه',
           description:
-            'ساخت نقطه، پاره‌خط، خط، دایره و چندضلعی و اندازه‌گیری فاصله و شیب روی صفحهٔ تعاملی.',
+            'ساخت دقیق شکل‌ها با وارد کردن طول ضلع، قطر و زاویه؛ مشاهدهٔ اندازهٔ ضلع‌ها، قطرها، محیط و مساحت.',
         },
         matrices: {
           title: 'ماتریس‌ها و آمار',

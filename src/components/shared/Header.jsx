@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
@@ -11,16 +11,17 @@ import { scrollToSection } from '../../utils/scroll.js';
  * Contains: brand, primary navigation and a menu panel with the theme selector.
  */
 export default function Header() {
-  const { t } = useLanguage();
+  const { t, lang, setLang, languages } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const menuRef = useRef(null);
 
   // Close the menu whenever the route changes.
   useEffect(() => {
     setMenuOpen(false);
-  }, [navigate]);
+  }, [location.pathname]);
 
   // Escape closes the menu; focus is kept inside the panel while open.
   useEffect(() => {
@@ -75,6 +76,7 @@ export default function Header() {
               </Link>
             ))}
             <Link to="/math-ai" className="nav-link">Math AI</Link>
+            <Link to="/articles" className="nav-link">{t('nav.articles')}</Link>
           </nav>
 
           <div className="header-actions">
@@ -130,9 +132,21 @@ export default function Header() {
               {t(`nav.${item.key}`)}
             </Link>
           ))}
-          <Link to="/math-ai" className="menu-nav-link">Math AI</Link>
-          <Link to="/graphing-calculator" className="menu-nav-link">Graphing Calculator</Link>
+          <Link to="/math-ai" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Math AI</Link>
+          <Link to="/articles" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.articles')}</Link>
         </nav>
+
+        <div className="menu-section">
+          <div className="menu-section-title">{t('nav.language')}</div>
+          <div className="language-grid" role="group" aria-label={t('nav.language')}>
+            {languages.map((language) => (
+              <button key={language.code} type="button" className={`language-option ${lang === language.code ? 'active' : ''}`} aria-pressed={lang === language.code} onClick={() => setLang(language.code)}>
+                <span>{language.label}</span>
+                {lang === language.code && <span aria-hidden="true">✓</span>}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="menu-section">
           <div className="menu-section-title">{t('nav.theme')}</div>

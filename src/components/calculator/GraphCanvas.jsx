@@ -32,6 +32,7 @@ export default function GraphCanvas({
   onBoardClick,
   onViewport,
   initialBBox,
+  analysisLimits = {},
 }) {
   const { t } = useLanguage();
   const exprElementsRef = useRef(new Map());

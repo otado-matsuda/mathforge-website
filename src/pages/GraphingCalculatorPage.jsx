@@ -55,7 +55,7 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
     ...DEFAULT_SETTINGS,
     ...(loadSetting('graph-settings', {}) || {}),
   }));
-  const [markers, setMarkers] = useState([]);
+  const [markers, setMarkers] = useState([]);\n  const [analysisLimits, setAnalysisLimits] = useState({});
   const [geometryMode, setGeometryMode] = useState('select');
   const [geometryObjects, setGeometryObjects] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);

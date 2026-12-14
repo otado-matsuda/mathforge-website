@@ -161,7 +161,7 @@ export default function GraphCanvas({
       }
 
       // Parameter range overrides for parametric / polar curves.
-      const effective = { ...parsed };
+      let effective = { ...parsed };\n      const restriction = analysisLimits[row.id];\n      if (restriction && (parsed.kind === 'explicit' || parsed.kind === 'piecewise')) {\n        const baseY = parsed.y;\n        effective = { ...effective, y: (x, p) => {\n          if (restriction.domainMin !== '' && Number.isFinite(Number(restriction.domainMin)) && x < Number(restriction.domainMin)) return Number.NaN;\n          if (restriction.domainMax !== '' && Number.isFinite(Number(restriction.domainMax)) && x > Number(restriction.domainMax)) return Number.NaN;\n          const y = baseY(x, p);\n          if (!Number.isFinite(y)) return Number.NaN;\n          if (restriction.rangeMin !== '' && Number.isFinite(Number(restriction.rangeMin)) && y < Number(restriction.rangeMin)) return Number.NaN;\n          if (restriction.rangeMax !== '' && Number.isFinite(Number(restriction.rangeMax)) && y > Number(restriction.rangeMax)) return Number.NaN;\n          return y;\n        } };\n      }
       if (row.tRange && parsed.tRange) {
         const [a, b] = row.tRange;
         if (Number.isFinite(a) && Number.isFinite(b) && b > a) {
@@ -179,7 +179,7 @@ export default function GraphCanvas({
     });
 
     board.update();
-  }, [expressions, parsedById, colorFor, settings?.thickness, boardRef]);
+  }, [expressions, parsedById, colorFor, settings?.thickness, boardRef, analysisLimits]);
 
   // Redraw sampled curves after panning or zooming so the whole function
   // remains visible throughout the new viewport.

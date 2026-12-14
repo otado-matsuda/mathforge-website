@@ -136,3 +136,23 @@
   .advanced-two-column { grid-template-columns: 1fr; }
   .advanced-card { padding: 18px; }
 }
+
+
+/* Matrix cell editor and dimension picker */
+.matrix-editor { margin-top: 20px; }
+.matrix-editor-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.matrix-editor-head > strong { color:var(--text-primary); font-size:.9rem; }
+.matrix-insert-btn { padding:7px 12px; font-size:.82rem; }
+.matrix-size-picker { margin:10px 0 14px; padding:14px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--bg-secondary); }
+.matrix-picker-heading { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+.matrix-picker-heading strong { font-size:.9rem; }
+.matrix-picker-heading span,.matrix-size-current { color:var(--text-muted); font-size:.78rem; }
+.matrix-size-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; width:min(100%,360px); aspect-ratio:1; }
+.matrix-size-cell { min-width:0; padding:0; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); cursor:pointer; }
+.matrix-size-cell:hover,.matrix-size-cell.selected { background:var(--accent); border-color:var(--accent); }
+.matrix-size-current { margin:10px 0 0; }
+.matrix-entry-scroll { max-width:100%; overflow-x:auto; padding:4px 2px 8px; }
+.matrix-entry-grid { display:grid; grid-template-columns:repeat(var(--matrix-columns), minmax(54px, 1fr)); gap:7px; width:max-content; min-width:min(100%, 120px); }
+.matrix-cell-input { width:100%; min-width:54px; height:46px; padding:6px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--input-bg); color:var(--text-primary); text-align:center; direction:ltr; font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+.matrix-cell-input:focus { outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent); border-color:var(--accent); }
+.matrix-json-preview { margin:3px 0 0; color:var(--text-muted); font: .7rem/1.5 var(--font-mono); overflow-wrap:anywhere; }

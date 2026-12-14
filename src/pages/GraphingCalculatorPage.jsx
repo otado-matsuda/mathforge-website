@@ -354,6 +354,8 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
             parsedById={parsedById}
             viewport={viewport}
             onMarkers={setMarkers}
+            onLimits={(id, value) => setAnalysisLimits((prev) => ({ ...prev, [id]: value }))}
+            analysisLimits={analysisLimits}
           />}
         </aside>
 

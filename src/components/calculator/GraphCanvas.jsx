@@ -73,14 +73,10 @@ export default function GraphCanvas({
     // Coordinate readout follows mouse, pen and touch pointers.
     const moveHandler = (e) => {
       try {
-        const rect = container.getBoundingClientRect();
-        const bounds = board.getBoundingBox();
-        if (!rect.width || !rect.height) return;
-        const xRatio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        const yRatio = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-        const x = bounds[0] + xRatio * (bounds[2] - bounds[0]);
-        const y = bounds[1] + yRatio * (bounds[3] - bounds[1]);
-        setCoords([x, y]);
+        // Ask JSXGraph for the actual user-space coordinates. This accounts
+        // for axis gutters, board transforms, zooming and panning.
+        const [x, y] = board.getUsrCoordsOfEvent(e);
+        if (Number.isFinite(x) && Number.isFinite(y)) setCoords([x, y]);
       } catch {
         /* ignore */
       }
@@ -303,7 +299,7 @@ export default function GraphCanvas({
       aria-label={t('calculator.title')}
     >
       <div className="graph-coords math-ltr" dir="ltr">
-        {coords ? `x: ${coords[0].toFixed(2)}   y: ${coords[1].toFixed(2)}` : ''}
+        {coords ? `(${Number(coords[0].toFixed(3))}, ${Number(coords[1].toFixed(3))})` : 'Move over the graph to inspect coordinates'}
       </div>
     </div>
   );

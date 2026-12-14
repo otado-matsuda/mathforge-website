@@ -10,6 +10,8 @@ const LanguageContext = createContext({ lang:DEFAULT_LANG, dir:'ltr', t:(key)=>k
 
 function readInitialLang() {
   const saved = loadSetting('lang', DEFAULT_LANG);
+  if (saved === 'en') return 'en-US';
+  if (saved === 'fa') return 'fa-IR';
   return VALID_CODES.has(saved) ? saved : DEFAULT_LANG;
 }
 function resolve(dict, key) {

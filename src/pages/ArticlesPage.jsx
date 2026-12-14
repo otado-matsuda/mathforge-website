@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { articles, articleUi } from '../data/articles.js';
-import '../styles/articles.css';
 
 function Artwork({ article }) {
   const initials = article.name.split(/\s+/).filter(Boolean).slice(0,2).map((part)=>part[0]).join('');

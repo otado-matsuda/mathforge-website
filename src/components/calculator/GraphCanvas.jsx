@@ -299,7 +299,7 @@ export default function GraphCanvas({
       aria-label={t('calculator.title')}
     >
       <div className="graph-coords math-ltr" dir="ltr">
-        {coords ? `(${Number(coords[0].toFixed(3))}, ${Number(coords[1].toFixed(3))})` : 'Move over the graph to inspect coordinates'}
+        {coords ? `(${Number(coords[0].toFixed(3))}, ${Number(coords[1].toFixed(3))})` : ''}
       </div>
     </div>
   );

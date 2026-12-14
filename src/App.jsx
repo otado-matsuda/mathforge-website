@@ -10,6 +10,7 @@ import ScientificCalculatorPage from './pages/ScientificCalculatorPage.jsx';
 import MathAIPage from './pages/MathAIPage.jsx';
 import SolverCalculatorPage from './pages/SolverCalculatorPage.jsx';
 import MatrixCalculatorPage from './pages/MatrixCalculatorPage.jsx';
+import GeometryCalculatorPage from './pages/GeometryCalculatorPage.jsx';
 
 import './styles/themes.css';
 import './styles/global.css';
@@ -50,7 +51,7 @@ export default function App() {
               <Route path="/equation-solver" element={<SolverCalculatorPage />} />
               <Route path="/matrix-calculator" element={<MatrixCalculatorPage />} />
               <Route path="/analysis-calculator" element={<GraphingCalculatorPage workspaceMode="analysis" />} />
-              <Route path="/geometry-calculator" element={<GraphingCalculatorPage workspaceMode="geometry" />} />
+              <Route path="/geometry-calculator" element={<GeometryCalculatorPage />} />
               <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

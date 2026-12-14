@@ -1,75 +1,171 @@
 # MathForge
 
-A premium, bilingual (English / Persian) mathematical platform built with **React + Vite** — inspired by the clarity and usability of Desmos.
+<div align="center">
 
-## Features
+  <img src="https://capsule-render.vercel.app/api?type=venom&height=190&color=0:09090f,50:312e81,100:06b6d4&text=MathForge&fontColor=ffffff&fontSize=64&fontAlignY=45&animation=fadeIn&stroke=6366f1&strokeWidth=1" alt="MathForge banner" width="100%" />
 
-- **Landing page** with brand experience, tools overview and feature highlights
-- **Graphing Calculator** (`/graphing-calculator`) — interactive JSXGraph workspace:
-  - explicit, implicit, parametric, polar and piecewise expressions
-  - parameter sliders, graph colors, visibility, reordering
-  - analysis: roots, intercepts, extrema, critical points, intersections,
-    derivatives, tangent lines, point evaluation, domain & range
-  - geometry tools: points, segments, lines, circles, polygons, distance & slope
-  - zoom / pan / grid / axes / export (PNG & SVG) / fullscreen
-- **Scientific Calculator** (`/scientific-calculator`) — full scientific keypad with
-  DEG/RAD modes, logarithms, powers, roots, constants, factorial, nCr/nPr,
-  calculation history and keyboard input
-- **12 selectable themes** with centralized CSS variables (persisted)
-- **Bilingual interface** — English (LTR) and Persian (RTL) with correct typography
-- MathLive expression input, KaTeX rendering, mathjs + nerdamer engines
-  (never `eval()`), local persistence, responsive design
+  **A modern mathematical workspace for exploring, solving, and understanding math.**
 
-## Stack
+  <br />
 
-Node.js · React · Vite · React Router · KaTeX · JSXGraph · Math.js · MathLive · Nerdamer
+  ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111827)
+  ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+  ![Node.js](https://img.shields.io/badge/Node.js-supported-339933?logo=nodedotjs&logoColor=white)
+  ![Languages](https://img.shields.io/badge/Languages-English%20%7C%20Persian-0ea5e9)
+  ![License](https://img.shields.io/badge/License-Not%20specified-lightgrey)
 
-## Scripts
+</div>
+
+---
+
+## ✨ About
+
+MathForge is a bilingual (English and Persian) mathematical platform built with React and Vite. It brings a collection of focused calculation workspaces together in one responsive interface, with support for both left-to-right and right-to-left layouts.
+
+The project is designed around independent tools: open the workspace you need, work through a mathematical problem, and switch between tools without navigating a cluttered interface.
+
+## 🧭 The MathForge workspace
+
+| Workspace | What it is for | Route |
+|---|---|---|
+| **Graphing Calculator** | Plot and explore mathematical expressions in an interactive graph workspace. | `/graphing-calculator` |
+| **Scientific Calculator** | Perform scientific calculations with common advanced operations and angle modes. | `/scientific-calculator` |
+| **Mathematical Analysis** | Explore function behavior and analysis tools such as roots, extrema, derivatives, and intersections. | `/analysis-calculator` |
+| **Equation Solver** | Solve supported mathematical equations. | `/equation-solver` |
+| **Geometry Tools** | Create and measure geometric objects in the graph workspace. | `/geometry-calculator` |
+| **Matrices & Statistics** | Work with matrix operations and statistical summaries. | `/matrix-calculator` |
+
+> Each workspace has its own route and can be opened directly. The graphing, analysis, and geometry workspaces share graphing infrastructure while presenting different focused modes.
+
+## 🖼️ Interface overview
+
+<div align="center">
+
+  <img src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:6366f1,50:06b6d4,100:6366f1" alt="" width="90%" />
+
+  **One platform · Six focused workspaces · Two interface languages**
+
+  <br />
+
+  `EN / FA` &nbsp; • &nbsp; `LTR / RTL` &nbsp; • &nbsp; `Responsive UI` &nbsp; • &nbsp; `Theme support`
+
+</div>
+
+## 🚀 Features
+
+- Six dedicated mathematical workspaces with independent routes.
+- Bilingual interface: English and Persian.
+- Right-to-left layout support for Persian.
+- Responsive layout for different screen sizes.
+- Theme system with selectable themes.
+- Interactive graphing workspace powered by JSXGraph.
+- Mathematical expression input and formatted math rendering.
+- Separate math engines for parsing, numerical work, symbolic operations, equation solving, and matrix operations.
+
+## 🧰 Technology
+
+| Area | Technologies |
+|---|---|
+| UI | React 18 |
+| Build tooling | Vite 5 |
+| Routing | React Router |
+| Graphing | JSXGraph |
+| Mathematical computation | Math.js, Nerdamer |
+| Formula input and rendering | MathLive, KaTeX |
+| Typography | Vazirmatn |
+| Runtime / hosting option | Node.js |
+
+## 📁 Project structure
+
+```text
+mathforge-website/
+├── app/                  # Node.js hosting entry point and deployment output
+├── scripts/              # Build helpers and engine smoke tests
+├── src/
+│   ├── components/       # Landing, calculator, and shared UI components
+│   ├── context/          # Theme and language providers
+│   ├── engines/          # Math parsing and calculation engines
+│   ├── hooks/            # Reusable React hooks
+│   ├── i18n/             # English and Persian translations
+│   ├── pages/            # Landing page and calculator workspaces
+│   ├── styles/           # Global styles, themes, and page styles
+│   └── utils/            # Shared utilities
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## ⚙️ Run locally
+
+**Requirements:** Node.js and npm.
 
 ```bash
-npm install     # install dependencies
-npm run dev     # start the development server
-npm run build   # production build
-npm run preview # preview the production build
-npm start       # serve the production build with server.js (zero-dependency)
-npm test        # engine smoke tests (parser, numerics, symbolic, scientific)
+# Clone the repository
+git clone https://github.com/otado-matsuda/mathforge-website.git
+
+# Enter the project
+cd mathforge-website
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
 ```
 
-## Deployment
+Vite prints the local development URL in the terminal after startup.
 
-The build output (`dist/`) is a fully static site — upload it to any web host.
+## 🧪 Quality checks
 
-**Shared hosting with a Node.js app panel** (e.g. SmarterASP.NET "Application & Runtime"):
+Run the available project checks before publishing changes:
 
-1. Run `npm run build` locally, or let the host's GitHub Deploy build the repo.
-2. The Node.js app lives in the `app/` folder (`app/server.js`); the build
-   output (`dist/`) sits next to it. With GitHub Deploy both are placed
-   automatically.
-3. In the panel: **Enable Node.JS**, then **Create NodeJS Application** with:
-   - *Choose application folder*: `/app`
-   - *Node.JS Module*: `Node.JS + httpPlatform`
-   - *Application startup file*: `server.js`
+```bash
+# Run math-engine smoke tests
+npm test
 
-`app/server.js` is a zero-dependency static server (Node.js standard library only —
-no `npm install` needed on the host). It reads the port from `process.env.PORT`
-or `process.env.HTTP_PLATFORM_PORT` (IIS httpPlatform), finds the built site in
-`../dist`, `./dist` or its own folder, serves correct MIME types, enables gzip
-and falls back to `index.html` for app routes.
+# Create a production build
+npm run build
 
-**Plain static hosting** (no Node.js): upload the contents of `dist/` and set
-`index.html` as the default document. The app uses hash-based routing, so no
-URL rewrite rules are required.
-
-## Structure
-
+# Preview the production build
+npm run preview
 ```
-src/
-├── components/    # landing, calculator, scientific, shared components
-├── context/       # theme & language providers
-├── engines/       # parser, numerical, symbolic and graph engines
-├── hooks/         # expression state, history, persistence
-├── i18n/          # centralized EN / FA translations
-├── pages/         # landing + both calculators
-├── styles/        # themes (12), global and page styles
-└── utils/         # storage, expression and theme helpers
+
+The test script is maintained in `scripts/engine-smoke.mjs`.
+
+## 📦 Build and deployment
+
+Create the production output with:
+
+```bash
+npm run build
 ```
+
+The generated frontend is written to `dist/`. The repository also includes an `app/server.js` Node.js entry point for compatible Node.js hosting environments.
+
+For a Node.js hosting panel, configure the application to use the repository's `app` folder and `server.js` as its startup file, then follow the host's instructions for its Node.js runtime and port configuration.
+
+For static hosting, publish the generated `dist/` output and configure the host to serve the application entry point for client-side routes. The project uses browser-history routes, so the host may need an SPA fallback/rewrite to `index.html`.
+
+## 🗺️ Roadmap
+
+- Continue improving the six calculator workspaces.
+- Expand mathematical coverage and validation.
+- Improve accessibility, usability, and responsive behavior.
+- Develop learning-focused mathematical experiences.
+
+## 🤝 Contributing
+
+Issues and suggestions are welcome. When proposing a change, include the relevant workspace, steps to reproduce (if reporting a bug), and the expected behavior.
+
+## 📄 License
+
+No license is currently specified in this repository. Unless a license is added, the project should be treated as **all rights reserved**.
+
+---
+
+<div align="center">
+
+  **MathForge**  
+  *Make math clearer. Make ideas visible.*
+
+</div>

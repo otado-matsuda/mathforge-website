@@ -395,6 +395,7 @@ export default function GraphingCalculatorPage({ workspaceMode = 'graphing' }) {
               onBoardClick={handleBoardClick}
               onViewport={handleViewport}
               initialBBox={restoredBBox ?? DEFAULT_BBOX}
+              analysisLimits={analysisLimits}
             />
           </div>
         </section>

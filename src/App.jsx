@@ -11,6 +11,7 @@ import MathAIPage from './pages/MathAIPage.jsx';
 import SolverCalculatorPage from './pages/SolverCalculatorPage.jsx';
 import MatrixCalculatorPage from './pages/MatrixCalculatorPage.jsx';
 import GeometryCalculatorPage from './pages/GeometryCalculatorPage.jsx';
+import ArticlesPage from './pages/ArticlesPage.jsx';
 
 import './styles/themes.css';
 import './styles/global.css';
@@ -19,6 +20,7 @@ import './styles/calculator.css';
 import './styles/scientific.css';
 import './styles/math-ai.css';
 import './styles/advanced-tools.css';
+import './styles/articles.css';
 
 /**
  * BrowserRouter provides clean, shareable paths. The basename is inferred
@@ -53,6 +55,7 @@ export default function App() {
               <Route path="/analysis-calculator" element={<GraphingCalculatorPage workspaceMode="analysis" />} />
               <Route path="/geometry-calculator" element={<GeometryCalculatorPage />} />
               <Route path="/math-ai" element={<MathAIPage />} />
+              <Route path="/articles" element={<ArticlesPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ErrorBoundary>

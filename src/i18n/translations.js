@@ -20,6 +20,7 @@ export const translations = {
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
       language: 'Language',
+      articles: 'Articles',
       theme: 'Appearance',
       backToHome: 'Back to home',
     },
@@ -377,6 +378,7 @@ export const translations = {
       openMenu: 'باز کردن منو',
       closeMenu: 'بستن منو',
       language: 'زبان',
+      articles: 'مقالات',
       theme: 'ظاهر',
       backToHome: 'بازگشت به خانه',
     },
@@ -720,8 +722,16 @@ export const translations = {
 };
 
 export const LANGUAGES = [
-  { code: 'en', label: 'English', dir: 'ltr' },
-  { code: 'fa', label: 'فارسی', dir: 'rtl' },
+  { code: 'en-US', label: 'English (US)', dir: 'ltr' },
+  { code: 'en-GB', label: 'English (UK)', dir: 'ltr' },
+  { code: 'es-ES', label: 'Spanish', dir: 'ltr' },
+  { code: 'de-DE', label: 'German', dir: 'ltr' },
+  { code: 'cs-CZ', label: 'Czech', dir: 'ltr' },
+  { code: 'ru-RU', label: 'Russian', dir: 'ltr' },
+  { code: 'tr-TR', label: 'Turkish', dir: 'ltr' },
+  { code: 'fa-IR', label: 'Persian', dir: 'rtl' },
+  { code: 'en-AU', label: 'Australian English', dir: 'ltr' },
+  { code: 'ar', label: 'Arabic', dir: 'rtl' },
 ];
 
 export const THEMES = [

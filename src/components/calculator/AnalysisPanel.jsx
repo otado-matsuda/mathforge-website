@@ -28,7 +28,7 @@ const sampleIntervals = (f, min, max, count = 240) => {
   return out;
 };
 
-export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, onLimits }) {
+export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, onLimits, analysisLimits = {} }) {
   const { t, lang } = useLanguage();
   const fa = lang === 'fa';
   const usable = rows.filter((r) => r.source?.trim() && parsedById[r.id] && !parsedById[r.id].error && ['explicit', 'piecewise'].includes(parsedById[r.id].kind));
@@ -44,7 +44,7 @@ export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, o
   const params = selected ? { ...(parsed?.paramDefaults || {}), ...(selected.params || {}) } : {};
   const viewMin = viewport?.xMin ?? -10;
   const viewMax = viewport?.xMax ?? 10;
-  const currentLimits = selected?.analysisLimits ?? {};
+  const currentLimits = selected ? (analysisLimits[selected.id] ?? {}) : {};
   const min = finite(currentLimits.domainMin) && currentLimits.domainMin !== '' ? Number(currentLimits.domainMin) : viewMin;
   const max = finite(currentLimits.domainMax) && currentLimits.domainMax !== '' ? Number(currentLimits.domainMax) : viewMax;
   const f = useMemo(() => parsed ? (x) => {

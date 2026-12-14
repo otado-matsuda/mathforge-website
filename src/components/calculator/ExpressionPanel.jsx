@@ -23,7 +23,7 @@ export default function ExpressionPanel({
   onClearHistory,
   restored,
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const listRef = useRef(null);
 
   // Global shortcut: Escape removes focus from inputs.
@@ -74,6 +74,17 @@ export default function ExpressionPanel({
           />
         ))}
       </ul>
+
+      <details className="expr-hints trig-hints">
+        <summary>{lang === 'fa' ? 'توابع مثلثاتی' : 'Trigonometric functions'}</summary>
+        <p>{lang === 'fa' ? 'توابع مثلثاتی با ورودی رادیان محاسبه می‌شوند. برای درجه از (x*pi/180) استفاده کن.' : 'Trigonometric inputs use radians. Convert degrees with (x*pi/180).'}</p>
+        <ul>
+          <li><code>sin(x)</code> · <code>cos(x)</code> · <code>tan(x)</code></li>
+          <li><code>asin(x)</code> · <code>acos(x)</code> · <code>atan(x)</code></li>
+          <li><code>sec(x)</code> · <code>csc(x)</code> · <code>cot(x)</code></li>
+        </ul>
+        <p className="math-ltr" dir="ltr">{'Example: y = sin(x), y = 2*cos(3*x), y = tan(x)'}</p>
+      </details>
 
       {expressions.every((r) => !r.source.trim()) && (
         <p className="panel-empty">{t('calculator.emptyPanel')}</p>

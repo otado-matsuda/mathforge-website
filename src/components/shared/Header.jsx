@@ -30,11 +30,12 @@ export default function Header() {
       if (e.key === 'Escape') setMenuOpen(false);
     };
     document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     menuRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
   }, [menuOpen]);
 
@@ -105,9 +106,10 @@ export default function Header() {
         ref={menuRef}
         className={`menu-panel ${menuOpen ? 'open' : ''}`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={menuOpen ? 'true' : undefined}
+        aria-hidden={!menuOpen}
         aria-label={t('nav.menu')}
-        tabIndex={-1}
+        tabIndex={menuOpen ? -1 : undefined}
       >
         <div className="menu-panel-header">
           <span className="menu-panel-title">{t('nav.menu')}</span>

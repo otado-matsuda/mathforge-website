@@ -72,17 +72,37 @@ export default function GraphCanvas({
 
     // Coordinate readout follows mouse, pen and touch pointers.
     const moveHandler = (e) => {
+      let point = null;
+      // Prefer JSXGraph's own event-to-user-coordinate conversion.
       try {
-        // Ask JSXGraph for the actual user-space coordinates. This accounts
-        // for axis gutters, board transforms, zooming and panning.
-        const [x, y] = board.getUsrCoordsOfEvent(e);
-        if (Number.isFinite(x) && Number.isFinite(y)) setCoords([x, y]);
+        const converted = board.getUsrCoordsOfEvent?.(e);
+        if (converted && Number.isFinite(converted[0]) && Number.isFinite(converted[1])) {
+          point = [converted[0], converted[1]];
+        }
       } catch {
-        /* ignore */
+        // Fall back to the board's live screen transform below.
       }
+
+      // Robust fallback: convert pointer pixels using JSXGraph's origin and
+      // current unit scales. Unlike a bounding-box ratio, this accounts for
+      // the actual plot area, axis gutters, zoom and pan.
+      if (!point) {
+        const rect = container.getBoundingClientRect();
+        const origin = board.origin?.scrCoords;
+        const unitX = board.unitX;
+        const unitY = board.unitY;
+        if (rect.width > 0 && rect.height > 0 && origin && unitX && unitY) {
+          const screenX = e.clientX - rect.left;
+          const screenY = e.clientY - rect.top;
+          const x = (screenX - origin[1]) / unitX;
+          const y = (origin[2] - screenY) / unitY;
+          if (Number.isFinite(x) && Number.isFinite(y)) point = [x, y];
+        }
+      }
+      if (point) setCoords(point);
     };
     const leaveHandler = () => setCoords(null);
-    container.addEventListener('pointermove', moveHandler);
+    container.addEventListener('pointermove', moveHandler, true);
     container.addEventListener('pointerleave', leaveHandler);
     container.style.touchAction = 'none';
     const downCursor = () => { if (geometryModeRef.current === 'select') container.style.cursor = 'grabbing'; };
@@ -92,7 +112,7 @@ export default function GraphCanvas({
 
     return () => {
       offViewport();
-      container.removeEventListener('pointermove', moveHandler);
+      container.removeEventListener('pointermove', moveHandler, true);
       container.removeEventListener('pointerleave', leaveHandler);
       container.removeEventListener('pointerdown', downCursor);
       window.removeEventListener('pointerup', upCursor);

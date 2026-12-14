@@ -1,287 +1,217 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import KaTeXView from '../shared/KaTeXView.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
-import {
-  estimateDomain,
-  estimateRange,
-  findExtrema,
-  findIntersections,
-  findRoots,
-  numericDerivative,
-  safeAt,
-} from '../../engines/math/numericalEngine.js';
+import { findRoots, findExtrema, findIntersections, numericDerivative, safeAt } from '../../engines/math/numericalEngine.js';
 import { exactRoots, symbolicDerivative, toLatex } from '../../engines/math/symbolicEngine.js';
 import { prettyNumber } from '../../utils/expressionUtils.js';
 
-/**
- * Graph analysis panel: roots, intercepts, extrema, intersections,
- * derivatives, tangent lines, point evaluation and domain/range.
- * Symbolic results where possible, numerical approximations otherwise.
- */
-export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers }) {
-  const { t } = useLanguage();
-  const usable = rows.filter((r) => r.source?.trim() && parsedById[r.id] && !parsedById[r.id].error);
-  const [selectedId, setSelectedId] = useState(usable[0]?.id ?? '');
+const finite = (v) => Number.isFinite(Number(v));
+const sampleIntervals = (f, min, max, count = 240) => {
+  const out = [];
+  const step = (max - min) / count;
+  let start = null;
+  let lastSign = 0;
+  for (let i = 0; i <= count; i += 1) {
+    const x = min + step * i;
+    const y = safeAt(f, x);
+    const sign = Number.isFinite(y) ? Math.sign(y) : 0;
+    if (!Number.isFinite(y)) {
+      if (start !== null) out.push([start, min + step * (i - 1), lastSign]);
+      start = null;
+      lastSign = 0;
+    } else {
+      if (start === null) start = x;
+      lastSign = sign;
+    }
+  }
+  if (start !== null) out.push([start, max, lastSign]);
+  return out;
+};
+
+export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, onLimits }) {
+  const { t, lang } = useLanguage();
+  const fa = lang === 'fa';
+  const usable = rows.filter((r) => r.source?.trim() && parsedById[r.id] && !parsedById[r.id].error && ['explicit', 'piecewise'].includes(parsedById[r.id].kind));
+  const [selectedId, setSelectedId] = useState('');
+  const [compareId, setCompareId] = useState('');
   const [results, setResults] = useState([]);
   const [x0, setX0] = useState('1');
+  const [limits, setLocalLimits] = useState({ domainMin: '', domainMax: '', rangeMin: '', rangeMax: '' });
+  const [helpOpen, setHelpOpen] = useState(false);
 
-  const selected = usable.find((r) => r.id === (selectedId || usable[0]?.id)) ?? usable[0];
+  const selected = usable.find((r) => r.id === selectedId) ?? usable[0];
   const parsed = selected ? parsedById[selected.id] : null;
+  const params = selected ? { ...(parsed?.paramDefaults || {}), ...(selected.params || {}) } : {};
+  const viewMin = viewport?.xMin ?? -10;
+  const viewMax = viewport?.xMax ?? 10;
+  const currentLimits = selected?.analysisLimits ?? {};
+  const min = finite(currentLimits.domainMin) && currentLimits.domainMin !== '' ? Number(currentLimits.domainMin) : viewMin;
+  const max = finite(currentLimits.domainMax) && currentLimits.domainMax !== '' ? Number(currentLimits.domainMax) : viewMax;
+  const f = useMemo(() => parsed ? (x) => {
+    if (x < min || x > max) return Number.NaN;
+    const y = parsed.y(x, params);
+    if (!Number.isFinite(y)) return Number.NaN;
+    if (currentLimits.rangeMin !== '' && finite(currentLimits.rangeMin) && y < Number(currentLimits.rangeMin)) return Number.NaN;
+    if (currentLimits.rangeMax !== '' && finite(currentLimits.rangeMax) && y > Number(currentLimits.rangeMax)) return Number.NaN;
+    return y;
+  } : null, [parsed, selected, min, max, currentLimits.domainMin, currentLimits.domainMax, currentLimits.rangeMin, currentLimits.rangeMax]);
 
-  const params = selected
-    ? { ...(parsed.paramDefaults || {}), ...(selected.params || {}) }
-    : {};
-
-  const activeExpr = parsed && (parsed.kind === 'explicit' || parsed.kind === 'piecewise') ? parsed : null;
-  const xMin = viewport?.xMin ?? -10;
-  const xMax = viewport?.xMax ?? 10;
-
-  const push = (entry) => setResults((prev) => [entry, ...prev].slice(0, 24));
-  const clearAll = () => {
-    setResults([]);
-    onMarkers([]);
-  };
-
+  useEffect(() => {
+    setLocalLimits({
+      domainMin: currentLimits.domainMin ?? '',
+      domainMax: currentLimits.domainMax ?? '',
+      rangeMin: currentLimits.rangeMin ?? '',
+      rangeMax: currentLimits.rangeMax ?? '',
+    });
+  }, [selected?.id]);
+  const push = (title, lines) => setResults((prev) => [{ title, lines }, ...prev].slice(0, 18));
   const mark = (items) => onMarkers(items);
-
-  const runRoots = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.roots'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const numeric = findRoots(f, xMin, xMax);
-    const exact = exactRoots(parsed.normalized, 'x');
-    const lines = [];
-    if (exact.length) {
-      for (const e of exact.slice(0, 8)) {
-        lines.push({
-          tex: `x = ${toLatex(e.exact) ?? e.exact}`,
-          note: t('calculator.analysis.exact'),
-        });
-      }
-    }
-    for (const r of numeric.slice(0, 10)) {
-      lines.push({ tex: `x \\approx ${prettyNumber(r)}`, note: t('calculator.analysis.numeric') });
-    }
-    if (!lines.length) lines.push(t('calculator.analysis.noResults'));
-    push({ title: t('calculator.analysis.roots'), lines });
-    mark(numeric.slice(0, 10).map((r) => ({ type: 'point', x: r, y: 0, label: `x=${prettyNumber(r)}` })));
-  };
-
-  const runYIntercept = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.yIntercept'), lines: [t('calculator.analysis.error')] });
-    const y = activeExpr.y(0, params);
-    const ok = Number.isFinite(y);
-    push({
-      title: t('calculator.analysis.yIntercept'),
-      lines: ok
-        ? [{ tex: `f(0) = ${prettyNumber(y)}`, note: t('calculator.analysis.numeric') }]
-        : [t('calculator.analysis.noResults')],
-    });
-    if (ok) mark([{ type: 'point', x: 0, y, label: `(0, ${prettyNumber(y)})` }]);
-  };
-
-  const runExtrema = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.extrema'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const pts = findExtrema(f, xMin, xMax);
-    const lines = pts.slice(0, 10).map((p) => ({
-      tex: `(${prettyNumber(p.x)},\\; ${prettyNumber(p.y)})`,
-      note: t(p.type === 'max' ? 'calculator.analysis.localMax' : 'calculator.analysis.localMin'),
-    }));
-    if (!lines.length) lines.push(t('calculator.analysis.noResults'));
-    push({ title: t('calculator.analysis.extrema'), lines });
-    mark(pts.slice(0, 10).map((p) => ({ type: 'point', x: p.x, y: p.y, label: prettyNumber(p.y) })));
-  };
-
-  const runCritical = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.critical'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const deriv = (x) => numericDerivative(f, x);
-    const pts = findRoots(deriv, xMin, xMax);
-    const lines = pts.slice(0, 10).map((x) => {
-      const y = safeAt(f, x);
-      return {
-        tex: `x = ${prettyNumber(x)}${Number.isFinite(y) ? `,\\; f(x) = ${prettyNumber(y)}` : ''}`,
-        note: "f'(x) = 0",
-      };
-    });
-    if (!lines.length) lines.push(t('calculator.analysis.noResults'));
-    push({ title: t('calculator.analysis.critical'), lines });
-    mark(
-      pts
-        .slice(0, 10)
-        .map((x) => ({ type: 'point', x, y: safeAt(f, x), label: `x=${prettyNumber(x)}` }))
-        .filter((m) => Number.isFinite(m.y))
-    );
-  };
-
-  const runIntersections = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.intersections'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const lines = [];
-    const marks = [];
-    for (const other of usable) {
-      if (other.id === selected.id) continue;
-      const otherParsed = parsedById[other.id];
-      if (!otherParsed || (otherParsed.kind !== 'explicit' && otherParsed.kind !== 'piecewise')) continue;
-      const otherParams = { ...(otherParsed.paramDefaults || {}), ...(other.params || {}) };
-      const g = (x) => otherParsed.y(x, otherParams);
-      const pts = findIntersections(f, g, xMin, xMax);
-      for (const p of pts.slice(0, 6)) {
-        lines.push({
-          tex: `(${prettyNumber(p.x)},\\; ${prettyNumber(p.y)})`,
-          note: `${parsed.normalized} = ${otherParsed.normalized}`,
-        });
-        marks.push({ type: 'point', x: p.x, y: p.y, label: `(${prettyNumber(p.x)}, ${prettyNumber(p.y)})` });
-      }
-    }
-    if (!lines.length) lines.push(t('calculator.analysis.noResults'));
-    push({ title: t('calculator.analysis.intersections'), lines });
-    mark(marks.slice(0, 12));
-  };
+  const no = fa ? 'در این بازه نتیجه‌ای پیدا نشد.' : 'No result found in this interval.';
+  const exact = fa ? 'نمادین / دقیق' : 'Symbolic / exact';
+  const numeric = fa ? 'تقریبی / عددی' : 'Numerical approximation';
+  const rangeText = (a, b) => `[${prettyNumber(a)}, ${prettyNumber(b)}]`;
 
   const runDerivative = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.derivative'), lines: [t('calculator.analysis.error')] });
-    const d = symbolicDerivative(parsed.normalized, 'x');
-    const lines = d.ok
-      ? [{ tex: `f'(x) = ${d.latex}`, note: t('calculator.analysis.exact') }]
-      : [t('calculator.analysis.error')];
-    push({ title: t('calculator.analysis.derivative'), lines });
-  };
-
-  const parseX0 = () => {
-    const v = Number(x0);
-    return Number.isFinite(v) ? v : null;
-  };
-
-  const runTangent = () => {
-    const a = parseX0();
-    if (!activeExpr || a === null) return push({ title: t('calculator.analysis.tangent'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const yA = safeAt(f, a);
-    const slope = numericDerivative(f, a);
-    if (Number.isNaN(yA) || Number.isNaN(slope)) {
-      return push({ title: `${t('calculator.analysis.tangent')} ${prettyNumber(a)}`, lines: [t('calculator.analysis.noResults')] });
-    }
-    push({
-      title: `${t('calculator.analysis.tangent')} ${prettyNumber(a)}`,
-      lines: [
-        {
-          tex: `y = ${prettyNumber(slope)}\\,(x - ${prettyNumber(a)}) + ${prettyNumber(yA)}`,
-          note: t('calculator.analysis.numeric'),
-        },
-      ],
-    });
-    mark([{ type: 'tangent', x0: a, y0: yA, slope }]);
-  };
-
-  const runEvaluate = () => {
-    const a = parseX0();
-    if (!activeExpr || a === null) return push({ title: t('calculator.analysis.evaluate'), lines: [t('calculator.analysis.error')] });
-    const y = activeExpr.y(a, params);
-    const ok = Number.isFinite(y);
-    push({
-      title: `${t('calculator.analysis.evaluate')} ${prettyNumber(a)}`,
-      lines: ok
-        ? [{ tex: `f(${prettyNumber(a)}) = ${prettyNumber(y)}`, note: t('calculator.analysis.numeric') }]
-        : [t('calculator.errors.domain')],
-    });
-    if (ok) mark([{ type: 'point', x: a, y, label: `(${prettyNumber(a)}, ${prettyNumber(y)})` }]);
-  };
-
-  const runDomainRange = () => {
-    if (!activeExpr) return push({ title: t('calculator.analysis.domainRange'), lines: [t('calculator.analysis.error')] });
-    const f = (x) => activeExpr.y(x, params);
-    const dom = estimateDomain(f, xMin, xMax);
-    const range = estimateRange(f, xMin, xMax);
-    const lines = [];
-    if (dom.length) {
-      const text = dom.map(([a, b]) => `[${prettyNumber(a)}, ${prettyNumber(b)}]`).join(' ∪ ');
-      lines.push({ tex: `x \\in ${text.replace(/∞/g, '\\infty')}`, note: t('calculator.analysis.approximate') });
-    } else {
-      lines.push(t('calculator.analysis.noResults'));
-    }
-    if (range) {
-      lines.push({
-        tex: `y \\in [${prettyNumber(range.min)},\\; ${prettyNumber(range.max)}]`,
-        note: t('calculator.analysis.visibleWindow'),
+    if (!parsed) return;
+    if (parsed.kind === 'piecewise') {
+      const lines = (parsed.branches || []).map((branch, i) => {
+        const d = symbolicDerivative(branch.source, 'x');
+        return d.ok ? { tex: `\\frac{d}{dx}(${toLatex(branch.source) || branch.source}) = ${d.latex}`, note: `${fa ? 'ضابطه' : 'Branch'} ${i + 1}` } : { text: fa ? 'مشتق این ضابطه به‌صورت نمادین در دسترس نیست.' : 'Symbolic derivative unavailable for this branch.' };
       });
+      push(fa ? 'مشتق تابع چندضابطه‌ای' : 'Piecewise derivative', lines);
+      return;
     }
-    push({ title: t('calculator.analysis.domainRange'), lines });
+    const d = symbolicDerivative(parsed.normalized, 'x');
+    push(fa ? 'مشتق تابع' : 'Function derivative', d.ok ? [{ tex: `f'(x) = ${d.latex}`, note: exact }] : [{ text: fa ? 'مشتق نمادین محاسبه نشد؛ از تحلیل عددی استفاده کن.' : 'Symbolic differentiation failed for this expression.' }]);
   };
 
-  if (!usable.length) {
-    return (
-      <section className="analysis-panel" id="analysis">
-        <h2 className="panel-title">{t('calculator.analysis.title')}</h2>
-        <p className="panel-empty">{t('calculator.emptyPanel')}</p>
-      </section>
-    );
-  }
+  const runRoots = () => {
+    if (!f) return;
+    const roots = findRoots(f, min, max);
+    const exacts = exactRoots(parsed.normalized, 'x');
+    const lines = [
+      ...exacts.filter((r) => Number.isFinite(r.value) && r.value >= min && r.value <= max).slice(0, 8).map((r) => ({ tex: `x = ${toLatex(r.exact) || r.exact}`, note: exact })),
+      ...roots.slice(0, 8).map((r) => ({ tex: `x \\approx ${prettyNumber(r)}`, note: numeric })),
+    ];
+    push(fa ? 'ریشه‌ها' : 'Roots', lines.length ? lines : [{ text: no }]);
+    mark(roots.map((x) => ({ type: 'point', x, y: 0, label: `x=${prettyNumber(x)}` })));
+  };
+
+  const runMonotonicity = () => {
+    if (!f) return;
+    const step = (max - min) / 500;
+    if (!(step > 0)) return;
+    const intervals = [];
+    let start = min;
+    let previous = null;
+    let direction = 0;
+    for (let i = 1; i <= 500; i += 1) {
+      const x = min + i * step;
+      const d = numericDerivative(f, x, step / 3);
+      const next = !Number.isFinite(d) || Math.abs(d) < 1e-6 ? 0 : Math.sign(d);
+      if (previous !== null && next !== direction) {
+        if (direction !== 0 && x - start > step * 2) intervals.push({ a: start, b: x - step, direction });
+        start = x - step;
+        direction = next;
+      } else if (previous === null) direction = next;
+      previous = d;
+    }
+    if (direction !== 0 && max - start > step * 2) intervals.push({ a: start, b: max, direction });
+    const lines = intervals.map((v) => ({ tex: `x \\in ${rangeText(v.a, v.b)}`, note: v.direction > 0 ? (fa ? 'صعودی' : 'Increasing') : (fa ? 'نزولی' : 'Decreasing') }));
+    push(fa ? 'یکنوایی تابع' : 'Monotonicity', lines.length ? lines : [{ text: fa ? 'در این بازه، یکنوایی با اطمینان تشخیص داده نشد.' : 'No stable monotonic interval detected.' }]);
+  };
+
+  const runInverse = () => {
+    if (!f) return;
+    const samples = Array.from({ length: 201 }, (_, i) => min + ((max - min) * i) / 200).map((x) => ({ x, y: safeAt(f, x) })).filter((p) => Number.isFinite(p.y));
+    let increasing = true;
+    let decreasing = true;
+    for (let i = 1; i < samples.length; i += 1) {
+      if (samples[i].y <= samples[i - 1].y + 1e-7) increasing = false;
+      if (samples[i].y >= samples[i - 1].y - 1e-7) decreasing = false;
+    }
+    const invertible = samples.length > 2 && (increasing || decreasing);
+    push(fa ? 'وارون‌پذیری روی دامنهٔ انتخاب‌شده' : 'Invertibility on selected domain', [{ text: invertible ? (fa ? 'بله؛ تابع در این بازه اکیداً یکنوا است و بنابراین یک‌به‌یک است.' : 'Yes. It is strictly monotonic on the selected interval, so it is one-to-one there.') : (fa ? 'خیر یا قابل‌اثبات نیست؛ آزمون عددی یکنوایی اکید برقرار نشد.' : 'Not established: the numerical strict-monotonicity test did not pass.'), note: numeric }]);
+  };
+
+  const runCompare = () => {
+    const other = usable.find((r) => r.id === compareId);
+    if (!parsed || !other) return push(fa ? 'مقایسهٔ توابع' : 'Function comparison', [{ text: fa ? 'یک تابع دوم انتخاب کن.' : 'Select a second function.' }]);
+    const op = parsedById[other.id];
+    const otherParams = { ...(op.paramDefaults || {}), ...(other.params || {}) };
+    const g = (x) => op.y(x, otherParams);
+    const diff = (x) => safeAt(f, x) - safeAt(g, x);
+    const roots = findRoots(diff, min, max);
+    const cuts = [min, ...roots, max].sort((a, b) => a - b);
+    const lines = [];
+    for (let i = 0; i < cuts.length - 1; i += 1) {
+      const a = cuts[i]; const b = cuts[i + 1]; const mid = (a + b) / 2;
+      const delta = diff(mid);
+      if (Number.isFinite(delta)) lines.push({ tex: `x \\in ${rangeText(a, b)}`, note: delta > 0 ? `${selected.source} > ${other.source}` : delta < 0 ? `${selected.source} < ${other.source}` : '=' });
+    }
+    push(fa ? 'مقایسهٔ نمودارها' : 'Compare functions', lines.length ? lines : [{ text: no }]);
+    mark(roots.map((x) => ({ type: 'point', x, y: safeAt(f, x), label: `x=${prettyNumber(x)}` })));
+  };
+
+  const runLimit = () => {
+    const a = Number(x0);
+    if (!f || !Number.isFinite(a)) return;
+    const h = [1e-2, 1e-3, 1e-4, 1e-5];
+    const left = h.map((v) => safeAt(f, a - v)).filter(Number.isFinite);
+    const right = h.map((v) => safeAt(f, a + v)).filter(Number.isFinite);
+    const l = left.at(-1); const r = right.at(-1);
+    const same = Number.isFinite(l) && Number.isFinite(r) && Math.abs(l - r) < 1e-3 * (1 + Math.abs(l) + Math.abs(r));
+    push(fa ? `حد در x = ${a}` : `Limit at x = ${a}`, [{ tex: `\\lim_{x\\to ${prettyNumber(a)}} f(x) \\approx ${same ? prettyNumber((l + r) / 2) : (fa ? 'وجود ندارد / نامشخص' : 'does not exist / inconclusive')}`, note: numeric }, { text: `${fa ? 'حد چپ' : 'Left'}: ${left.length ? prettyNumber(l) : '—'} · ${fa ? 'حد راست' : 'Right'}: ${right.length ? prettyNumber(r) : '—'}` }]);
+  };
+
+  const applyLimits = () => {
+    const clean = {};
+    for (const key of ['domainMin', 'domainMax', 'rangeMin', 'rangeMax']) clean[key] = limits[key] === '' ? '' : Number(limits[key]);
+    if (clean.domainMin !== '' && clean.domainMax !== '' && clean.domainMin >= clean.domainMax) return;
+    if (clean.rangeMin !== '' && clean.rangeMax !== '' && clean.rangeMin > clean.rangeMax) return;
+    onLimits?.(selected.id, clean);
+  };
+
+  if (!usable.length) return <section className="analysis-panel"><h2 className="panel-title">{t('calculator.analysis.title')}</h2><p className="panel-empty">{fa ? 'برای شروع، یک تابع مثل y = x^2 اضافه کن.' : 'Add a function such as y = x^2 to begin.'}</p></section>;
 
   return (
-    <section className="analysis-panel">
-      <h2 className="panel-title">{t('calculator.analysis.title')}</h2>
-
-      <label className="analysis-select">
-        <span className="panel-subtitle">{t('calculator.analysis.selectExpression')}</span>
-        <select value={selected?.id ?? ''} onChange={(e) => setSelectedId(e.target.value)}>
-          {usable.map((r) => (
-            <option key={r.id} value={r.id} className="math-ltr" dir="ltr">
-              {r.source}
-            </option>
-          ))}
-        </select>
+    <section className="analysis-panel analysis-pro">
+      <h2 className="panel-title">{fa ? 'آزمایشگاه حسابان' : 'Calculus Lab'}</h2>
+      <label className="analysis-select"><span className="panel-subtitle">{fa ? 'تابع اصلی' : 'Primary function'}</span>
+        <select value={selected?.id ?? ''} onChange={(e) => setSelectedId(e.target.value)}>{usable.map((r) => <option key={r.id} value={r.id}>{r.source}</option>)}</select>
       </label>
-
-      <div className="analysis-x0">
-        <span className="panel-subtitle">x₀</span>
-        <input
-          type="number"
-          step="0.5"
-          value={x0}
-          onChange={(e) => setX0(e.target.value)}
-          aria-label="x0"
-        />
-      </div>
-
-      <div className="analysis-actions">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runRoots}>{t('calculator.analysis.roots')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runYIntercept}>{t('calculator.analysis.yIntercept')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runExtrema}>{t('calculator.analysis.extrema')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runCritical}>{t('calculator.analysis.critical')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runIntersections}>{t('calculator.analysis.intersections')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runDerivative}>{t('calculator.analysis.derivative')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runTangent}>{t('calculator.analysis.tangent')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runEvaluate}>{t('calculator.analysis.evaluate')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={runDomainRange}>{t('calculator.analysis.domainRange')}</button>
-      </div>
-
-      <div className="analysis-results">
-        <div className="analysis-results-head">
-          <span className="panel-subtitle">{t('calculator.analysis.title')}</span>
-          <button type="button" className="link-btn" onClick={clearAll}>{t('calculator.analysis.clear')}</button>
+      <div className="analysis-limit-card">
+        <strong>{fa ? 'محدودیت دامنه و برد' : 'Domain & range restrictions'}</strong>
+        <div className="analysis-limit-grid">
+          {[
+            ['domainMin', fa ? 'دامنه از' : 'Domain min'], ['domainMax', fa ? 'دامنه تا' : 'Domain max'],
+            ['rangeMin', fa ? 'برد از' : 'Range min'], ['rangeMax', fa ? 'برد تا' : 'Range max'],
+          ].map(([key, label]) => <label key={key}>{label}<input type="number" value={limits[key]} onChange={(e) => setLimits((p) => ({ ...p, [key]: e.target.value }))} placeholder={fa ? 'بدون محدودیت' : 'Unbounded'} /></label>)}
         </div>
-        {results.length === 0 ? (
-          <p className="panel-empty">{t('calculator.analysis.runFirst')}</p>
-        ) : (
-          <ul className="analysis-list">
-            {results.map((res, i) => (
-              <li key={i} className="analysis-item">
-                <div className="analysis-item-title">{res.title}</div>
-                {res.lines.map((line, j) =>
-                  typeof line === 'string' ? (
-                    <div key={j} className="analysis-line">{line}</div>
-                  ) : (
-                    <div key={j} className="analysis-line">
-                      <KaTeXView tex={line.tex} />
-                      {line.note && <span className="analysis-note">{line.note}</span>}
-                    </div>
-                  )
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        <button type="button" className="btn btn-primary btn-sm" onClick={applyLimits}>{fa ? 'اعمال محدودیت' : 'Apply limits'}</button>
+        <small>{fa ? 'برای تابع چندضابطه‌ای از قالب y = x^2 (x < 0), 2*x (x >= 0) استفاده کن.' : 'Piecewise syntax: y = x^2 (x < 0), 2*x (x >= 0).'}</small>
+      </div>
+      <div className="analysis-x0"><span className="panel-subtitle">x₀</span><input type="number" step="any" value={x0} onChange={(e) => setX0(e.target.value)} /></div>
+      <div className="analysis-actions">
+        <button className="btn btn-ghost btn-sm" onClick={runDerivative}>{fa ? 'مشتق' : 'Derivative'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runRoots}>{fa ? 'ریشه‌ها' : 'Roots'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runMonotonicity}>{fa ? 'یکنوایی' : 'Monotonicity'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runInverse}>{fa ? 'وارون‌پذیری' : 'Invertibility'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runLimit}>{fa ? 'حد عددی' : 'Numerical limit'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => { const pts = findExtrema(f, min, max); push(fa ? 'نقاط اکسترمم' : 'Extrema', pts.length ? pts.map((p) => ({ tex: `(${prettyNumber(p.x)}, ${prettyNumber(p.y)})`, note: p.type === 'max' ? (fa ? 'بیشینه' : 'Maximum') : (fa ? 'کمینه' : 'Minimum') })) : [{ text: no }]); mark(pts.map((p) => ({ type: 'point', x: p.x, y: p.y }))); }}>{fa ? 'بیشینه و کمینه' : 'Extrema'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => { const a = Number(x0); const y = safeAt(f, a); const m = numericDerivative(f, a); if (Number.isFinite(y) && Number.isFinite(m)) { push(fa ? 'خط مماس' : 'Tangent line', [{ tex: `y = ${prettyNumber(m)}(x-${prettyNumber(a)})+${prettyNumber(y)}`, note: numeric }]); mark([{ type: 'tangent', x0: a, y0: y, slope: m }]); } else push(fa ? 'خط مماس' : 'Tangent line', [{ text: no }]); }}>{fa ? 'خط مماس' : 'Tangent'}</button>
+      </div>
+      <div className="analysis-compare">
+        <label className="analysis-select"><span className="panel-subtitle">{fa ? 'مقایسه با تابع دیگر' : 'Compare with another function'}</span>
+          <select value={compareId} onChange={(e) => setCompareId(e.target.value)}><option value="">{fa ? 'انتخاب تابع دوم' : 'Choose second function'}</option>{usable.filter((r) => r.id !== selected?.id).map((r) => <option key={r.id} value={r.id}>{r.source}</option>)}</select>
+        </label>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={runCompare}>{fa ? 'کدام بالاتر است؟' : 'Which is greater?'}</button>
+      </div>
+      <p className="analysis-help-line"><button type="button" className="analysis-inline-link" onClick={() => setHelpOpen(true)}>{fa ? 'وارون‌پذیری چیست؟' : 'What does invertible mean?'}</button></p>
+      {helpOpen && <div className="analysis-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setHelpOpen(false); }}><section className="analysis-modal" role="dialog" aria-modal="true" aria-labelledby="inverse-help-title"><button type="button" className="analysis-modal-close" onClick={() => setHelpOpen(false)} aria-label={fa ? 'بستن' : 'Close'}>×</button><h3 id="inverse-help-title">{fa ? 'وارون‌پذیری تابع' : 'Function invertibility'}</h3><p>{fa ? 'یک تابع روی دامنهٔ مشخص وارون‌پذیر است اگر هر خروجی دقیقاً از یک ورودی به‌دست بیاید؛ یعنی تابع یک‌به‌یک باشد. آزمون خط افقی می‌گوید هر خط افقی نمودار را حداکثر یک‌بار قطع کند. اکیداً صعودی یا اکیداً نزولی بودن روی یک بازه، شرط کافی برای یک‌به‌یک بودن است.' : 'A function is invertible on a specified domain when every output comes from exactly one input: it is one-to-one. The horizontal-line test says every horizontal line intersects the graph at most once. Strict increase or strict decrease on an interval is sufficient for one-to-one behavior.'}</p><p className="analysis-modal-note">{fa ? 'این ابزار یکنوایی را به‌صورت عددی نمونه‌برداری می‌کند؛ نتیجهٔ آن یک بررسی تقریبی است، نه اثبات نمادین.' : 'This tool samples monotonicity numerically. Its result is an approximation, not a symbolic proof.'}</p><button type="button" className="btn btn-primary btn-sm" onClick={() => setHelpOpen(false)}>{fa ? 'متوجه شدم' : 'Got it'}</button></section></div>}
+      <div className="analysis-results">
+        <div className="analysis-results-head"><span className="panel-subtitle">{fa ? 'نتایج تحلیل' : 'Analysis results'}</span><button type="button" className="link-btn" onClick={() => { setResults([]); onMarkers([]); }}>{fa ? 'پاک کردن' : 'Clear'}</button></div>
+        {!results.length ? <p className="panel-empty">{fa ? 'یک ابزار را اجرا کن تا نتیجه اینجا نمایش داده شود.' : 'Run an analysis to see results here.'}</p> : <ul className="analysis-list">{results.map((res, i) => <li key={i} className="analysis-item"><div className="analysis-item-title">{res.title}</div>{res.lines.map((line, j) => <div className="analysis-line" key={j}>{line.tex ? <KaTeXView tex={line.tex} /> : line.text}{line.note && <span className="analysis-note">{line.note}</span>}</div>)}</li>)}</ul>}
       </div>
     </section>
   );

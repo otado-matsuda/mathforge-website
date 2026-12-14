@@ -12,6 +12,7 @@ function formatResult(value) {
 
 function MatrixEditor({ title, matrix, onChange, onResize, labels }) {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [hoverSize, setHoverSize] = useState(null);
   const rows = matrix.length;
   const cols = matrix[0]?.length ?? 0;
 
@@ -25,14 +26,18 @@ function MatrixEditor({ title, matrix, onChange, onResize, labels }) {
       </div>
 
       {pickerOpen && (
-        <div className="matrix-size-picker">
+        <div className="matrix-size-picker matrix-word-picker">
           <div className="matrix-picker-heading">
             <strong>{labels.chooseSize}</strong>
             <span>{labels.sizeHint}</span>
           </div>
-          <div className="matrix-size-grid" role="group" aria-label={labels.chooseSize}>
-            {Array.from({ length: 8 }, (_, row) => Array.from({ length: 8 }, (_, col) => {
-              const selected = row < rows && col < cols;
+          <div className="matrix-picker-readout" aria-live="polite">
+            {(hoverSize ?? { rows, cols }).rows} × {(hoverSize ?? { rows, cols }).cols}
+          </div>
+          <div className="matrix-size-grid" role="group" aria-label={labels.chooseSize} onMouseLeave={() => setHoverSize(null)}>
+            {Array.from({ length: 10 }, (_, row) => Array.from({ length: 10 }, (_, col) => {
+              const active = hoverSize ?? { rows, cols };
+              const selected = row < active.rows && col < active.cols;
               return (
                 <button
                   key={`${row}-${col}`}
@@ -40,7 +45,9 @@ function MatrixEditor({ title, matrix, onChange, onResize, labels }) {
                   className={`matrix-size-cell ${selected ? 'selected' : ''}`}
                   aria-label={`${row + 1} × ${col + 1}`}
                   title={`${row + 1} × ${col + 1}`}
-                  onClick={() => { onResize(row + 1, col + 1); setPickerOpen(false); }}
+                  onMouseEnter={() => setHoverSize({ rows: row + 1, cols: col + 1 })}
+                  onFocus={() => setHoverSize({ rows: row + 1, cols: col + 1 })}
+                  onClick={() => { onResize(row + 1, col + 1); setPickerOpen(false); setHoverSize(null); }}
                 />
               );
             }))}

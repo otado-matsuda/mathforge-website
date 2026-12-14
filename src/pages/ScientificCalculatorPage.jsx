@@ -39,11 +39,21 @@ export default function ScientificCalculatorPage() {
     }
     const start = input.selectionStart ?? expression.length;
     const end = input.selectionEnd ?? expression.length;
-    const next = expression.slice(0, start) + text + expression.slice(end);
+
+    // Automatically pair parentheses and keep the caret inside.
+    if (text === ')' && expression[start] === ')' && start === end) {
+      requestAnimationFrame(() => {
+        input.setSelectionRange(start + 1, start + 1);
+        input.focus();
+      });
+      return;
+    }
+    const insertion = text === '(' ? '()' : text.endsWith('(') ? `${text} )`.replace(' )', ')') : text;
+    const caretOffset = text === '(' ? 1 : text.endsWith('(') ? text.length : insertion.length;
+    const next = expression.slice(0, start) + insertion + expression.slice(end);
     setExpression(next);
-    // Restore the caret after React re-renders.
     requestAnimationFrame(() => {
-      const pos = start + text.length;
+      const pos = start + caretOffset;
       input.setSelectionRange(pos, pos);
       input.focus();
     });
@@ -79,6 +89,22 @@ export default function ScientificCalculatorPage() {
       setResult({ text: t(`scientific.error.${res.error}`), isError: true });
     }
   }, [expression, angleMode, push, t]);
+
+  // Recalculate valid expressions as the user types. Invalid/incomplete
+  // intermediate input clears the preview instead of showing a stale result.
+  useEffect(() => {
+    if (!expression.trim()) {
+      setResult(null);
+      return;
+    }
+    const res = evaluateScientific(expression, { angleMode, ans: ansRef.current });
+    if (res.ok) {
+      ansRef.current = res.value;
+      setResult({ text: res.formatted, isError: false });
+    } else {
+      setResult(null);
+    }
+  }, [expression, angleMode]);
 
   /* ---------- special actions ---------- */
   const runAction = useCallback(
@@ -135,7 +161,13 @@ export default function ScientificCalculatorPage() {
 
       if (isOwnInput) {
         // Ordinary text editing happens natively; only confirm / clear here.
-        if (e.key === 'Enter') {
+        if (e.key === '(') {
+          e.preventDefault();
+          insertAtCaret('(');
+        } else if (e.key === ')') {
+          e.preventDefault();
+          insertAtCaret(')');
+        } else if (e.key === 'Enter') {
           e.preventDefault();
           calculate();
         } else if (e.key === 'Escape') {

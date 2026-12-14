@@ -59,14 +59,14 @@ export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, o
       push(fa ? 'مشتق تابع چندضابطه‌ای' : 'Piecewise derivative', lines);
       return;
     }
-    const d = symbolicDerivative(parsed.normalized, 'x');
+    const d = symbolicDerivative(parsed.node?.toString?.() ?? parsed.normalized, 'x');
     push(fa ? 'مشتق تابع' : 'Function derivative', d.ok ? [{ tex: `f'(x) = ${d.latex}`, note: exact }] : [{ text: fa ? 'مشتق نمادین محاسبه نشد؛ از تحلیل عددی استفاده کن.' : 'Symbolic differentiation failed for this expression.' }]);
   };
 
   const runRoots = () => {
     if (!f) return;
     const roots = findRoots(f, min, max);
-    const exacts = exactRoots(parsed.normalized, 'x');
+    const exacts = parsed.kind === 'explicit' ? exactRoots(parsed.node?.toString?.() ?? parsed.normalized, 'x') : [];
     const lines = [
       ...exacts.filter((r) => Number.isFinite(r.value) && r.value >= min && r.value <= max).slice(0, 8).map((r) => ({ tex: `x = ${toLatex(r.exact) || r.exact}`, note: exact })),
       ...roots.slice(0, 8).map((r) => ({ tex: `x \\approx ${prettyNumber(r)}`, note: numeric })),

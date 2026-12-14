@@ -48,7 +48,7 @@ export default function ScientificCalculatorPage() {
       });
       return;
     }
-    const insertion = text === '(' ? '()' : text.endsWith('(') ? `${text} )`.replace(' )', ')') : text;
+    const insertion = text === '(' ? '()' : text.endsWith('(') ? `${text})` : text;
     const caretOffset = text === '(' ? 1 : text.endsWith('(') ? text.length : insertion.length;
     const next = expression.slice(0, start) + insertion + expression.slice(end);
     setExpression(next);

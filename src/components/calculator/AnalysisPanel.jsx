@@ -1,33 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import KaTeXView from '../shared/KaTeXView.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
-import { findRoots, findExtrema, findIntersections, numericDerivative, safeAt } from '../../engines/math/numericalEngine.js';
+import { findRoots, findExtrema, numericDerivative, safeAt } from '../../engines/math/numericalEngine.js';
 import { exactRoots, symbolicDerivative, toLatex } from '../../engines/math/symbolicEngine.js';
 import { prettyNumber } from '../../utils/expressionUtils.js';
 
 const finite = (v) => Number.isFinite(Number(v));
-const sampleIntervals = (f, min, max, count = 240) => {
-  const out = [];
-  const step = (max - min) / count;
-  let start = null;
-  let lastSign = 0;
-  for (let i = 0; i <= count; i += 1) {
-    const x = min + step * i;
-    const y = safeAt(f, x);
-    const sign = Number.isFinite(y) ? Math.sign(y) : 0;
-    if (!Number.isFinite(y)) {
-      if (start !== null) out.push([start, min + step * (i - 1), lastSign]);
-      start = null;
-      lastSign = 0;
-    } else {
-      if (start === null) start = x;
-      lastSign = sign;
-    }
-  }
-  if (start !== null) out.push([start, max, lastSign]);
-  return out;
-};
-
 export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, onLimits, analysisLimits = {} }) {
   const { t, lang } = useLanguage();
   const fa = lang === 'fa';
@@ -164,6 +142,56 @@ export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, o
     push(fa ? `حد در x = ${a}` : `Limit at x = ${a}`, [{ tex: `\\lim_{x\\to ${prettyNumber(a)}} f(x) \\approx ${same ? prettyNumber((l + r) / 2) : (fa ? 'وجود ندارد / نامشخص' : 'does not exist / inconclusive')}`, note: numeric }, { text: `${fa ? 'حد چپ' : 'Left'}: ${left.length ? prettyNumber(l) : '—'} · ${fa ? 'حد راست' : 'Right'}: ${right.length ? prettyNumber(r) : '—'}` }]);
   };
 
+  const runContinuity = () => {
+    const a = Number(x0);
+    if (!f || !Number.isFinite(a)) return;
+    const value = safeAt(f, a);
+    const h = 1e-5;
+    const left = safeAt(f, a - h);
+    const right = safeAt(f, a + h);
+    const continuous = Number.isFinite(value) && Number.isFinite(left) && Number.isFinite(right)
+      && Math.abs(left - right) < 1e-3 * (1 + Math.abs(value))
+      && Math.abs(right - value) < 1e-3 * (1 + Math.abs(value));
+    push(fa ? `پیوستگی در x = ${prettyNumber(a)}` : `Continuity at x = ${prettyNumber(a)}`, [{ text: continuous ? (fa ? 'در این آزمون عددی، تابع پیوسته به نظر می‌رسد.' : 'The function appears continuous in this numerical check.') : (fa ? 'تابع در این نقطه ناپیوسته است یا آزمون عددی نتیجهٔ قطعی نمی‌دهد.' : 'The function is discontinuous here or the numerical test is inconclusive.'), note: numeric }]);
+  };
+
+  const runIntegral = () => {
+    if (!f || !(max > min)) return;
+    const n = 400;
+    const h = (max - min) / n;
+    let sum = safeAt(f, min) + safeAt(f, max);
+    for (let i = 1; i < n; i += 1) {
+      const y = safeAt(f, min + i * h);
+      if (!Number.isFinite(y)) return push(fa ? 'انتگرال معین' : 'Definite integral', [{ text: fa ? 'تابع در این بازه پیوسته/تعریف‌شده نیست؛ انتگرال عددی انجام نشد.' : 'The function is undefined in this interval; numerical integration was stopped.' }]);
+      sum += (i % 2 === 0 ? 2 : 4) * y;
+    }
+    const value = (h / 3) * sum;
+    push(fa ? 'انتگرال معین (روش سیمپسون)' : 'Definite integral (Simpson method)', [{ tex: `\\int_{${prettyNumber(min)}}^{${prettyNumber(max)}} f(x)\\,dx \\approx ${prettyNumber(value)}`, note: numeric }]);
+  };
+
+  const runConcavity = () => {
+    if (!f || !(max > min)) return;
+    const step = (max - min) / 500;
+    const second = (x) => (numericDerivative(f, x + step, step / 3) - numericDerivative(f, x - step, step / 3)) / (2 * step);
+    const groups = [];
+    let start = min;
+    let direction = 0;
+    for (let i = 1; i <= 500; i += 1) {
+      const x = min + i * step;
+      const value = safeAt(second, x);
+      const next = !Number.isFinite(value) || Math.abs(value) < 1e-5 ? 0 : Math.sign(value);
+      if (i === 1) direction = next;
+      else if (next !== direction) {
+        if (direction !== 0 && x - start > step * 2) groups.push({ a: start, b: x - step, direction });
+        start = x;
+        direction = next;
+      }
+    }
+    if (direction !== 0 && max - start > step * 2) groups.push({ a: start, b: max, direction });
+    const lines = groups.map((g) => ({ tex: `x \\in ${rangeText(g.a, g.b)}`, note: g.direction > 0 ? (fa ? 'مقعر به بالا' : 'Concave up') : (fa ? 'مقعر به پایین' : 'Concave down') }));
+    push(fa ? 'تقعر تابع' : 'Concavity', lines.length ? lines : [{ text: no }]);
+  };
+
   const applyLimits = () => {
     const clean = {};
     for (const key of ['domainMin', 'domainMax', 'rangeMin', 'rangeMax']) clean[key] = limits[key] === '' ? '' : Number(limits[key]);
@@ -198,6 +226,9 @@ export default function AnalysisPanel({ rows, parsedById, viewport, onMarkers, o
         <button className="btn btn-ghost btn-sm" onClick={runMonotonicity}>{fa ? 'یکنوایی' : 'Monotonicity'}</button>
         <button className="btn btn-ghost btn-sm" onClick={runInverse}>{fa ? 'وارون‌پذیری' : 'Invertibility'}</button>
         <button className="btn btn-ghost btn-sm" onClick={runLimit}>{fa ? 'حد عددی' : 'Numerical limit'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runContinuity}>{fa ? 'پیوستگی' : 'Continuity'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runConcavity}>{fa ? 'تقعر' : 'Concavity'}</button>
+        <button className="btn btn-ghost btn-sm" onClick={runIntegral}>{fa ? 'انتگرال معین' : 'Definite integral'}</button>
         <button className="btn btn-ghost btn-sm" onClick={() => { const pts = findExtrema(f, min, max); push(fa ? 'نقاط اکسترمم' : 'Extrema', pts.length ? pts.map((p) => ({ tex: `(${prettyNumber(p.x)}, ${prettyNumber(p.y)})`, note: p.type === 'max' ? (fa ? 'بیشینه' : 'Maximum') : (fa ? 'کمینه' : 'Minimum') })) : [{ text: no }]); mark(pts.map((p) => ({ type: 'point', x: p.x, y: p.y }))); }}>{fa ? 'بیشینه و کمینه' : 'Extrema'}</button>
         <button className="btn btn-ghost btn-sm" onClick={() => { const a = Number(x0); const y = safeAt(f, a); const m = numericDerivative(f, a); if (Number.isFinite(y) && Number.isFinite(m)) { push(fa ? 'خط مماس' : 'Tangent line', [{ tex: `y = ${prettyNumber(m)}(x-${prettyNumber(a)})+${prettyNumber(y)}`, note: numeric }]); mark([{ type: 'tangent', x0: a, y0: y, slope: m }]); } else push(fa ? 'خط مماس' : 'Tangent line', [{ text: no }]); }}>{fa ? 'خط مماس' : 'Tangent'}</button>
       </div>

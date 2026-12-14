@@ -156,3 +156,55 @@
 .matrix-cell-input { width:100%; min-width:54px; height:46px; padding:6px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--input-bg); color:var(--text-primary); text-align:center; direction:ltr; font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
 .matrix-cell-input:focus { outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent); border-color:var(--accent); }
 .matrix-json-preview { margin:3px 0 0; color:var(--text-muted); font: .7rem/1.5 var(--font-mono); overflow-wrap:anywhere; }
+
+
+/* Compact Word-style Insert Table picker */
+.matrix-editor { position:relative; }
+.matrix-editor-head { position:relative; }
+.matrix-word-picker {
+  position:absolute;
+  z-index:30;
+  top:42px;
+  inset-inline-end:0;
+  width: min(292px, calc(100vw - 72px));
+  margin:0;
+  padding:12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  box-shadow:0 14px 36px -16px var(--shadow-color);
+}
+.matrix-word-picker .matrix-picker-heading { margin-bottom:8px; }
+.matrix-word-picker .matrix-picker-heading span { font-size:.72rem; }
+.matrix-picker-readout {
+  min-height:24px;
+  margin-bottom:8px;
+  color:var(--accent);
+  font-size:.86rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  direction:ltr;
+  text-align:start;
+}
+.matrix-word-picker .matrix-size-grid {
+  width:100%;
+  max-width:none;
+  aspect-ratio:auto;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:3px;
+}
+.matrix-word-picker .matrix-size-cell {
+  aspect-ratio:1;
+  border-radius:2px;
+  border-color:var(--border-strong);
+  background:var(--bg-secondary);
+}
+.matrix-word-picker .matrix-size-cell.selected {
+  background:color-mix(in srgb,var(--accent) 78%,var(--surface));
+  border-color:var(--accent);
+}
+.matrix-word-picker .matrix-size-cell:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+.matrix-word-picker .matrix-size-current { margin-top:8px; font-size:.7rem; }

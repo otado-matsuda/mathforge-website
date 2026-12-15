@@ -18,7 +18,6 @@ export default function ArticlesPage() {
   const { articleId } = useParams();
   const ui = articleUi[lang] || articleUi['en-US'];
   const [query, setQuery] = useState('');
-  const selected = localizedArticles.find((article) => article.id === articleId) || null;
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
@@ -27,6 +26,7 @@ export default function ArticlesPage() {
     ...article,
     ...(articleLocales[lang]?.[article.id] || {}),
   })), [lang]);
+  const selected = localizedArticles.find((article) => article.id === articleId) || null;
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(lang);
     return localizedArticles.filter((article) => [article.name, article.title, article.summary]
@@ -34,6 +34,10 @@ export default function ArticlesPage() {
   }, [query, lang, localizedArticles]);
 
   useEffect(() => {
+    if (articleId && !selected) {
+      navigate('/articles', { replace: true });
+      return undefined;
+    }
     if (!selected) return undefined;
     const previousOverflow = document.body.style.overflow;
     closeButtonRef.current?.focus();
@@ -67,7 +71,7 @@ export default function ArticlesPage() {
       document.body.style.overflow = previousOverflow;
       triggerRef.current?.focus();
     };
-  }, [selected, navigate]);
+  }, [selected, navigate, articleId]);
 
   return (
     <main className="articles-page" dir={dir}>
@@ -132,7 +136,7 @@ export default function ArticlesPage() {
               ref={closeButtonRef}
               className="article-modal-close"
               type="button"
-              onClick={() => navigate('/articles', { replace: true })
+              onClick={() => navigate('/articles', { replace: true })}
               aria-label={ui.close}
             >
               ×

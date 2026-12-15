@@ -738,7 +738,7 @@ translations.en.matrix = {
   variance:'Population variance', deviation:'Population standard deviation',
   invalid:'Invalid input. Fill every matrix cell with a number.', shape:'Matrix dimensions are incompatible for this operation.',
   square:'This operation requires a square matrix.', singular:'This matrix is singular and has no inverse.',
-  number:'Every cell must contain a finite number.', sizeError:'Maximum matrix size is 8×8.',
+  number:'Every cell must contain a finite number.', sizeError:'Maximum matrix size is 10×10.',
   footer:'Matrices are processed as two-dimensional JSON arrays; the cell editor makes numeric entry easier. Variance and standard deviation are calculated for the full population.'
 };
 translations.fa.matrix = {
@@ -752,7 +752,7 @@ translations.fa.matrix = {
   variance:'واریانس جامعه', deviation:'انحراف معیار جامعه',
   invalid:'ورودی نامعتبر است. همهٔ خانه‌های ماتریس را با عدد پر کنید.', shape:'ابعاد ماتریس‌ها برای این عملیات سازگار نیست.',
   square:'این عملیات به ماتریس مربعی نیاز دارد.', singular:'این ماتریس معکوس‌پذیر نیست.',
-  number:'همهٔ خانه‌ها باید عدد متناهی داشته باشند.', sizeError:'حداکثر اندازهٔ ماتریس ۸×۸ است.',
+  number:'همهٔ خانه‌ها باید عدد متناهی داشته باشند.', sizeError:'حداکثر اندازهٔ ماتریس ۱۰×۱۰ است.',
   footer:'ماتریس‌ها به‌صورت آرایهٔ دوبعدی JSON پردازش می‌شوند؛ رابط خانه‌ای، ورود اعداد را ساده‌تر می‌کند. واریانس و انحراف معیار بر اساس کل جامعه محاسبه می‌شوند.'
 };
 translations.en.solver = {

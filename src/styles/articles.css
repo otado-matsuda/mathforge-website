@@ -12,3 +12,5 @@
   min-height: 230px;
   border-radius: 16px;
 }
+
+.article-formula .katex-display{margin:0;overflow-x:auto;overflow-y:hidden;padding:4px 0}.article-formula .katex{font-size:1.12em}.article-formula{direction:ltr;unicode-bidi:isolate}

@@ -88,7 +88,6 @@ export default function ArticlesPage() {
           <article className="history-card" key={article.id}>
             <Artwork article={article} />
             <div className="history-card-content">
-              <span className="history-era">{article.era}</span>
               <h2>{article.name}</h2>
               <h3>{article.title}</h3>
               <p>{article.summary}</p>
@@ -138,9 +137,8 @@ export default function ArticlesPage() {
             <div className="article-modal-cover">
               <Artwork article={selected} />
               <div>
-                <span className="history-era">{selected.era}</span>
                 <h2 id="article-modal-title">{selected.name}</h2>
-                <p>{selected.years} · {selected.field}</p>
+                <p>{selected.years}</p>
               </div>
             </div>
             <div className="article-modal-body">

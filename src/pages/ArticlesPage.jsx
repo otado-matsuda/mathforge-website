@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { articles, articleUi } from '../data/articles.js';
+import { articleLocales } from '../data/article-locales.js';
 import eulerArtwork from '../assets/articles/euler.svg';
 import pythagorasArtwork from '../assets/articles/pythagoras.svg';
 import alKhwarizmiArtwork from '../assets/articles/al-khwarizmi.svg';
@@ -25,9 +27,6 @@ const ARTICLE_ARTWORK = {
   ramanujan: ramanujanArtwork,
   fibonacci: fibonacciArtwork,
 };
-
-import { articles, articleUi } from '../data/articles.js';
-import { articleLocales } from '../data/article-locales.js';
 
 function Artwork({ article }) {
   return (

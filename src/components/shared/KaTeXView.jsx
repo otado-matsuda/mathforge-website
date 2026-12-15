@@ -20,8 +20,9 @@ export default function KaTeXView({ tex, display = false, className = '' }) {
     }
   }, [tex, display]);
 
+  const Tag = display ? 'div' : 'span';
   return (
-    <span
+    <Tag
       className={`math-ltr katex-view ${className}`}
       dir="ltr"
       dangerouslySetInnerHTML={{ __html: html }}

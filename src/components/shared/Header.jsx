@@ -82,7 +82,7 @@ export default function Header() {
                 {t(`nav.${item.key}`)}
               </Link>
             ))}
-            <Link to="/math-ai" className="nav-link">Math AI</Link>
+            <Link to="/math-ai" className="nav-link">{t('nav.mathAI')}</Link>
             <Link to="/articles" className="nav-link">{t('nav.articles')}</Link>
           </nav>
 

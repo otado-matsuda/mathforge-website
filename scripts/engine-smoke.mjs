@@ -172,6 +172,8 @@ console.log('— matrix and statistics engine —');
   check('matrix inverse', close(inv[0][0], -2) && close(inv[1][1], -0.5));
   check('matrix transpose', JSON.stringify(performMatrixOperation(a, null, 'transpose')) === '[[1,3],[2,4]]');
   check('ragged matrix rejected', (() => { try { parseMatrix('[[1,2],[3]]'); return false; } catch { return true; } })());
+  check('10 by 10 matrix accepted', parseMatrix(JSON.stringify(Array.from({ length: 10 }, () => Array(10).fill(0)))).length === 10);
+  check('11 by 11 matrix rejected', (() => { try { parseMatrix(JSON.stringify(Array.from({ length: 11 }, () => Array(11).fill(0)))); return false; } catch (error) { return error.message === 'size'; } })());
   const stats = summarizeData([2, 4, 4, 4, 5, 5, 7, 9]);
   check('descriptive statistics mean and median', close(stats.mean, 5) && close(stats.median, 4.5));
   check('descriptive statistics mode', stats.mode === '4');

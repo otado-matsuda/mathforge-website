@@ -8,7 +8,7 @@
     "build": "vite build && node scripts/copy-server.mjs",
     "preview": "vite preview",
     "start": "node app/server.js",
-    "test": "node scripts/engine-smoke.mjs"
+    "test": "node scripts/engine-smoke.mjs && node scripts/i18n-smoke.mjs"
   },
   "dependencies": {
     "jsxgraph": "^1.11.0",

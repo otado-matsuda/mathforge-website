@@ -55,7 +55,7 @@ export default function GeometryCalculatorPage() {
         {mode==='diagonal' && <p className="geo-hint">{labels.note}</p>}
       </aside>
       <section className="geometry-preview">
-        <div className="geo-preview-head"><h2>{labels.drawing}</h2><span>{values.valid ? labels.rectangle : labels.invalid}</span></div>
+        <div className="geo-preview-head"><h2>{labels.drawing}</h2><span>{values.valid ? (mode === 'circle' ? labels.circleName : labels.rectangle) : labels.invalid}</span></div>
         <svg className="geo-svg" viewBox="0 0 520 330" role="img" aria-label={labels.drawing}>
           <defs><pattern id="geo-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="currentColor" opacity=".08" /></pattern></defs>
           <rect width="520" height="330" fill="url(#geo-grid)" />

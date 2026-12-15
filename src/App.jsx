@@ -55,6 +55,7 @@ export default function App() {
               <Route path="/analysis-calculator" element={<GraphingCalculatorPage workspaceMode="analysis" />} />
               <Route path="/geometry-calculator" element={<GeometryCalculatorPage />} />
               <Route path="/math-ai" element={<MathAIPage />} />
+              <Route path="/articles/:articleId" element={<ArticlesPage />} />
               <Route path="/articles" element={<ArticlesPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

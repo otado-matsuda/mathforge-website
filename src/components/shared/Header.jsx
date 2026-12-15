@@ -11,12 +11,18 @@ import { scrollToSection } from '../../utils/scroll.js';
  * Contains: brand, primary navigation and a menu panel with the theme selector.
  */
 export default function Header() {
-  const { t, lang, setLang, languages } = useLanguage();
+  const { t, lang, setLang, languages, formatDateTime, timeZone } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Close the menu whenever the route changes.
   useEffect(() => {
@@ -137,6 +143,15 @@ export default function Header() {
           <Link to="/math-ai" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Math AI</Link>
           <Link to="/articles" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.articles')}</Link>
         </nav>
+
+        <div className="menu-section">
+          <div className="menu-section-title">{t('nav.localTime')}</div>
+          <div className="locale-clock" aria-live="off">
+            <strong>{new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now)}</strong>
+            <span>{formatDateTime(now, { dateStyle: 'full', timeStyle: undefined })}</span>
+            <small>{timeZone}</small>
+          </div>
+        </div>
 
         <div className="menu-section">
           <div className="menu-section-title">{t('nav.language')}</div>

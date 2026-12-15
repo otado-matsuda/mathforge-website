@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { solveEquation } from '../engines/math/solverEngine.js';
 import { prettyNumber } from '../utils/expressionUtils.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -6,8 +6,9 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 const EXAMPLES = ['x^2 - 5x + 6 = 0', '2x + 3 = 7', 'x^3 - 8 = 0'];
 
 export default function SolverCalculatorPage() {
-  const { lang } = useLanguage();
-  const fa = lang === 'fa';
+  const { t, dir } = useLanguage();
+  const labels = t('solver');
+
   const [equation, setEquation] = useState('x^2 - 5x + 6 = 0');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -38,7 +39,7 @@ export default function SolverCalculatorPage() {
   };
 
   return (
-    <main className="advanced-page">
+    <main className="advanced-page" dir={dir}>
       <header className="advanced-heading">
         <span className="advanced-kicker">MATHFORGE / ALGEBRA</span>
         <h1>{labels.title}</h1>
@@ -57,7 +58,7 @@ export default function SolverCalculatorPage() {
       </section>
       <section className="advanced-card advanced-results" aria-live="polite">
         <h2>{labels.roots}</h2>
-        {!result && <p className="advanced-muted">{fa ? 'معادله‌ای وارد کنید و دکمهٔ حل را بزنید.' : 'Enter an equation and select Solve.'}</p>}
+        {!result && <p className="advanced-muted">{labels.prompt}</p>}
         {result && result.roots.length === 0 && <p className="advanced-muted">{labels.noRoots}</p>}
         {result?.roots.map((root, index) => (
           <div className="advanced-result-row" key={index}>

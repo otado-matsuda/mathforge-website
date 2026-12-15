@@ -804,6 +804,89 @@ translations.fa.mathAI = {
   back:'بازگشت به صفحهٔ اصلی'
 };
 
+translations.en.analysisLab = {
+  noResult:'No result found in this interval.', exact:'Symbolic / exact', numeric:'Numerical approximation',
+  branch:'Branch', branchDerivativeUnavailable:'Symbolic derivative unavailable for this branch.',
+  piecewiseDerivative:'Piecewise derivative', functionDerivative:'Function derivative',
+  symbolicFailed:'Symbolic differentiation failed for this expression.', roots:'Roots',
+  increasing:'Increasing', decreasing:'Decreasing', monotonicity:'Monotonicity',
+  noStableMonotonic:'No stable monotonic interval detected.',
+  invertibilityDomain:'Invertibility on selected domain',
+  invertibleYes:'Yes. It is strictly monotonic on the selected interval, so it is one-to-one there.',
+  invertibleNo:'Not established: the numerical strict-monotonicity test did not pass.',
+  functionComparison:'Function comparison', selectSecondFunction:'Select a second function.',
+  compareFunctions:'Compare functions', limitAt:'Limit at x = {x}',
+  limitUnknown:'does not exist / inconclusive', left:'Left', right:'Right',
+  continuityAt:'Continuity at x = {x}',
+  continuousYes:'The function appears continuous in this numerical check.',
+  continuousNo:'The function is discontinuous here or the numerical test is inconclusive.',
+  definiteIntegral:'Definite integral',
+  integralUndefined:'The function is undefined in this interval; numerical integration was stopped.',
+  integralSimpson:'Definite integral (Simpson method)',
+  concaveUp:'Concave up', concaveDown:'Concave down', concavity:'Concavity',
+  addFunction:'Add a function such as y = x^2 to begin.',
+  labTitle:'Calculus Lab', primaryFunction:'Primary function',
+  domainRangeRestrictions:'Domain & range restrictions', domainMin:'Domain min', domainMax:'Domain max',
+  rangeMin:'Range min', rangeMax:'Range max', unbounded:'Unbounded',
+  applyLimits:'Apply limits',
+  piecewiseSyntax:'Piecewise syntax: y = x^2 (x < 0), 2*x (x >= 0).',
+  derivative:'Derivative', monotonicityButton:'Monotonicity', invertibilityButton:'Invertibility',
+  numericalLimit:'Numerical limit', continuity:'Continuity', concavityButton:'Concavity',
+  definiteIntegralButton:'Definite integral', extrema:'Extrema', maximum:'Maximum', minimum:'Minimum',
+  tangentLine:'Tangent line', tangent:'Tangent',
+  compareWithAnother:'Compare with another function', chooseSecond:'Choose second function',
+  whichGreater:'Which is greater?', whatIsInvertible:'What does invertible mean?',
+  close:'Close', functionInvertibility:'Function invertibility',
+  invertibilityExplanation:'A function is invertible on a specified domain when every output comes from exactly one input: it is one-to-one. The horizontal-line test says every horizontal line intersects the graph at most once. Strict increase or strict decrease on an interval is sufficient for one-to-one behavior.',
+  numericalApproximationNote:'This tool samples monotonicity numerically. Its result is an approximation, not a symbolic proof.',
+  gotIt:'Got it', analysisResults:'Analysis results', clear:'Clear',
+  emptyResults:'Run an analysis to see results here.'
+};
+translations.fa.analysisLab = {
+  noResult:'در این بازه نتیجه‌ای پیدا نشد.', exact:'نمادین / دقیق', numeric:'تقریبی / عددی',
+  branch:'ضابطه', branchDerivativeUnavailable:'مشتق این ضابطه به‌صورت نمادین در دسترس نیست.',
+  piecewiseDerivative:'مشتق تابع چندضابطه‌ای', functionDerivative:'مشتق تابع',
+  symbolicFailed:'مشتق نمادین محاسبه نشد؛ از تحلیل عددی استفاده کن.', roots:'ریشه‌ها',
+  increasing:'صعودی', decreasing:'نزولی', monotonicity:'یکنوایی تابع',
+  noStableMonotonic:'در این بازه، یکنوایی با اطمینان تشخیص داده نشد.',
+  invertibilityDomain:'وارون‌پذیری روی دامنهٔ انتخاب‌شده',
+  invertibleYes:'بله؛ تابع در این بازه اکیداً یکنوا است و بنابراین یک‌به‌یک است.',
+  invertibleNo:'خیر یا قابل‌اثبات نیست؛ آزمون عددی یکنوایی اکید برقرار نشد.',
+  functionComparison:'مقایسهٔ توابع', selectSecondFunction:'یک تابع دوم انتخاب کن.',
+  compareFunctions:'مقایسهٔ نمودارها', limitAt:'حد در x = {x}',
+  limitUnknown:'وجود ندارد / نامشخص', left:'حد چپ', right:'حد راست',
+  continuityAt:'پیوستگی در x = {x}',
+  continuousYes:'در این آزمون عددی، تابع پیوسته به نظر می‌رسد.',
+  continuousNo:'تابع در این نقطه ناپیوسته است یا آزمون عددی نتیجهٔ قطعی نمی‌دهد.',
+  definiteIntegral:'انتگرال معین',
+  integralUndefined:'تابع در این بازه پیوسته/تعریف‌شده نیست؛ انتگرال عددی انجام نشد.',
+  integralSimpson:'انتگرال معین (روش سیمپسون)',
+  concaveUp:'مقعر به بالا', concaveDown:'مقعر به پایین', concavity:'تقعر تابع',
+  addFunction:'برای شروع، یک تابع مثل y = x^2 اضافه کن.',
+  labTitle:'آزمایشگاه حسابان', primaryFunction:'تابع اصلی',
+  domainRangeRestrictions:'محدودیت دامنه و برد', domainMin:'دامنه از', domainMax:'دامنه تا',
+  rangeMin:'برد از', rangeMax:'برد تا', unbounded:'بدون محدودیت',
+  applyLimits:'اعمال محدودیت',
+  piecewiseSyntax:'برای تابع چندضابطه‌ای از قالب y = x^2 (x < 0), 2*x (x >= 0) استفاده کن.',
+  derivative:'مشتق', monotonicityButton:'یکنوایی', invertibilityButton:'وارون‌پذیری',
+  numericalLimit:'حد عددی', continuity:'پیوستگی', concavityButton:'تقعر',
+  definiteIntegralButton:'انتگرال معین', extrema:'نقاط اکسترمم', maximum:'بیشینه', minimum:'کمینه',
+  tangentLine:'خط مماس', tangent:'خط مماس',
+  compareWithAnother:'مقایسه با تابع دیگر', chooseSecond:'انتخاب تابع دوم',
+  whichGreater:'کدام بالاتر است؟', whatIsInvertible:'وارون‌پذیری چیست؟',
+  close:'بستن', functionInvertibility:'وارون‌پذیری تابع',
+  invertibilityExplanation:'یک تابع روی دامنهٔ مشخص وارون‌پذیر است اگر هر خروجی دقیقاً از یک ورودی به‌دست بیاید؛ یعنی تابع یک‌به‌یک باشد. آزمون خط افقی می‌گوید هر خط افقی نمودار را حداکثر یک‌بار قطع کند. اکیداً صعودی یا اکیداً نزولی بودن روی یک بازه، شرط کافی برای یک‌به‌یک بودن است.',
+  numericalApproximationNote:'این ابزار یکنوایی را به‌صورت عددی نمونه‌برداری می‌کند؛ نتیجهٔ آن یک بررسی تقریبی است، نه اثبات نمادین.',
+  gotIt:'متوجه شدم', analysisResults:'نتایج تحلیل', clear:'پاک کردن',
+  emptyResults:'یک ابزار را اجرا کن تا نتیجه اینجا نمایش داده شود.'
+};
+translations.en.calculator.trigHintsTitle = 'Trigonometric functions';
+translations.en.calculator.trigHintsText = 'Trigonometric inputs use radians. Convert degrees with (x*pi/180).';
+translations.en.calculator.trigExample = 'Example: y = sin(x), y = 2*cos(3*x), y = tan(x)';
+translations.fa.calculator.trigHintsTitle = 'توابع مثلثاتی';
+translations.fa.calculator.trigHintsText = 'توابع مثلثاتی با ورودی رادیان محاسبه می‌شوند. برای درجه از (x*pi/180) استفاده کن.';
+translations.fa.calculator.trigExample = 'مثال: y = sin(x)، y = 2*cos(3*x)، y = tan(x)';
+
 Object.assign(translations, createLocalePacks(translations.en));
 
 export const LANGUAGES = [

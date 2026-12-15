@@ -1,7 +1,7 @@
 import { createLocalePacks } from './locale-packs.js';
 
 /* ============================================================
-   MathForge — Centralized bilingual translations (EN / FA).
+   MathForge — Centralized multilingual translations.
    All interface text must go through these dictionaries.
    ============================================================ */
 

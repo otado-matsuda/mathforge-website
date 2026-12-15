@@ -725,6 +725,79 @@ export const translations = {
   },
 };
 
+translations.en.matrix = {
+  title:'Matrices & Statistics', subtitle:'Perform matrix operations and descriptive statistics in one workspace.',
+  matrixA:'Matrix A', matrixB:'Matrix B', operation:'Operation', calculate:'Calculate',
+  insertMatrix:'Insert matrix', chooseSize:'Choose rows and columns', sizeHint:'Select the bottom-right cell of the desired size.',
+  selectedSize:'Selected size', stats:'Descriptive statistics', dataset:'Data (comma-separated)', analyze:'Analyze data',
+  add:'Add', subtract:'Subtract', multiply:'Multiply', transpose:'Transpose A', determinant:'Determinant A', inverse:'Inverse A',
+  count:'Count', mean:'Mean', median:'Median', mode:'Mode', min:'Minimum', max:'Maximum', range:'Range',
+  variance:'Population variance', deviation:'Population standard deviation',
+  invalid:'Invalid input. Fill every matrix cell with a number.', shape:'Matrix dimensions are incompatible for this operation.',
+  square:'This operation requires a square matrix.', singular:'This matrix is singular and has no inverse.',
+  number:'Every cell must contain a finite number.', sizeError:'Maximum matrix size is 8×8.',
+  footer:'Matrices are processed as two-dimensional JSON arrays; the cell editor makes numeric entry easier. Variance and standard deviation are calculated for the full population.'
+};
+translations.fa.matrix = {
+  title:'ماتریس‌ها و آمار', subtitle:'عملیات ماتریسی و آمار توصیفی را در یک فضای کاری انجام دهید.',
+  matrixA:'ماتریس A', matrixB:'ماتریس B', operation:'عملیات', calculate:'محاسبه',
+  insertMatrix:'درج ماتریس', chooseSize:'تعداد سطر و ستون را انتخاب کنید', sizeHint:'روی خانهٔ آخرِ محدودهٔ موردنظر بزنید.',
+  selectedSize:'ابعاد انتخاب‌شده', stats:'آمار توصیفی', dataset:'داده‌ها (با ویرگول جدا کنید)', analyze:'تحلیل داده‌ها',
+  add:'جمع', subtract:'تفریق', multiply:'ضرب', transpose:'ترانهادهٔ A', determinant:'دترمینان A', inverse:'معکوس A',
+  count:'تعداد', mean:'میانگین', median:'میانه', mode:'نما', min:'کمینه', max:'بیشینه', range:'دامنه',
+  variance:'واریانس جامعه', deviation:'انحراف معیار جامعه',
+  invalid:'ورودی نامعتبر است. همهٔ خانه‌های ماتریس را با عدد پر کنید.', shape:'ابعاد ماتریس‌ها برای این عملیات سازگار نیست.',
+  square:'این عملیات به ماتریس مربعی نیاز دارد.', singular:'این ماتریس معکوس‌پذیر نیست.',
+  number:'همهٔ خانه‌ها باید عدد متناهی داشته باشند.', sizeError:'حداکثر اندازهٔ ماتریس ۸×۸ است.',
+  footer:'ماتریس‌ها به‌صورت آرایهٔ دوبعدی JSON پردازش می‌شوند؛ رابط خانه‌ای، ورود اعداد را ساده‌تر می‌کند. واریانس و انحراف معیار بر اساس کل جامعه محاسبه می‌شوند.'
+};
+translations.en.solver = {
+  title:'Equation Solver', subtitle:'Find equation roots symbolically and numerically.',
+  equation:'Equation', solve:'Solve equation', examples:'Examples', roots:'Solutions',
+  noRoots:'No roots were detected in the scanned interval.', exact:'Symbolic', approximate:'Approximate',
+  format:'Enter an equation with one equals sign, for example 2x + 3 = 7.',
+  note:'Numerical fallback scans for roots in the interval −100 to 100.',
+  prompt:'Enter an equation and select Solve.'
+};
+translations.fa.solver = {
+  title:'حل‌کننده معادله', subtitle:'ریشه‌های معادلات را به‌صورت نمادین و عددی پیدا کنید.',
+  equation:'معادله', solve:'حل معادله', examples:'نمونه‌ها', roots:'پاسخ‌ها',
+  noRoots:'در بازه بررسی‌شده ریشه‌ای پیدا نشد.', exact:'نمادین', approximate:'تقریبی',
+  format:'معادله را با یک علامت مساوی وارد کنید؛ مثلاً 2x + 3 = 7.',
+  note:'حل عددی فقط ریشه‌های قابل تشخیص در بازهٔ −۱۰۰ تا ۱۰۰ را پیدا می‌کند.',
+  prompt:'یک معادله وارد کنید و دکمهٔ حل را بزنید.'
+};
+translations.en.geometryPage = {
+  eyebrow:'GEOMETRY WORKSPACE', title:'Precision geometry builder',
+  subtitle:'Enter dimensions or angles. The shape, side lengths and measurements update live.',
+  shape:'Construction method', diagonal:'Diagonal + angle', dimensions:'Width + height', circle:'Circle',
+  diagonalLength:'Diagonal length', angle:'Diagonal angle to horizontal side', width:'Width', height:'Height',
+  radius:'Radius', unit:'Measurement unit', drawing:'Geometry preview', perimeter:'Perimeter', area:'Area',
+  diagonalLabel:'Diagonal', side:'Side', invalid:'Values must be valid positive numbers.',
+  rectangle:'Rectangle', circleName:'Circle', note:'In diagonal mode, both diagonals are drawn and intersect at the rectangle center.',
+  reset:'Reset'
+};
+translations.fa.geometryPage = {
+  eyebrow:'کارگاه هندسه', title:'رسم دقیق شکل‌های هندسی',
+  subtitle:'ابعاد یا زاویه‌ها را وارد کن؛ شکل، اندازه ضلع‌ها و محاسبات به‌صورت زنده به‌روزرسانی می‌شوند.',
+  shape:'روش تعریف شکل', diagonal:'قطر و زاویه', dimensions:'طول و عرض', circle:'دایره',
+  diagonalLength:'طول قطر', angle:'زاویه قطر با ضلع افقی', width:'عرض', height:'ارتفاع',
+  radius:'شعاع', unit:'واحد اندازه‌گیری', drawing:'پیش‌نمایش هندسی', perimeter:'محیط', area:'مساحت',
+  diagonalLabel:'قطر', side:'ضلع', invalid:'مقادیر باید عددی و مثبت باشند.',
+  rectangle:'مستطیل', circleName:'دایره', note:'در حالت قطر و زاویه، دو قطر مستطیل رسم می‌شوند و از مرکز یکدیگر را قطع می‌کنند.',
+  reset:'بازنشانی'
+};
+translations.en.mathAI = {
+  eyebrow:'MATHFORGE / AI', title:'Coming Soon',
+  description:'MathForge AI is being prepared. We are working on a more reliable and useful mathematics experience.',
+  back:'Back to home'
+};
+translations.fa.mathAI = {
+  eyebrow:'MATHFORGE / هوش مصنوعی', title:'به‌زودی',
+  description:'فضای هوشمند ریاضی MathForge در حال آماده‌سازی است. به‌زودی با تجربه‌ای دقیق‌تر و کاربردی‌تر برمی‌گردد.',
+  back:'بازگشت به صفحهٔ اصلی'
+};
+
 Object.assign(translations, createLocalePacks(translations.en));
 
 export const LANGUAGES = [

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { parseMatrix, performMatrixOperation, summarizeData } from '../engines/math/matrixEngine.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { prettyNumber } from '../utils/expressionUtils.js';
@@ -87,29 +87,8 @@ function matrixToNumbers(matrix) {
 }
 
 export default function MatrixCalculatorPage() {
-  const { lang } = useLanguage();
-  const fa = lang === 'fa';
-  const labels = useMemo(() => fa ? {
-    title: 'ماتریس‌ها و آمار', subtitle: 'عملیات ماتریسی و آمار توصیفی را در یک فضای کاری انجام دهید.',
-    matrixA: 'ماتریس A', matrixB: 'ماتریس B', operation: 'عملیات', calculate: 'محاسبه',
-    insertMatrix: 'درج ماتریس', chooseSize: 'تعداد سطر و ستون را انتخاب کنید', sizeHint: 'روی خانهٔ آخرِ محدودهٔ موردنظر بزنید.',
-    selectedSize: 'ابعاد انتخاب‌شده', stats: 'آمار توصیفی', dataset: 'داده‌ها (با ویرگول جدا کنید)', analyze: 'تحلیل داده‌ها',
-    add: 'جمع', subtract: 'تفریق', multiply: 'ضرب', transpose: 'ترانهادهٔ A', determinant: 'دترمینان A', inverse: 'معکوس A',
-    count: 'تعداد', mean: 'میانگین', median: 'میانه', mode: 'نما', min: 'کمینه', max: 'بیشینه', range: 'دامنه', variance: 'واریانس جامعه', deviation: 'انحراف معیار جامعه',
-    invalid: 'ورودی نامعتبر است. همهٔ خانه‌های ماتریس را با عدد پر کنید.', shape: 'ابعاد ماتریس‌ها برای این عملیات سازگار نیست.',
-    square: 'این عملیات به ماتریس مربعی نیاز دارد.', singular: 'این ماتریس معکوس‌پذیر نیست.', number: 'همهٔ خانه‌ها باید عدد متناهی داشته باشند.',
-    size: 'حداکثر اندازهٔ ماتریس ۸×۸ است.',
-  } : {
-    title: 'Matrices & Statistics', subtitle: 'Perform matrix operations and descriptive statistics in one workspace.',
-    matrixA: 'Matrix A', matrixB: 'Matrix B', operation: 'Operation', calculate: 'Calculate',
-    insertMatrix: 'Insert matrix', chooseSize: 'Choose rows and columns', sizeHint: 'Select the bottom-right cell of the desired size.',
-    selectedSize: 'Selected size', stats: 'Descriptive statistics', dataset: 'Data (comma-separated)', analyze: 'Analyze data',
-    add: 'Add', subtract: 'Subtract', multiply: 'Multiply', transpose: 'Transpose A', determinant: 'Determinant A', inverse: 'Inverse A',
-    count: 'Count', mean: 'Mean', median: 'Median', mode: 'Mode', min: 'Minimum', max: 'Maximum', range: 'Range', variance: 'Population variance', deviation: 'Population standard deviation',
-    invalid: 'Invalid input. Fill every matrix cell with a number.', shape: 'Matrix dimensions are incompatible for this operation.',
-    square: 'This operation requires a square matrix.', singular: 'This matrix is singular and has no inverse.', number: 'Every cell must contain a finite number.',
-    size: 'Maximum matrix size is 8×8.',
-  }, [fa]);
+  const { t, dir } = useLanguage();
+  const labels = t('matrix');
 
   const [matrixA, setMatrixA] = useState([[1, 2], [3, 4]]);
   const [matrixB, setMatrixB] = useState([[5, 6], [7, 8]]);
@@ -138,8 +117,8 @@ export default function MatrixCalculatorPage() {
       setMatrixResult(formatResult(performMatrixOperation(a, b, operation)));
       setMatrixError('');
     } catch (error) {
-      const key = ['shape', 'square', 'singular', 'number', 'size'].includes(error.message) ? error.message : 'invalid';
-      setMatrixError(labels[key]);
+      const key = ['shape', 'square', 'singular', 'number'].includes(error.message) ? error.message : error.message === 'size' ? 'sizeError' : 'invalid';
+      setMatrixError(labels[key] || labels.invalid);
       setMatrixResult(null);
     }
   };
@@ -157,7 +136,7 @@ export default function MatrixCalculatorPage() {
   const statRows = statsResult ? [['count', statsResult.count], ['mean', statsResult.mean], ['median', statsResult.median], ['mode', statsResult.mode], ['min', statsResult.min], ['max', statsResult.max], ['range', statsResult.range], ['variance', statsResult.variance], ['deviation', statsResult.deviation]] : [];
 
   return (
-    <main className="advanced-page">
+    <main className="advanced-page" dir={dir}>
       <header className="advanced-heading">
         <span className="advanced-kicker">MATHFORGE / LINEAR ALGEBRA</span>
         <h1>{labels.title}</h1><p>{labels.subtitle}</p>
@@ -191,7 +170,7 @@ export default function MatrixCalculatorPage() {
           {statRows.length > 0 && <dl className="stats-list">{statRows.map(([key, value]) => <div key={key}><dt>{labels[key]}</dt><dd className="math-ltr" dir="ltr">{typeof value === 'number' ? prettyNumber(value) : value}</dd></div>)}</dl>}
         </section>
       </div>
-      <p className="advanced-footnote">{fa ? 'ماتریس‌ها به‌صورت آرایهٔ دوبعدی JSON پردازش می‌شوند؛ رابط خانه‌ای، ورود اعداد را ساده‌تر می‌کند. واریانس و انحراف معیار بر اساس کل جامعه محاسبه می‌شوند.' : 'Matrices are processed as two-dimensional JSON arrays; the cell editor makes numeric entry easier. Variance and standard deviation are calculated for the full population.'}</p>
+      <p className="advanced-footnote">{labels.footer}</p>
     </main>
   );
 }

@@ -899,3 +899,31 @@ a.footer-link:hover {
 @media (max-width: 380px) {
   .language-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ---------- Locale-aware local clock ---------- */
+.locale-clock {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+.locale-clock strong {
+  color: var(--text-primary);
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.locale-clock span {
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.locale-clock small {
+  color: var(--text-muted);
+  font-size: .72rem;
+  direction: ltr;
+  text-align: start;
+}

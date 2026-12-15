@@ -13,20 +13,6 @@ export default function SolverCalculatorPage() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
-  const labels = useMemo(() => fa ? {
-    title: 'حل‌کننده معادله', subtitle: 'ریشه‌های معادلات را به‌صورت نمادین و عددی پیدا کنید.',
-    equation: 'معادله', solve: 'حل معادله', examples: 'نمونه‌ها', roots: 'پاسخ‌ها',
-    noRoots: 'در بازه بررسی‌شده ریشه‌ای پیدا نشد.', exact: 'نمادین', approximate: 'تقریبی',
-    format: 'معادله را با یک علامت مساوی وارد کنید؛ مثلاً 2x + 3 = 7.',
-    note: 'حل عددی فقط ریشه‌های قابل تشخیص در بازهٔ −۱۰۰ تا ۱۰۰ را پیدا می‌کند.',
-  } : {
-    title: 'Equation Solver', subtitle: 'Find equation roots symbolically and numerically.',
-    equation: 'Equation', solve: 'Solve equation', examples: 'Examples', roots: 'Solutions',
-    noRoots: 'No roots were detected in the scanned interval.', exact: 'Symbolic', approximate: 'Approximate',
-    format: 'Enter an equation with one equals sign, for example 2x + 3 = 7.',
-    note: 'Numerical fallback scans for roots in the interval −100 to 100.',
-  }, [fa]);
-
   const run = () => {
     const next = solveEquation(equation);
     if (!next.ok) {

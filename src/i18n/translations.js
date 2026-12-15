@@ -889,6 +889,25 @@ translations.fa.calculator.trigExample = 'مثال: y = sin(x)، y = 2*cos(3*x)�
 
 Object.assign(translations, createLocalePacks(translations.en));
 
+function createEnglishRegionalVariant(source, replacements) {
+  if (typeof source === 'string') {
+    return replacements.reduce((value, [from, to]) => value.replaceAll(from, to), source);
+  }
+  if (Array.isArray(source)) return source.map((item) => createEnglishRegionalVariant(item, replacements));
+  if (source && typeof source === 'object') {
+    return Object.fromEntries(Object.entries(source).map(([key, value]) => [key, createEnglishRegionalVariant(value, replacements)]));
+  }
+  return source;
+}
+translations['en-GB'] = createEnglishRegionalVariant(translations.en, [
+  ['Graph color', 'Graph colour'], ['Color', 'Colour'], ['color', 'colour'],
+  ['Analyze', 'Analyse'], ['analyze', 'analyse'], ['analyzing', 'analysing'],
+]);
+translations['en-AU'] = createEnglishRegionalVariant(translations.en, [
+  ['Graph color', 'Graph colour'], ['Color', 'Colour'], ['color', 'colour'],
+  ['Analyze', 'Analyse'], ['analyze', 'analyse'], ['analyzing', 'analysing'],
+]);
+
 export const LANGUAGES = [
   { code: 'en-US', label: 'English (US)', dir: 'ltr' },
   { code: 'en-GB', label: 'English (UK)', dir: 'ltr' },

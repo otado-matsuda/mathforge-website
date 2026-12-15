@@ -27,7 +27,7 @@ export default function SolverCalculatorPage() {
   return (
     <main className="advanced-page" dir={dir}>
       <header className="advanced-heading">
-        <span className="advanced-kicker">MATHFORGE / ALGEBRA</span>
+        <span className="advanced-kicker">{labels.eyebrow}</span>
         <h1>{labels.title}</h1>
         <p>{labels.subtitle}</p>
       </header>

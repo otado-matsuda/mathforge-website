@@ -7,7 +7,7 @@ import { articleLocales } from '../data/article-locales.js';
 function Artwork({ article }) {
   return (
     <div className="article-art">
-      <img src={article.image} alt={article.imageAlt || article.name} loading="lazy" />
+      <img src={article.image} alt={article.name} loading="lazy" />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import katex from 'katex';
 import { resolve } from 'node:path';
 import { translations, LANGUAGES } from '../src/i18n/translations.js';
 import { articles, articleUi } from '../src/data/articles.js';
@@ -58,6 +59,11 @@ for (const code of expected) {
 
 for (const article of articles) {
   check(Boolean(article.image), `article image path missing: ${article.id}`);
+  try {
+    katex.renderToString(article.formula, { displayMode: true, throwOnError: true, strict: 'error' });
+  } catch (error) {
+    check(false, `article formula is not valid LaTeX: ${article.id} — ${error.message}`);
+  }
   const assetPath = resolve(process.cwd(), 'src', 'assets', 'articles', `${article.image}.svg`);
   check(existsSync(assetPath), `bundled article artwork missing: ${article.image}`);
 }

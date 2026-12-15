@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { articles, articleUi } from '../data/articles.js';
+import { articleLocales } from '../data/article-locales.js';
 
 function Artwork({ article }) {
   return (
@@ -19,12 +20,15 @@ export default function ArticlesPage() {
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
 
+  const localizedArticles = useMemo(() => articles.map((article) => ({
+    ...article,
+    ...(articleLocales[lang]?.[article.id] || {}),
+  })), [lang]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(lang);
-    return articles.filter((article) => [
-      article.name, article.title, article.field, article.era,
-    ].join(' ').toLocaleLowerCase(lang).includes(normalized));
-  }, [query, lang]);
+    return localizedArticles.filter((article) => [article.name, article.title, article.summary]
+      .join(' ').toLocaleLowerCase(lang).includes(normalized));
+  }, [query, lang, localizedArticles]);
 
   useEffect(() => {
     if (!selected) return undefined;
@@ -65,7 +69,7 @@ export default function ArticlesPage() {
   return (
     <main className="articles-page" dir={dir}>
       <section className="articles-hero">
-        <span className="articles-eyebrow">MATHFORGE · ARCHIVE</span>
+        <span className="articles-eyebrow">MATHFORGE</span>
         <h1>{ui.title}</h1>
         <p>{ui.subtitle}</p>
         <label className="articles-search">
@@ -88,7 +92,7 @@ export default function ArticlesPage() {
               <h2>{article.name}</h2>
               <h3>{article.title}</h3>
               <p>{article.summary}</p>
-              <div className="history-card-meta">{article.years} <span>·</span> {article.field}</div>
+              <div className="history-card-meta">{article.years}</div>
               <button
                 className="history-read"
                 type="button"

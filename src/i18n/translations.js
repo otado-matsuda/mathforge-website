@@ -24,6 +24,7 @@ export const translations = {
       language: 'Language',
       localTime: 'Local time',
       articles: 'Articles',
+      mathAI: 'Math AI',
       theme: 'Appearance',
       backToHome: 'Back to home',
     },
@@ -121,7 +122,7 @@ export const translations = {
         languages: {
           title: 'Multi-language interface',
           description:
-            'Full English and Persian support with correct typography, RTL layout and readable notation.',
+            'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.',
         },
         themes: {
           title: 'Customizable appearance',
@@ -141,7 +142,7 @@ export const translations = {
       text1:
         'MathForge was created to make professional mathematical tools feel approachable without becoming simplistic. Every screen is designed around clarity: precise notation, honest feedback, and interfaces that stay out of the way.',
       text2:
-        'It runs entirely in your browser — no account, no tracking — and speaks both English and Persian so more people can work in the language they think in.',
+        'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.',
       point1: 'Free and private — everything runs locally in your browser.',
       point2: 'Precise mathematical typesetting with KaTeX.',
       point3: 'Built with a modern React + Vite foundation.',
@@ -383,6 +384,7 @@ export const translations = {
       language: 'زبان',
       localTime: 'ساعت محلی',
       articles: 'مقالات',
+      mathAI: 'هوش ریاضی',
       theme: 'ظاهر',
       backToHome: 'بازگشت به خانه',
     },
@@ -480,7 +482,7 @@ export const translations = {
         languages: {
           title: 'رابط چندزبانه',
           description:
-            'پشتیبانی کامل از فارسی و انگلیسی با تایپوگرافی صحیح، چیدمان راست‌به‌چپ و نمادهای خوانا.',
+            'پشتیبانی از ده گزینهٔ زبان و منطقه با تایپوگرافی صحیح، چیدمان راست‌به‌چپ و نمادهای خوانا.',
         },
         themes: {
           title: 'ظاهر قابل تنظیم',
@@ -500,7 +502,7 @@ export const translations = {
       text1:
         'مث‌فورج ساخته شده تا ابزارهای ریاضی حرفه‌ای را بدون ساده‌سازی، قابل‌دسترس کند. هر صفحه حول وضوح طراحی شده است: نمادنویسی دقیق، بازخورد صادقانه و رابط‌هایی که کنار می‌روند.',
       text2:
-        'همه‌چیز مستقیماً در مرورگر شما اجرا می‌شود — بدون حساب کاربری و بدون ردیابی — و هم به فارسی و هم به انگلیسی صحبت می‌کند تا هرکسی به زبان تفکرش کار کند.',
+        'همه‌چیز مستقیماً در مرورگر شما اجرا می‌شود — بدون حساب کاربری و بدون ردیابی — و از ده گزینهٔ زبان و منطقه پشتیبانی می‌کند تا افراد بیشتری به زبان دلخواهشان کار کنند.',
       point1: 'رایگان و خصوصی — همه‌چیز محلی در مرورگر شما اجرا می‌شود.',
       point2: 'حروف‌چینی ریاضی دقیق با KaTeX.',
       point3: 'ساخته‌شده بر پایهٔ مدرن React + Vite.',

@@ -65,7 +65,7 @@ function MatrixEditor({ title, matrix, onChange, onResize, labels }) {
               step="any"
               inputMode="decimal"
               className="matrix-cell-input"
-              aria-label={`${title}, row ${rowIndex + 1}, column ${colIndex + 1}`}
+              aria-label={`${title}, ${labels.row} ${rowIndex + 1}, ${labels.column} ${colIndex + 1}`}
               placeholder="0"
               value={value}
               onChange={(event) => onChange(rowIndex, colIndex, event.target.value)}
@@ -138,7 +138,7 @@ export default function MatrixCalculatorPage() {
   return (
     <main className="advanced-page" dir={dir}>
       <header className="advanced-heading">
-        <span className="advanced-kicker">MATHFORGE / LINEAR ALGEBRA</span>
+        <span className="advanced-kicker">{labels.eyebrow}</span>
         <h1>{labels.title}</h1><p>{labels.subtitle}</p>
       </header>
       <div className="advanced-two-column">

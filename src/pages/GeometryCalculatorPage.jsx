@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import '../styles/geometry-workspace.css';
 
 const fmt = (n) => Number.isFinite(n) ? Number(n.toFixed(3)).toString() : '—';
 
 export default function GeometryCalculatorPage() {
-  const { lang } = useLanguage();
-  const fa = lang === 'fa';
+  const { t, dir } = useLanguage();
+  const labels = t('geometryPage');
+
   const [mode, setMode] = useState('diagonal');
   const [diagonal, setDiagonal] = useState('10');
   const [angle, setAngle] = useState('30');
@@ -44,7 +45,7 @@ export default function GeometryCalculatorPage() {
   const x = (maxW-rw)/2, y = (maxH-rh)/2;
   const field = (label,value,set,step='any') => <label className="geo-field"><span>{label}</span><input type="number" min="0" step={step} value={value} onChange={e=>set(e.target.value)} /></label>;
 
-  return <main className="geometry-workspace" dir={fa?'rtl':'ltr'}>
+  return <main className="geometry-workspace" dir={dir}>
     <header className="geometry-hero"><span>{labels.eyebrow}</span><h1>{labels.title}</h1><p>{labels.subtitle}</p></header>
     <div className="geometry-layout">
       <aside className="geometry-controls">

@@ -7,7 +7,7 @@ export function parseMatrix(source) {
   const width = value[0].length;
   if (!width || !value.every((row) => row.length === width)) throw new Error('shape');
   if (!value.every((row) => row.every((cell) => typeof cell === 'number'))) throw new Error('number');
-  if (value.length > 8 || width > 8) throw new Error('size');
+  if (value.length > 10 || width > 10) throw new Error('size');
   if (!isFiniteMatrix(value)) throw new Error('number');
   return value;
 }

@@ -48,6 +48,37 @@ Object.assign(packs.ru, {'MATHFORGE / LINEAR ALGEBRA':'MATHFORGE / ЛИНЕЙН�
 Object.assign(packs.tr, {'MATHFORGE / LINEAR ALGEBRA':'MATHFORGE / DOĞRUSAL CEBİR','row':'satır','column':'sütun','MATHFORGE / ALGEBRA':'MATHFORGE / CEBİR','Radius':'Yarıçap','Area':'Alan','Coming Soon':'Çok yakında'});
 Object.assign(packs.ar, {'MATHFORGE / LINEAR ALGEBRA':'MATHFORGE / الجبر الخطي','row':'صف','column':'عمود','MATHFORGE / ALGEBRA':'MATHFORGE / الجبر','Radius':'نصف القطر','Area':'المساحة','Coming Soon':'قريباً'});
 
+Object.assign(packs.es, {
+  'Math AI':'IA matemática',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Interfaz localizada en diez opciones de idioma y región, con tipografía adecuada, diseño RTL y notación legible.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Funciona íntegramente en el navegador, sin cuenta ni seguimiento, y admite diez opciones de idioma y región para que más personas trabajen en su idioma.'
+});
+Object.assign(packs.de, {
+  'Math AI':'Mathe-KI',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Lokalisierte Oberfläche mit zehn Sprach- und Regionsoptionen, passender Typografie, RTL-Layout und gut lesbarer Notation.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Die Anwendung läuft vollständig im Browser, ohne Konto und Tracking, und unterstützt zehn Sprach- und Regionsoptionen.'
+});
+Object.assign(packs.cs, {
+  'Math AI':'Matematická AI',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Lokalizované rozhraní s deseti jazykovými a regionálními možnostmi, správnou typografií, RTL rozložením a čitelným zápisem.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Aplikace běží přímo v prohlížeči, bez účtu a sledování, a podporuje deset jazykových a regionálních možností.'
+});
+Object.assign(packs.ru, {
+  'Math AI':'Математический ИИ',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Локализованный интерфейс с десятью языковыми и региональными вариантами, правильной типографикой, RTL-разметкой и читаемой записью.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Сервис полностью работает в браузере без аккаунта и отслеживания и поддерживает десять языковых и региональных вариантов.'
+});
+Object.assign(packs.tr, {
+  'Math AI':'Matematik Yapay Zekâ',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Doğru tipografi, RTL düzeni ve okunabilir gösterimle on dil ve bölge seçeneğinde yerelleştirilmiş arayüz.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Hesap veya takip gerektirmeden tamamen tarayıcınızda çalışır ve on dil/bölge seçeneğini destekler.'
+});
+Object.assign(packs.ar, {
+  'Math AI':'الذكاء الرياضي',
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'واجهة مترجمة إلى عشرة خيارات للغات والمناطق، مع خطوط مناسبة وتخطيط من اليمين إلى اليسار ورموز واضحة.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'يعمل بالكامل في متصفحك دون حساب أو تتبع، ويدعم عشرة خيارات للغات والمناطق حتى يتمكن المزيد من الأشخاص من العمل بلغتهم المفضلة.'
+});
+
 function translateTree(value, map) {
   if (typeof value === 'string') return map[value] ?? sharedMath[value] ?? value;
   if (Array.isArray(value)) return value.map((item) => translateTree(item, map));

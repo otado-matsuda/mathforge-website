@@ -1,3 +1,5 @@
+import { createLocalePacks } from './locale-packs.js';
+
 /* ============================================================
    MathForge — Centralized bilingual translations (EN / FA).
    All interface text must go through these dictionaries.
@@ -20,6 +22,7 @@ export const translations = {
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
       language: 'Language',
+      localTime: 'Local time',
       articles: 'Articles',
       theme: 'Appearance',
       backToHome: 'Back to home',
@@ -378,6 +381,7 @@ export const translations = {
       openMenu: 'باز کردن منو',
       closeMenu: 'بستن منو',
       language: 'زبان',
+      localTime: 'ساعت محلی',
       articles: 'مقالات',
       theme: 'ظاهر',
       backToHome: 'بازگشت به خانه',
@@ -720,6 +724,8 @@ export const translations = {
     },
   },
 };
+
+Object.assign(translations, createLocalePacks(translations.en));
 
 export const LANGUAGES = [
   { code: 'en-US', label: 'English (US)', dir: 'ltr' },

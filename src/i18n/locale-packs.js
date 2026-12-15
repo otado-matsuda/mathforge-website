@@ -105,6 +105,31 @@ Object.assign(packs.ru, {'Extrema':'Экстремумы'});
 Object.assign(packs.tr, {'Extrema':'Ekstremumlar'});
 Object.assign(packs.ar, {'Extrema':'القيم القصوى'});
 
+Object.assign(packs.es, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Interfaz localizada en diez opciones de idioma y región, con tipografía adecuada, diseño RTL y notación legible.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Se ejecuta íntegramente en tu navegador, sin cuenta ni seguimiento, y ofrece diez opciones de idioma y región para que más personas trabajen en el idioma que prefieren.'
+});
+Object.assign(packs.de, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Lokalisierte Oberfläche mit zehn Sprach- und Regionaloptionen, passender Typografie, RTL-Layout und gut lesbarer mathematischer Notation.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Die Anwendung läuft vollständig im Browser, ohne Konto und Tracking, und bietet zehn Sprach- und Regionaloptionen, damit mehr Menschen in ihrer bevorzugten Sprache arbeiten können.'
+});
+Object.assign(packs.cs, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Lokalizované rozhraní v deseti jazykových a regionálních variantách se správnou typografií, rozvržením RTL a čitelným matematickým zápisem.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Aplikace běží přímo v prohlížeči, bez účtu a sledování, a nabízí deset jazykových a regionálních variant, aby více lidí mohlo pracovat ve svém preferovaném jazyce.'
+});
+Object.assign(packs.ru, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Локализованный интерфейс с десятью языковыми и региональными вариантами, подходящей типографикой, поддержкой RTL и удобной математической записью.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Приложение полностью работает в браузере, без учётной записи и отслеживания, и поддерживает десять языковых и региональных вариантов.'
+});
+Object.assign(packs.tr, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'Doğru tipografi, RTL düzeni ve okunabilir matematiksel gösterimle on dil ve bölge seçeneğinde yerelleştirilmiş arayüz.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'Uygulama tamamen tarayıcınızda çalışır; hesap veya izleme gerektirmez ve kullanıcıların tercih ettikleri dilde çalışabilmesi için on dil ve bölge seçeneği sunar.'
+});
+Object.assign(packs.ar, {
+  'Localized interface across ten language and regional options, with correct typography, RTL layout and readable notation.':'واجهة مترجمة إلى عشرة خيارات لغوية وإقليمية، مع خطوط مناسبة وتخطيط من اليمين إلى اليسار وعرض واضح للرموز الرياضية.',
+  'It runs entirely in your browser — no account, no tracking — and supports ten language and regional options so more people can work in the language they think in.':'يعمل التطبيق بالكامل داخل المتصفح دون حساب أو تتبّع، ويوفر عشرة خيارات لغوية وإقليمية تتيح للمزيد من الأشخاص العمل بلغتهم المفضلة.'
+});
+
 function translateTree(value, map) {
   if (typeof value === 'string') return map[value] ?? sharedMath[value] ?? value;
   if (Array.isArray(value)) return value.map((item) => translateTree(item, map));

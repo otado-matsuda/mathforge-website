@@ -726,6 +726,7 @@ export const translations = {
 };
 
 translations.en.matrix = {
+  eyebrow:'MATHFORGE / LINEAR ALGEBRA', row:'row', column:'column',
   title:'Matrices & Statistics', subtitle:'Perform matrix operations and descriptive statistics in one workspace.',
   matrixA:'Matrix A', matrixB:'Matrix B', operation:'Operation', calculate:'Calculate',
   insertMatrix:'Insert matrix', chooseSize:'Choose rows and columns', sizeHint:'Select the bottom-right cell of the desired size.',
@@ -739,6 +740,7 @@ translations.en.matrix = {
   footer:'Matrices are processed as two-dimensional JSON arrays; the cell editor makes numeric entry easier. Variance and standard deviation are calculated for the full population.'
 };
 translations.fa.matrix = {
+  eyebrow:'MATHFORGE / جبر خطی', row:'سطر', column:'ستون',
   title:'ماتریس‌ها و آمار', subtitle:'عملیات ماتریسی و آمار توصیفی را در یک فضای کاری انجام دهید.',
   matrixA:'ماتریس A', matrixB:'ماتریس B', operation:'عملیات', calculate:'محاسبه',
   insertMatrix:'درج ماتریس', chooseSize:'تعداد سطر و ستون را انتخاب کنید', sizeHint:'روی خانهٔ آخرِ محدودهٔ موردنظر بزنید.',
@@ -752,6 +754,7 @@ translations.fa.matrix = {
   footer:'ماتریس‌ها به‌صورت آرایهٔ دوبعدی JSON پردازش می‌شوند؛ رابط خانه‌ای، ورود اعداد را ساده‌تر می‌کند. واریانس و انحراف معیار بر اساس کل جامعه محاسبه می‌شوند.'
 };
 translations.en.solver = {
+  eyebrow:'MATHFORGE / ALGEBRA',
   title:'Equation Solver', subtitle:'Find equation roots symbolically and numerically.',
   equation:'Equation', solve:'Solve equation', examples:'Examples', roots:'Solutions',
   noRoots:'No roots were detected in the scanned interval.', exact:'Symbolic', approximate:'Approximate',
@@ -760,6 +763,7 @@ translations.en.solver = {
   prompt:'Enter an equation and select Solve.'
 };
 translations.fa.solver = {
+  eyebrow:'MATHFORGE / جبر',
   title:'حل‌کننده معادله', subtitle:'ریشه‌های معادلات را به‌صورت نمادین و عددی پیدا کنید.',
   equation:'معادله', solve:'حل معادله', examples:'نمونه‌ها', roots:'پاسخ‌ها',
   noRoots:'در بازه بررسی‌شده ریشه‌ای پیدا نشد.', exact:'نمادین', approximate:'تقریبی',

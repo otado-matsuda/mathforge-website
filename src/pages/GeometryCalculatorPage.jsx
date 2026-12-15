@@ -15,13 +15,6 @@ export default function GeometryCalculatorPage() {
   const [height, setHeight] = useState('5');
   const [radius, setRadius] = useState('4');
   const [unit, setUnit] = useState('cm');
-  const labels = fa ? {
-    eyebrow:'کارگاه هندسه', title:'رسم دقیق شکل‌های هندسی', subtitle:'ابعاد یا زاویه‌ها را وارد کن؛ شکل، اندازه ضلع‌ها و محاسبات به‌صورت زنده به‌روزرسانی می‌شوند.',
-    shape:'روش تعریف شکل', diagonal:'قطر و زاویه', dimensions:'طول و عرض', circle:'دایره', diagonalLength:'طول قطر', angle:'زاویه قطر با ضلع افقی', width:'عرض', height:'ارتفاع', radius:'شعاع', unit:'واحد اندازه‌گیری', drawing:'پیش‌نمایش هندسی', perimeter:'محیط', area:'مساحت', diagonalLabel:'قطر', side:'ضلع', invalid:'مقادیر باید عددی و مثبت باشند.', rectangle:'مستطیل', circleName:'دایره', note:'در حالت قطر و زاویه، دو قطر مستطیل رسم می‌شوند و از مرکز یکدیگر را قطع می‌کنند.', reset:'بازنشانی'
-  } : {
-    eyebrow:'GEOMETRY WORKSPACE', title:'Precision geometry builder', subtitle:'Enter dimensions or angles. The shape, side lengths and measurements update live.',
-    shape:'Construction method', diagonal:'Diagonal + angle', dimensions:'Width + height', circle:'Circle', diagonalLength:'Diagonal length', angle:'Diagonal angle to horizontal side', width:'Width', height:'Height', radius:'Radius', unit:'Measurement unit', drawing:'Geometry preview', perimeter:'Perimeter', area:'Area', diagonalLabel:'Diagonal', side:'Side', invalid:'Values must be valid positive numbers.', rectangle:'Rectangle', circleName:'Circle', note:'In diagonal mode, both diagonals are drawn and intersect at the rectangle center.', reset:'Reset'
-  };
   const values = useMemo(() => {
     if (mode === 'circle') {
       const r = Number(radius);

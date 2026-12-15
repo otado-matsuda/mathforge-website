@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { articles, articleUi } from '../data/articles.js';
 import { articleLocales } from '../data/article-locales.js';
@@ -13,9 +14,11 @@ function Artwork({ article }) {
 
 export default function ArticlesPage() {
   const { lang, dir } = useLanguage();
+  const navigate = useNavigate();
+  const { articleId } = useParams();
   const ui = articleUi[lang] || articleUi['en-US'];
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(null);
+  const selected = localizedArticles.find((article) => article.id === articleId) || null;
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
@@ -39,7 +42,7 @@ export default function ArticlesPage() {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setSelected(null);
+        navigate('/articles', { replace: true });
         return;
       }
       if (event.key !== 'Tab') return;
@@ -64,7 +67,7 @@ export default function ArticlesPage() {
       document.body.style.overflow = previousOverflow;
       triggerRef.current?.focus();
     };
-  }, [selected]);
+  }, [selected, navigate]);
 
   return (
     <main className="articles-page" dir={dir}>
@@ -97,7 +100,7 @@ export default function ArticlesPage() {
                 type="button"
                 onClick={(event) => {
                   triggerRef.current = event.currentTarget;
-                  setSelected(article);
+                  navigate(`/articles/${article.id}`);
                 }}
               >
                 {ui.read} <span aria-hidden="true">↗</span>
@@ -115,7 +118,7 @@ export default function ArticlesPage() {
           className="article-modal-backdrop"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
+            if (event.target === event.currentTarget) navigate('/articles', { replace: true });
           }}
         >
           <section
@@ -129,7 +132,7 @@ export default function ArticlesPage() {
               ref={closeButtonRef}
               className="article-modal-close"
               type="button"
-              onClick={() => setSelected(null)}
+              onClick={() => navigate('/articles', { replace: true })
               aria-label={ui.close}
             >
               ×

@@ -58,8 +58,8 @@ for (const code of expected) {
 
 for (const article of articles) {
   check(Boolean(article.image), `article image path missing: ${article.id}`);
-  const assetPath = resolve(process.cwd(), 'public', article.image.replace(/^\//, ''));
-  check(existsSync(assetPath), `article image file missing: ${article.image}`);
+  const assetPath = resolve(process.cwd(), 'src', 'assets', 'articles', `${article.image}.svg`);
+  check(existsSync(assetPath), `bundled article artwork missing: ${article.image}`);
 }
 
 if (failures.length) {
@@ -67,4 +67,4 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
-console.log(`i18n integrity passed: ${expected.length} locales, ${articles.length} articles, ${articles.length} artwork assets.`);
+console.log(`i18n integrity passed: ${expected.length} locales, ${articles.length} articles, ${articles.length} bundled artwork assets.`);

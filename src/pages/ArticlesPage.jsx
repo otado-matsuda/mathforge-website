@@ -1,13 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import eulerArtwork from '../assets/articles/euler.svg';
+import pythagorasArtwork from '../assets/articles/pythagoras.svg';
+import alKhwarizmiArtwork from '../assets/articles/al-khwarizmi.svg';
+import alBiruniArtwork from '../assets/articles/al-biruni.svg';
+import euclidArtwork from '../assets/articles/euclid.svg';
+import newtonArtwork from '../assets/articles/newton.svg';
+import gaussArtwork from '../assets/articles/gauss.svg';
+import noetherArtwork from '../assets/articles/noether.svg';
+import ramanujanArtwork from '../assets/articles/ramanujan.svg';
+import fibonacciArtwork from '../assets/articles/fibonacci.svg';
+import KaTeXView from '../components/shared/KaTeXView.jsx';
+
+const ARTICLE_ARTWORK = {
+  euler: eulerArtwork,
+  pythagoras: pythagorasArtwork,
+  'al-khwarizmi': alKhwarizmiArtwork,
+  'al-biruni': alBiruniArtwork,
+  euclid: euclidArtwork,
+  newton: newtonArtwork,
+  gauss: gaussArtwork,
+  noether: noetherArtwork,
+  ramanujan: ramanujanArtwork,
+  fibonacci: fibonacciArtwork,
+};
+
 import { articles, articleUi } from '../data/articles.js';
 import { articleLocales } from '../data/article-locales.js';
 
 function Artwork({ article }) {
   return (
     <div className="article-art">
-      <img src={article.image} alt={article.name} loading="lazy" />
+      <img src={ARTICLE_ARTWORK[article.image]} alt={article.imageAlt || article.name} loading="lazy" decoding="async" />
     </div>
   );
 }
@@ -151,7 +176,7 @@ export default function ArticlesPage() {
             <div className="article-modal-body">
               <h1>{selected.title}</h1>
               <p className="article-lead">{selected.summary}</p>
-              <div className="article-formula" dir="ltr">{selected.formula}</div>
+              <div className="article-formula" dir="ltr"><KaTeXView tex={selected.formula} display /></div>
               {selected.body.split('\n\n').map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}

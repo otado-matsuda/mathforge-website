@@ -7,8 +7,8 @@ const VALID_CODES = new Set(LANGUAGES.map((language) => language.code));
 const RTL_LANGUAGES = new Set(['fa-IR', 'ar']);
 const LOCALE_DICTIONARIES = {
   'en-US': translations.en,
-  'en-GB': translations.en,
-  'en-AU': translations.en,
+  'en-GB': translations['en-GB'],
+  'en-AU': translations['en-AU'],
   'fa-IR': translations.fa,
   'es-ES': translations.es,
   'de-DE': translations.de,

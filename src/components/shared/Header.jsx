@@ -48,7 +48,6 @@ export default function Header() {
   const navItems = [
     { key: 'home', section: null },
     { key: 'tools', section: 'tools' },
-    { key: 'features', section: 'features' },
     { key: 'about', section: 'about' },
   ];
 

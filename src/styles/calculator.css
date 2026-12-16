@@ -878,3 +878,5 @@ math-field.mf-input:focus-within {
 .analysis-modal .analysis-modal-note { padding: 10px 12px; border-inline-start: 3px solid var(--accent); background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: .84rem; }
 .analysis-modal-close { position: absolute; inset-inline-end: 14px; top: 10px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font-size: 1.6rem; cursor: pointer; }
 @media (max-width: 420px) { .analysis-limit-grid { grid-template-columns: 1fr; } }
+
+.graph-selected-coords{position:absolute;top:14px;inset-inline-end:16px;z-index:8;padding:7px 12px;border:1px solid var(--accent);border-radius:9px;background:var(--surface);color:var(--text-primary);font:600 .82rem var(--font-mono);pointer-events:none}

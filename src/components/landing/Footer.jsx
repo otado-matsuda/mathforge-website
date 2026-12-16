@@ -37,7 +37,6 @@ export default function Footer() {
           <h4 className="footer-heading">{t('footer.navigation')}</h4>
           <Link to="/" className="footer-link">{t('nav.home')}</Link>
           {sectionLink('tools', 'tools')}
-          {sectionLink('features', 'features')}
           {sectionLink('about', 'about')}
           <Link to="/articles" className="footer-link">{t('nav.articles')}</Link>
         </nav>
@@ -50,8 +49,10 @@ export default function Footer() {
           <Link to="/scientific-calculator" className="footer-link">
             {t('tools.cards.scientific.title')}
           </Link>
-          <span className="footer-link muted">{t('tools.cards.analysis.title')}</span>
-          <span className="footer-link muted">{t('tools.cards.solver.title')}</span>
+          <Link to="/analysis-calculator" className="footer-link">{t('tools.cards.analysis.title')}</Link>
+          <Link to="/equation-solver" className="footer-link">{t('tools.cards.solver.title')}</Link>
+          <Link to="/geometry-calculator" className="footer-link">{t('tools.cards.geometry.title')}</Link>
+          <Link to="/matrix-calculator" className="footer-link">{t('tools.cards.matrices.title')}</Link>
         </nav>
       </div>
 

@@ -37,6 +37,8 @@ export default function GraphCanvas({
   const { t } = useLanguage();
   const exprElementsRef = useRef(new Map());
   const markerElementsRef = useRef([]);
+  const selectedCurveElementsRef = useRef([]);
+  const [selectedCoords,setSelectedCoords] = useState(null);
   const [coords, setCoords] = useState(null);
   const onBoardClickRef = useRef(onBoardClick);
   onBoardClickRef.current = onBoardClick;
@@ -60,13 +62,7 @@ export default function GraphCanvas({
 
     // Forward clicks in geometry modes (user coordinates).
     const downHandler = (e) => {
-      if (geometryModeRef.current === 'select') return;
-      try {
-        const coordsUsr = board.getUsrCoordsOfEvent(e);
-        onBoardClickRef.current?.(coordsUsr[0], coordsUsr[1]);
-      } catch {
-        /* ignore */
-      }
+      try { const [x,y]=board.getUsrCoordsOfEvent(e); if(geometryModeRef.current!=='select'){onBoardClickRef.current?.(x,y);return;} const curves=[...exprElementsRef.current.values()].flat().filter(el=>el&&el.elType==='curve');let best=Infinity,chosen=null;const candidates=[];for(const curve of curves){try{const p=board.create('glider',[x,y],curve,{name:'',size:4.2,face:'o',fillColor:'#f4f6fb',strokeColor:'#6f8cff',strokeWidth:2,showInfobox:true,withLabel:false,fixed:false});candidates.push(p);const dx=(p.X()-x)*board.unitX,dy=(p.Y()-y)*board.unitY,d=dx*dx+dy*dy;if(Number.isFinite(d)&&d<best){best=d;chosen=p;}}catch{/* unsupported curve */}}candidates.forEach(p=>{if(p!==chosen)board.removeObject(p);});if(!chosen||best>42*42){if(chosen)board.removeObject(chosen);return;}removeElements(board,selectedCurveElementsRef.current);selectedCurveElementsRef.current=[chosen];const label=board.create('text',[()=>chosen.X()+.18,()=>chosen.Y()+.22,()=>`(${Number(chosen.X().toFixed(3))}, ${Number(chosen.Y().toFixed(3))})`],{fontSize:13,strokeColor:resolveCssColor('var(--text-primary)'),fixed:true,anchorX:'left',anchorY:'bottom'});selectedCurveElementsRef.current.push(label);setSelectedCoords([chosen.X(),chosen.Y()]);chosen.on('drag',()=>setSelectedCoords([chosen.X(),chosen.Y()]));board.update(); } catch{/* ignore */}
     };
     board.on('down', downHandler);
 
@@ -123,6 +119,8 @@ export default function GraphCanvas({
       }
       exprElementsRef.current.clear();
       markerElementsRef.current = [];
+      selectedCurveElementsRef.current = [];
+      setSelectedCoords(null);
       boardRef.current = null;
       // Full cleanup — prevents JSXGraph memory leaks.
       freeBoard(board);
@@ -154,6 +152,7 @@ export default function GraphCanvas({
     const board = boardRef.current;
     if (!board) return;
 
+    removeElements(board,selectedCurveElementsRef.current);selectedCurveElementsRef.current=[];setSelectedCoords(null);
     // Remove previous curves.
     for (const elements of exprElementsRef.current.values()) {
       removeElements(board, elements);
@@ -321,6 +320,7 @@ export default function GraphCanvas({
       <div className="graph-coords math-ltr" dir="ltr">
         {coords ? `(${Number(coords[0].toFixed(3))}, ${Number(coords[1].toFixed(3))})` : ''}
       </div>
+      {selectedCoords && <div className="graph-selected-coords math-ltr" dir="ltr" aria-live="polite">({Number(selectedCoords[0].toFixed(3))}, {Number(selectedCoords[1].toFixed(3))})</div>}
     </div>
   );
 }

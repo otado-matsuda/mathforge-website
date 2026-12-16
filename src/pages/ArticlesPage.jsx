@@ -3,16 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { articles, articleUi } from '../data/articles.js';
 import { articleLocales } from '../data/article-locales.js';
-import eulerArtwork from '../assets/articles/euler.svg';
+import eulerArtwork from '../assets/articles/euler.webp';
 import pythagorasArtwork from '../assets/articles/pythagoras.svg';
 import alKhwarizmiArtwork from '../assets/articles/al-khwarizmi.svg';
 import alBiruniArtwork from '../assets/articles/al-biruni.svg';
 import euclidArtwork from '../assets/articles/euclid.svg';
 import newtonArtwork from '../assets/articles/newton.svg';
 import gaussArtwork from '../assets/articles/gauss.svg';
-import noetherArtwork from '../assets/articles/noether.svg';
-import ramanujanArtwork from '../assets/articles/ramanujan.svg';
-import fibonacciArtwork from '../assets/articles/fibonacci.svg';
+import noetherArtwork from '../assets/articles/noether.webp';
+import ramanujanArtwork from '../assets/articles/ramanujan.webp';
+import fibonacciArtwork from '../assets/articles/fibonacci.webp';
 import KaTeXView from '../components/shared/KaTeXView.jsx';
 
 const ARTICLE_ARTWORK = {

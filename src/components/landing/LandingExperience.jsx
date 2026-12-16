@@ -170,7 +170,7 @@ function ArticleShowcase() {
           {list.map((article, index) => (
             <article className={`article-feature-row ${index % 2 ? 'reverse' : ''}`} key={article.id}>
               <Link to={`/articles/${article.id}`} className="article-feature-art" tabIndex={-1} aria-hidden="true">
-                <img src={ARTWORK[article.image]} alt="" loading="lazy" />
+                <img src={ARTWORK[article.id]} alt={article.imageAlt || article.name} loading="lazy" decoding="async" />
                 <span>{String(index + 1).padStart(2, '0')}</span>
               </Link>
               <div className="article-feature-copy">

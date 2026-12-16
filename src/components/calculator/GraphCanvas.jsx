@@ -60,9 +60,88 @@ export default function GraphCanvas({
       onViewport?.(vp);
     });
 
-    // Forward clicks in geometry modes (user coordinates).
-    const downHandler = (e) => {
-      try { const [x,y]=board.getUsrCoordsOfEvent(e); if(geometryModeRef.current!=='select'){onBoardClickRef.current?.(x,y);return;} const curves=[...exprElementsRef.current.values()].flat().filter(el=>el&&el.elType==='curve');let best=Infinity,chosen=null;const candidates=[];for(const curve of curves){try{const p=board.create('glider',[x,y],curve,{name:'',size:4.2,face:'o',fillColor:'#f4f6fb',strokeColor:'#6f8cff',strokeWidth:2,showInfobox:true,withLabel:false,fixed:false});candidates.push(p);const dx=(p.X()-x)*board.unitX,dy=(p.Y()-y)*board.unitY,d=dx*dx+dy*dy;if(Number.isFinite(d)&&d<best){best=d;chosen=p;}}catch{/* unsupported curve */}}candidates.forEach(p=>{if(p!==chosen)board.removeObject(p);});if(!chosen||best>42*42){if(chosen)board.removeObject(chosen);return;}removeElements(board,selectedCurveElementsRef.current);selectedCurveElementsRef.current=[chosen];const label=board.create('text',[()=>chosen.X()+.18,()=>chosen.Y()+.22,()=>`(${Number(chosen.X().toFixed(3))}, ${Number(chosen.Y().toFixed(3))})`],{fontSize:13,strokeColor:resolveCssColor('var(--text-primary)'),fixed:true,anchorX:'left',anchorY:'bottom'});selectedCurveElementsRef.current.push(label);setSelectedCoords([chosen.X(),chosen.Y()]);chosen.on('drag',()=>setSelectedCoords([chosen.X(),chosen.Y()]));board.update(); } catch{/* ignore */}
+    // Forward geometry clicks, or snap a selection to the nearest plotted curve.
+    const downHandler = (event) => {
+      let userPoint;
+      try {
+        userPoint = board.getUsrCoordsOfEvent(event);
+      } catch {
+        return;
+      }
+      if (!userPoint || !Number.isFinite(userPoint[0]) || !Number.isFinite(userPoint[1])) return;
+
+      const [x, y] = userPoint;
+      if (geometryModeRef.current !== 'select') {
+        onBoardClickRef.current?.(x, y);
+        return;
+      }
+
+      const curves = [...exprElementsRef.current.values()]
+        .flat()
+        .filter((element) => element?.elType === 'curve');
+      const candidates = [];
+      let nearest = null;
+      let nearestDistance = Infinity;
+
+      for (const curve of curves) {
+        try {
+          const point = board.create('glider', [x, y], curve, {
+            name: '',
+            size: 4.2,
+            face: 'o',
+            fillColor: '#f4f6fb',
+            strokeColor: '#6f8cff',
+            strokeWidth: 2,
+            showInfobox: true,
+            withLabel: false,
+            fixed: false,
+            snapToGrid: false,
+          });
+          candidates.push(point);
+
+          // Compare in screen pixels so the hit target stays consistent at every zoom.
+          const dx = (point.X() - x) * board.unitX;
+          const dy = (point.Y() - y) * board.unitY;
+          const distance = dx * dx + dy * dy;
+          if (Number.isFinite(distance) && distance < nearestDistance) {
+            nearestDistance = distance;
+            nearest = point;
+          }
+        } catch {
+          // Some JSXGraph element types cannot host gliders.
+        }
+      }
+
+      candidates.forEach((point) => {
+        if (point !== nearest) board.removeObject(point);
+      });
+
+      // A click away from a curve clears the previous selection.
+      removeElements(board, selectedCurveElementsRef.current);
+      selectedCurveElementsRef.current = [];
+      if (!nearest || nearestDistance > 42 * 42) {
+        setSelectedCoords(null);
+        board.update();
+        return;
+      }
+
+      selectedCurveElementsRef.current = [nearest];
+      const updateReadout = () => setSelectedCoords([nearest.X(), nearest.Y()]);
+      const label = board.create('text', [
+        () => nearest.X() + 0.18,
+        () => nearest.Y() + 0.22,
+        () => `(${Number(nearest.X().toFixed(3))}, ${Number(nearest.Y().toFixed(3))})`,
+      ], {
+        fontSize: 13,
+        strokeColor: resolveCssColor('var(--text-primary)'),
+        fixed: true,
+        anchorX: 'left',
+        anchorY: 'bottom',
+      });
+      selectedCurveElementsRef.current.push(label);
+      updateReadout();
+      nearest.on('drag', updateReadout);
+      board.update();
     };
     board.on('down', downHandler);
 

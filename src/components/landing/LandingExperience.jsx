@@ -5,6 +5,16 @@ import Logo from '../shared/Logo.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { articles } from '../../data/articles.js';
 import { articleLocales } from '../../data/article-locales.js';
+import euler from '../../assets/articles/euler.svg';
+import pythagoras from '../../assets/articles/pythagoras.svg';
+import khwarizmi from '../../assets/articles/al-khwarizmi.svg';
+import biruni from '../../assets/articles/al-biruni.svg';
+import euclid from '../../assets/articles/euclid.svg';
+import newton from '../../assets/articles/newton.svg';
+import gauss from '../../assets/articles/gauss.svg';
+import noether from '../../assets/articles/noether.svg';
+import ramanujan from '../../assets/articles/ramanujan.svg';
+import fibonacci from '../../assets/articles/fibonacci.svg';
 
 const SLOGAN = 'Mathematics, forged with precision.';
 const KEYS = ['graphing', 'scientific', 'analysis', 'solver', 'geometry', 'matrices'];
@@ -16,18 +26,7 @@ const ROUTES = {
   geometry: '/geometry-calculator',
   matrices: '/matrix-calculator',
 };
-const ARTWORK = {
-  euler: '/articles/euler.svg',
-  pythagoras: '/articles/pythagoras.svg',
-  'al-khwarizmi': '/articles/al-khwarizmi.svg',
-  'al-biruni': '/articles/al-biruni.svg',
-  euclid: '/articles/euclid.svg',
-  newton: '/articles/newton.svg',
-  gauss: '/articles/gauss.svg',
-  noether: '/articles/noether.svg',
-  ramanujan: '/articles/ramanujan.svg',
-  fibonacci: '/articles/fibonacci.svg',
-};
+const ARTWORK = { euler, pythagoras, 'al-khwarizmi': khwarizmi, 'al-biruni': biruni, euclid, newton, gauss, noether, ramanujan, fibonacci };
 
 function Hero() {
   const { t } = useLanguage();

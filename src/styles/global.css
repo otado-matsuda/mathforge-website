@@ -313,3 +313,6 @@ textarea {
 .auth-submit:disabled{opacity:.6;cursor:wait}
 .auth-switch{width:100%;margin-top:18px;padding:9px;border:0;background:transparent;color:var(--accent);font:700 .84rem var(--font-sans);cursor:pointer}
 .auth-error{margin:0 0 16px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--warning) 45%,var(--border));border-radius:10px;background:var(--bg-secondary);color:var(--text-primary);font-size:.85rem}
+
+.auth-remember{display:flex;align-items:center;gap:9px;color:var(--text-secondary);font-size:.84rem;font-weight:600;cursor:pointer;user-select:none}
+.auth-remember input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--accent);cursor:pointer}

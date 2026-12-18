@@ -12,6 +12,7 @@ export default function AuthPage({ initialMode = 'login' }) {
   const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const copy = fa ? {
     login: 'ورود', signup: 'ثبت‌نام', name: 'نام نمایشی', email: 'نشانی ایمیل',
@@ -19,14 +20,14 @@ export default function AuthPage({ initialMode = 'login' }) {
     submitSignup: 'ساخت حساب', switchLogin: 'حساب داری؟ وارد شو',
     switchSignup: 'حساب نداری؟ ثبت‌نام کن', back: 'بازگشت به خانه',
     subtitle: 'برای ذخیره پیشرفت و استفاده از فضای یادگیری وارد حساب خود شو.',
-    error: 'مشکلی رخ داد. دوباره تلاش کن.',
+    error: 'مشکلی رخ داد. دوباره تلاش کن.', remember: 'مرا به خاطر بسپار',
   } : {
     login: 'Log in', signup: 'Sign up', name: 'Display name', email: 'Email address',
     password: 'Password (at least 8 characters)', submitLogin: 'Log in to your account',
     submitSignup: 'Create account', switchLogin: 'Already have an account? Log in',
     switchSignup: 'New here? Create an account', back: 'Back to home',
     subtitle: 'Sign in to save your progress and use your personal learning space.',
-    error: 'Something went wrong. Please try again.',
+    error: 'Something went wrong. Please try again.', remember: 'Remember me',
   };
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -40,7 +41,7 @@ export default function AuthPage({ initialMode = 'login' }) {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, remember_me: mode === 'login' && rememberMe }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || copy.error);
@@ -73,6 +74,12 @@ export default function AuthPage({ initialMode = 'login' }) {
           <label>{copy.password}
             <input type="password" value={form.password} onChange={(event) => update('password', event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={8} />
           </label>
+          {mode === 'login' && (
+            <label className="auth-remember">
+              <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
+              <span>{copy.remember}</span>
+            </label>
+          )}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? '…' : mode === 'signup' ? copy.submitSignup : copy.submitLogin}</button>
         </form>
         <button className="auth-switch" type="button" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError(''); }}>

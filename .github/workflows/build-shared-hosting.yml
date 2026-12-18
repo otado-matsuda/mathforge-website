@@ -44,6 +44,9 @@ jobs:
         run: |
           rsync -a --delete --exclude='server.js' --exclude='web.config' --exclude='package.json' dist/ app/
 
+      - name: Run production server smoke tests
+        run: node scripts/server-smoke.mjs
+
       - name: Commit production output for Git-based hosting
         run: |
           git config user.name "github-actions[bot]"

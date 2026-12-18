@@ -11,20 +11,14 @@ import { scrollToSection } from '../../utils/scroll.js';
  * Contains: brand, primary navigation and a menu panel with the theme selector.
  */
 export default function Header() {
-  const { t, lang, setLang, languages, formatDateTime, timeZone } = useLanguage();
+  const { t, lang, setLang, languages } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
-  const [now, setNow] = useState(() => new Date());
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   // Close the menu whenever the route changes.
   useEffect(() => {
@@ -136,6 +130,10 @@ export default function Header() {
         </div>
 
         <nav className="menu-nav" aria-label={t('nav.menu')}>
+          <div className="menu-auth-actions">
+            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
+            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
+          </div>
           {navItems.map((item) => (
             <Link
               key={item.key}
@@ -146,24 +144,11 @@ export default function Header() {
               {t(`nav.${item.key}`)}
             </Link>
           ))}
-          <div className="menu-auth-actions">
-            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
-            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
-          </div>
           <Link to="/profile" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.profile')}</Link>
           <Link to="/learning-lab" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Learning Lab</Link>
           <Link to="/math-ai" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Math AI</Link>
           <Link to="/articles" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.articles')}</Link>
         </nav>
-
-        <div className="menu-section">
-          <div className="menu-section-title">{t('nav.localTime')}</div>
-          <div className="locale-clock" aria-live="off">
-            <strong>{new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now)}</strong>
-            <span>{formatDateTime(now, { dateStyle: 'full', timeStyle: undefined })}</span>
-            <small>{timeZone}</small>
-          </div>
-        </div>
 
         <details className="menu-section menu-accordion" open={languageOpen} onToggle={(event) => setLanguageOpen(event.currentTarget.open)}>
           <summary className="menu-section-title">{t('nav.language')}<span className="accordion-chevron" aria-hidden="true">⌄</span></summary>

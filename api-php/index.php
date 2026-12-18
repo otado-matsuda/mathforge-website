@@ -45,11 +45,17 @@ function db(): PDO {
     error_log('MathForge DB connection failed: '.$e->getMessage());
     respond(503, ['error'=>'Could not connect to the Learning Lab database. Check hosting database settings.']);
   }
+  try {
+    $column=$pdo->query("SHOW COLUMNS FROM users LIKE 'avatar_url'")->fetch();
+    if (!$column) $pdo->exec('ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500) NULL');
+  } catch (Throwable $e) {
+    error_log('MathForge profile column migration: '.$e->getMessage());
+  }
   return $pdo;
 }
 function current_user(): ?array {
   if (empty($_SESSION['user_id'])) return null;
-  $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
+  $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
   $q->execute([(int)$_SESSION['user_id']]);
   $user = $q->fetch();
   if (!$user) unset($_SESSION['user_id']);
@@ -71,6 +77,53 @@ function public_question(array $q, string $lang): array {
   $optionsJson = $lang === 'fa' && !empty($q['options_fa']) ? $q['options_fa'] : $q['options_json'];
   return ['id'=>(int)$q['id'],'topic'=>$q['topic'],'level'=>$q['level'],'prompt'=>$prompt,'options'=>json_decode($optionsJson,true) ?: []];
 }
+
+function seeded_number(string $seed, int $min, int $max): int {
+  $span=$max-$min+1;
+  return $min + (hexdec(substr(hash('sha256',$seed),0,7)) % $span);
+}
+function daily_question_row(PDO $pdo, array $item): array {
+  $find=$pdo->prepare('SELECT * FROM questions WHERE prompt=? LIMIT 1');
+  $find->execute([$item['prompt']]);
+  $row=$find->fetch();
+  if (!$row) {
+    $insert=$pdo->prepare('INSERT INTO questions (topic,level,prompt,prompt_fa,options_json,options_fa,answer_key,explanation,explanation_fa,is_active) VALUES (?,?,?,?,?,?,?,?,?,1)');
+    $insert->execute([$item['topic'],$item['level'],$item['prompt'],$item['prompt_fa'],json_encode($item['options'],JSON_UNESCAPED_UNICODE),json_encode($item['options_fa'],JSON_UNESCAPED_UNICODE),$item['answer_key'],$item['explanation'],$item['explanation_fa']]);
+    $id=(int)$pdo->lastInsertId();
+    $find=$pdo->prepare('SELECT * FROM questions WHERE id=?'); $find->execute([$id]); $row=$find->fetch();
+  }
+  return $row;
+}
+function build_daily_questions(PDO $pdo, string $lang): array {
+  $day=gmdate('Y-m-d');
+  $seed=hash('sha256','mathforge-daily-'.$day);
+  $x=seeded_number($seed.'a',2,9); $a=seeded_number($seed.'b',2,5); $b=seeded_number($seed.'c',1,9); $c=$a*$x+$b;
+  $m=seeded_number($seed.'d',2,6); $offset=seeded_number($seed.'e',1,8); $input=seeded_number($seed.'f',2,7); $fx=$m*$input+$offset;
+  $base=2*seeded_number($seed.'g',3,8); $height=2*seeded_number($seed.'h',2,7); $area=(int)($base*$height/2);
+  $coef=seeded_number($seed.'i',2,5); $linear=seeded_number($seed.'j',1,8); $at=seeded_number($seed.'k',2,6); $derivative=2*$coef*$at+$linear;
+  $first=seeded_number($seed.'l',1,6); $difference=seeded_number($seed.'m',2,5); $term=seeded_number($seed.'n',5,9); $sequence=$first+($term-1)*$difference;
+  $specs=[
+    ['Algebra','starter',"Solve for x: {$a}x + {$b} = {$c}.","معادلهٔ {$a}x + {$b} = {$c} را حل کنید.",$x,[$x+1,$x-1,$x+2],"Subtract {$b}, then divide by {$a}.","ابتدا {$b} را کم و سپس دو طرف را بر {$a} تقسیم می‌کنیم."],
+    ['Functions','intermediate',"If f(x) = {$m}x + {$offset}, what is f({$input})?","اگر f(x) = {$m}x + {$offset} باشد، مقدار f({$input}) چیست؟",$fx,[$fx+1,$fx-1,$m*$input-$offset],"Substitute {$input}: {$m} × {$input} + {$offset} = {$fx}.","به‌جای x عدد {$input} قرار می‌دهیم؛ پاسخ {$fx} است."],
+    ['Geometry','starter',"Find the area of a triangle with base {$base} and height {$height}.","مساحت مثلثی با قاعدهٔ {$base} و ارتفاع {$height} را بیابید.",$area,[$base*$height,$area+$base,$area+$height],"Area = (base × height) ÷ 2 = {$area}.","مساحت مثلث برابر نصف حاصل‌ضرب قاعده در ارتفاع است؛ پاسخ {$area} است."],
+    ['Calculus','advanced',"For f(x) = {$coef}x² + {$linear}x, find f'({$at}).","اگر f(x) = {$coef}x² + {$linear}x باشد، مقدار مشتق در x={$at} را بیابید.",$derivative,[$coef*$at+$linear,$derivative+2,$derivative-2],"Differentiate to get 2({$coef})x + {$linear}; at x={$at}, the value is {$derivative}.","مشتق برابر ۲×{$coef}×x + {$linear} است؛ با قرار دادن x={$at}، پاسخ {$derivative} می‌شود."],
+    ['Sequences','intermediate',"An arithmetic sequence starts at {$first} with common difference {$difference}. Find term {$term}.","دنباله‌ای حسابی با جملهٔ اول {$first} و اختلاف مشترک {$difference} داریم. جملهٔ {$term}ام را بیابید.",$sequence,[$sequence+$difference,$sequence-$difference,$first+$term*$difference],"Use aₙ = a₁ + (n−1)d = {$first} + ({$term}−1)×{$difference} = {$sequence}.","از رابطهٔ جملهٔ عمومی دنبالهٔ حسابی استفاده می‌کنیم؛ پاسخ {$sequence} است."],
+  ];
+  $rows=[];
+  foreach($specs as $index=>$spec){
+    [$topic,$level,$prompt,$promptFa,$answer,$wrong,$explanation,$explanationFa]=$spec;
+    $values=array_values(array_unique(array_map('strval',[$answer,...$wrong])));
+    $candidate=$answer+3;
+    while(count($values)<4){$v=(string)$candidate++;if(!in_array($v,$values,true))$values[]=$v;}
+    usort($values,static fn($left,$right)=>strcmp(hash('sha256',$day.'-'.$index.'-'.$left),hash('sha256',$day.'-'.$index.'-'.$right)));
+    $keys=['A','B','C','D'];$options=[];$optionsFa=[];$answerKey='A';
+    foreach($keys as $i=>$key){$options[$key]=$values[$i];$optionsFa[$key]=$values[$i];if((string)$answer===$values[$i])$answerKey=$key;}
+    $row=daily_question_row($pdo,['topic'=>$topic,'level'=>$level,'prompt'=>$prompt,'prompt_fa'=>$promptFa,'options'=>$options,'options_fa'=>$optionsFa,'answer_key'=>$answerKey,'explanation'=>$explanation,'explanation_fa'=>$explanationFa]);
+    $rows[]=public_question($row,$lang);
+  }
+  return $rows;
+}
+
 function handle_request(): void {
   $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
   $action = (string)($_GET['action'] ?? '');
@@ -84,12 +137,8 @@ function handle_request(): void {
     $pdo = db();
     $lang = (($_GET['lang'] ?? 'en') === 'fa') ? 'fa' : 'en';
     $user = current_user();
-    $count = (int)$pdo->query('SELECT COUNT(*) FROM questions WHERE is_active=1')->fetchColumn();
-    if ($count < 1) respond(503, ['error'=>'No practice questions have been added yet.']);
-    $offset = ((int)gmdate('z')) % $count;
-    $q = $pdo->prepare('SELECT * FROM questions WHERE is_active=1 ORDER BY id LIMIT 1 OFFSET ?');
-    $q->bindValue(1,$offset,PDO::PARAM_INT); $q->execute();
-    $question = $q->fetch();
+    $dailyQuestions=build_daily_questions($pdo,$lang);
+    $question=$dailyQuestions[0] ?? null;
     $stats = ['attempts'=>0,'correct'=>0,'accuracy'=>0,'topics'=>[]];
     $recent = [];
     if ($user) {
@@ -103,7 +152,7 @@ function handle_request(): void {
       $q=$pdo->prepare('SELECT q.topic,q.prompt,q.prompt_fa,a.selected_answer,a.is_correct,a.created_at FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 8');
       $q->execute([(int)$user['id']]); $recent=$q->fetchAll();
     }
-    respond(200,['user'=>$user,'question'=>public_question($question,$lang),'stats'=>$stats,'recent'=>$recent]);
+    respond(200,['user'=>$user,'question'=>$question,'daily_questions'=>$dailyQuestions,'daily_date'=>gmdate('Y-m-d'),'stats'=>$stats,'recent'=>$recent]);
   }
 
 
@@ -165,6 +214,24 @@ function handle_request(): void {
   $body=request_data();
 
 
+
+
+  if ($action === 'profile-update') {
+    $user=require_user();
+    $name=trim((string)($body['display_name']??''));
+    $avatar=trim((string)($body['avatar_url']??''));
+    if (mb_strlen($name)<2 || mb_strlen($name)>70) respond(422,['error'=>'Display name must contain 2 to 70 characters.']);
+    if ($avatar!=='' && (!filter_var($avatar,FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($avatar,PHP_URL_SCHEME)),['http','https'],true) || strlen($avatar)>500)) respond(422,['error'=>'Enter a valid image URL.']);
+    try {
+      $q=db()->prepare('UPDATE users SET display_name=?,avatar_url=? WHERE id=?');
+      $q->execute([$name,$avatar!==''?$avatar:null,(int)$user['id']]);
+    } catch (Throwable $e) {
+      $q=db()->prepare('UPDATE users SET display_name=? WHERE id=?');
+      $q->execute([$name,(int)$user['id']]);
+      respond(200,['user'=>current_user(),'message'=>'Name updated. Add the avatar_url database column to enable profile photos.']);
+    }
+    respond(200,['user'=>current_user(),'message'=>'Profile updated.']);
+  }
 
   if ($action === 'change-password') {
     $user=require_user();

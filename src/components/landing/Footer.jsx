@@ -61,15 +61,10 @@ export default function Footer() {
         <span>
           © {year} {t('app.name')}. {t('footer.copyright')}
           <span style={{ display: 'block', marginTop: 4, fontSize: '0.72rem' }}>
-            made by{' '}
-            <a
-              href="https://github.com/otado-matsuda"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: 'inherit', textDecoration: 'none' }}
-            >
-              otado
-            </a>
+            Made by{' '}
+            <a href="https://github.com/otado-matsuda" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>love</a>
+            {' & '}
+            <a href="https://melodia.hexora.ir" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>music</a>
           </span>
         </span>
         <span className="footer-made">{t('footer.madeWith')}</span>

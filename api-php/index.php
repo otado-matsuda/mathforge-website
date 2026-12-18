@@ -122,7 +122,24 @@ function handle_request(): void {
         'published_articles'=>(int)$pdo->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetchColumn(),
         'attempts'=>(int)$pdo->query('SELECT COUNT(*) FROM learning_attempts')->fetchColumn()
       ];
-      respond(200,['counts'=>$counts,'actor'=>$actor]);
+      $days = (int)($_GET['days'] ?? 7);
+      if (!in_array($days, [7, 30], true)) $days = 7;
+      $activity = [];
+      $start = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+      for ($i = $days - 1; $i >= 0; $i--) {
+        $day = $start->modify("-{$i} days")->format('Y-m-d');
+        $activity[$day] = ['date'=>$day,'users'=>0,'attempts'=>0];
+      }
+      $from = array_key_first($activity);
+      $q = $pdo->prepare('SELECT DATE(created_at) day, COUNT(*) total FROM users WHERE created_at >= ? GROUP BY DATE(created_at)');
+      $q->execute([$from]);
+      foreach ($q->fetchAll() as $row) if (isset($activity[$row['day']])) $activity[$row['day']]['users'] = (int)$row['total'];
+      $q = $pdo->prepare('SELECT DATE(created_at) day, COUNT(*) total FROM learning_attempts WHERE created_at >= ? GROUP BY DATE(created_at)');
+      $q->execute([$from]);
+      foreach ($q->fetchAll() as $row) if (isset($activity[$row['day']])) $activity[$row['day']]['attempts'] = (int)$row['total'];
+      $roles = $pdo->query("SELECT role, COUNT(*) total FROM users GROUP BY role")->fetchAll();
+      $articleStatus = $pdo->query("SELECT status, COUNT(*) total FROM articles GROUP BY status")->fetchAll();
+      respond(200,['counts'=>$counts,'actor'=>$actor,'days'=>$days,'activity'=>array_values($activity),'roles'=>$roles,'article_status'=>$articleStatus]);
     }
     if ($action === 'admin-users') {
       $q=$pdo->query('SELECT id,display_name,email,role,is_active,created_at FROM users ORDER BY created_at DESC LIMIT 500');

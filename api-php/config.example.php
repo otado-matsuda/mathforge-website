@@ -1,11 +1,15 @@
 <?php
-/** Copy to config.php on the server and fill in the hosting database details. */
+/**
+ * Copy this file to config.php on the server.
+ * Replace the password with the database password from your hosting panel.
+ * Keep config.php private; it is excluded from Git.
+ */
 return [
   'db' => [
-    'host' => 'localhost',
+    'host' => 'mysql8010.site4now.net',
     'port' => 3306,
-    'name' => 'YOUR_DATABASE_NAME',
-    'user' => 'YOUR_DATABASE_USER',
-    'password' => 'CHANGE_THIS_PASSWORD',
+    'name' => 'db_ad21e1_mathforge',
+    'user' => 'ad21e1_mathforge',
+    'password' => 'REPLACE_WITH_YOUR_DATABASE_PASSWORD',
   ],
 ];

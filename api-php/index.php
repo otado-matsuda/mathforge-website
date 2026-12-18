@@ -55,10 +55,16 @@ function db(): PDO {
 }
 function current_user(): ?array {
   if (empty($_SESSION['user_id'])) return null;
-  $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
-  $q->execute([(int)$_SESSION['user_id']]);
+  try {
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
+    $q->execute([(int)$_SESSION['user_id']]);
+  } catch (Throwable $e) {
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
+    $q->execute([(int)$_SESSION['user_id']]);
+  }
   $user = $q->fetch();
   if (!$user) unset($_SESSION['user_id']);
+  if ($user && !array_key_exists('avatar_url',$user)) $user['avatar_url']=null;
   return $user ?: null;
 }
 function require_admin(): array {

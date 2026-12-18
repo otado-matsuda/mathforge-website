@@ -72,7 +72,7 @@ export default function LearningLabPage() {
 
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
-    try { const result=await api('dashboard', null, lang.startsWith('fa') ? 'fa' : 'en'); setData(result); setDailyResults(result.daily_results||{}); }
+    try { const result=await api('dashboard', null, lang.startsWith('fa') ? 'fa' : 'en'); setData(result); setDailyResults(previous=>({...previous,...(result.daily_results||{})})); }
     catch (err) { setError(err.message || t.error); }
     finally { setLoading(false); }
   },[t.error,lang]);

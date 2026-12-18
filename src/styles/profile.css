@@ -40,3 +40,5 @@
 .profile-loading{padding:64px 10px;text-align:center;color:var(--text-muted)}
 .profile-login a{color:var(--accent);font-weight:700}
 @media(max-width:700px){.profile-page{width:calc(100% - 28px);padding-top:22px}.profile-hero{align-items:flex-start;flex-direction:column}.profile-grid{grid-template-columns:1fr}.profile-security{grid-column:auto}.profile-panel{padding:19px}}
+
+.profile-upload-label input[type="file"]{display:block;width:100%;margin-top:10px;padding:12px;border:1px dashed var(--border-color,rgba(128,128,128,.35));border-radius:12px;background:var(--surface-2,rgba(128,128,128,.06));color:inherit;font:inherit;cursor:pointer}.profile-upload-label input[type="file"]::file-selector-button{margin-inline-end:12px;padding:8px 12px;border:0;border-radius:8px;background:var(--accent,#7c6cff);color:#fff;cursor:pointer}

@@ -67,3 +67,5 @@ jobs:
           fi
           git commit -m "build: publish production assets to app folders [skip ci]"
           git push origin HEAD:main
+
+# Build trigger: validate the current MathForge production sources.

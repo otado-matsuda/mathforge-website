@@ -15,6 +15,8 @@ import ArticlesPage from './pages/ArticlesPage.jsx';
 import LearningLabPage from './pages/LearningLabPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import CalculatorMiniTab from './components/shared/CalculatorMiniTab.jsx';
 
 import './styles/themes.css';
 import './styles/global.css';
@@ -50,6 +52,7 @@ export default function App() {
         <BrowserRouter basename={basename}>
           <ScrollManager />
           <Header />
+          <CalculatorMiniTab />
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -62,6 +65,8 @@ export default function App() {
               <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="/learning-lab" element={<LearningLabPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/login" element={<AuthPage initialMode="login" />} />
+              <Route path="/signup" element={<AuthPage initialMode="signup" />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/articles/:articleId" element={<ArticlesPage />} />
               <Route path="/articles" element={<ArticlesPage />} />

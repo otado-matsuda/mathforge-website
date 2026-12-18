@@ -65,8 +65,8 @@ export default function App() {
               <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="/learning-lab" element={<LearningLabPage />} />
               <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/login" element={<AuthPage initialMode="login" />} />
-              <Route path="/signup" element={<AuthPage initialMode="signup" />} />
+              <Route path="/login" element={<AuthPage key="login" initialMode="login" />} />
+              <Route path="/signup" element={<AuthPage key="signup" initialMode="signup" />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/articles/:articleId" element={<ArticlesPage />} />
               <Route path="/articles" element={<ArticlesPage />} />

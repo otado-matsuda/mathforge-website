@@ -50,53 +50,24 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
     <style>
-      /* Pre-hydration boot screen — replaced automatically when React mounts. */
-      #mf-boot {
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        background: #090b0e;
-        color: #e9edf2;
-        font-family: 'Vazirmatn', 'Segoe UI', Arial, sans-serif;
-        padding: 24px;
-        text-align: center;
-      }
-      #mf-boot .mf-boot-logo {
-        width: 58px;
-        height: 58px;
-        opacity: 0.9;
-      }
-      #mf-boot .mf-boot-text {
-        font-size: 0.95rem;
-        color: #a9b2bd;
-      }
-      #mf-boot .mf-boot-spin {
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        border: 3px solid #2a3340;
-        border-top-color: #d7dce3;
-        animation: mf-spin 0.9s linear infinite;
-      }
-      @keyframes mf-spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
+      #mf-boot{min-height:100dvh;display:grid;place-items:center;background:#090b0e}
+      #mf-boot .mf-boot-logo{width:58px;height:58px;overflow:visible}
+      #mf-boot .mf-boot-orbit{transform-origin:32px 32px;animation:mf-orbit 2.8s linear infinite}
+      @keyframes mf-orbit{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){#mf-boot .mf-boot-orbit{animation:none}}
     </style>
   </head>
   <body>
     <div id="root">
-      <div id="mf-boot">
-        <svg class="mf-boot-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <ellipse cx="32" cy="32" rx="28.5" ry="17" transform="rotate(-24 32 32)" stroke="#D7DCE3" stroke-width="1.6" opacity="0.55" />
-          <path d="M15.5 45.5V21.8c0-.8 1-1.2 1.6-.6l14.2 15.8c.4.4 1 .4 1.4 0l14.2-15.8c.6-.6 1.6-.2 1.6.6v23.7" stroke="#E9EDF2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+      <div id="mf-boot" aria-label="MathForge">
+        <svg class="mf-boot-logo" viewBox="0 0 64 64" fill="none" role="img" aria-label="MathForge">
+          <g class="mf-boot-orbit">
+            <ellipse cx="32" cy="32" rx="28.5" ry="17" transform="rotate(-24 32 32)" stroke="#D7DCE3" stroke-width="1.6" opacity=".55"/>
+            <ellipse cx="32" cy="32" rx="28.5" ry="17" transform="rotate(-24 32 32)" stroke="#9C8CFF" stroke-width="1.6" stroke-dasharray="30 200" stroke-dashoffset="-6" stroke-linecap="round"/>
+          </g>
+          <path d="M15.5 45.5V21.8c0-.8 1-1.2 1.6-.6l14.2 15.8c.4.4 1 .4 1.4 0l14.2-15.8c.6-.6 1.6-.2 1.6.6v23.7" stroke="#E9EDF2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M55.2 14.6c.25 1.55.6 2.25 2.1 2.5-1.5.25-1.85.95-2.1 2.5-.25-1.55-.6-2.25-2.1-2.5Z" fill="#9C8CFF"/>
         </svg>
-        <div class="mf-boot-spin"></div>
-        <div class="mf-boot-text">MathForge · در حال بارگذاری…</div>
       </div>
     </div>
     <script type="module" src="./src/main.jsx"></script>

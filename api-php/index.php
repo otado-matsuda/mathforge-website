@@ -7,6 +7,8 @@ header('Referrer-Policy: same-origin');
 
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 session_name('mathforge_session');
+// Keep server-side session data available for the full remember-me window.
+ini_set('session.gc_maxlifetime', '2592000');
 session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$isHttps,'httponly'=>true,'samesite'=>'Lax']);
 session_start();
 
@@ -276,16 +278,21 @@ function handle_request(): void {
   if ($action === 'profile-update') {
     $user=require_user();
     $name=trim((string)($body['display_name']??''));
-    $avatar=trim((string)($body['avatar_url']??''));
     if (mb_strlen($name)<2 || mb_strlen($name)>70) respond(422,['error'=>'Display name must contain 2 to 70 characters.']);
-    if ($avatar!=='' && (!filter_var($avatar,FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($avatar,PHP_URL_SCHEME)),['http','https'],true) || strlen($avatar)>500)) respond(422,['error'=>'Enter a valid image URL.']);
     try {
-      $q=db()->prepare('UPDATE users SET display_name=?,avatar_url=? WHERE id=?');
-      $q->execute([$name,$avatar!==''?$avatar:null,(int)$user['id']]);
+      if (array_key_exists('avatar_url',$body)) {
+        $avatar=trim((string)$body['avatar_url']);
+        if ($avatar!=='' && (!filter_var($avatar,FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($avatar,PHP_URL_SCHEME)),['http','https'],true) || strlen($avatar)>500)) respond(422,['error'=>'Enter a valid image URL.']);
+        $q=db()->prepare('UPDATE users SET display_name=?,avatar_url=? WHERE id=?');
+        $q->execute([$name,$avatar!==''?$avatar:null,(int)$user['id']]);
+      } else {
+        // A name-only save must never erase the avatar uploaded separately.
+        $q=db()->prepare('UPDATE users SET display_name=? WHERE id=?');
+        $q->execute([$name,(int)$user['id']]);
+      }
     } catch (Throwable $e) {
-      $q=db()->prepare('UPDATE users SET display_name=? WHERE id=?');
-      $q->execute([$name,(int)$user['id']]);
-      respond(200,['user'=>current_user(),'message'=>'Name updated. Add the avatar_url database column to enable profile photos.']);
+      error_log('MathForge profile update failed: '.$e->getMessage());
+      respond(500,['error'=>'Could not save your profile changes.']);
     }
     respond(200,['user'=>current_user(),'message'=>'Profile updated.']);
   }
@@ -367,6 +374,15 @@ function handle_request(): void {
     if (!$record || !password_verify($password,$record['password_hash'])) respond(401,['error'=>'Email or password is incorrect.']);
     if (!(int)$record['is_active']) respond(403,['error'=>'This account has been disabled.']);
     session_regenerate_id(true); $_SESSION['user_id']=(int)$record['id'];
+    if (!empty($body['remember_me'])) {
+      setcookie(session_name(), session_id(), [
+        'expires'=>time()+2592000,
+        'path'=>'/',
+        'secure'=>$isHttps,
+        'httponly'=>true,
+        'samesite'=>'Lax'
+      ]);
+    }
     respond(200,['user'=>current_user(),'message'=>'Welcome back.']);
   }
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">MathForge — A smarter workspace for mathematics</title>
+<desc id="desc">MathForge mathematical workspace with graphing, scientific calculators, equation solving, geometry, matrices and learning tools.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#05080e"/><stop offset=".55" stop-color="#0a1220"/><stop offset="1" stop-color="#07101c"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#56c7ff"/><stop offset="1" stop-color="#1767ef"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#aebdce"/></linearGradient>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#17304a" stroke-width="1" opacity=".45"/></pattern>
+ <radialGradient id="glow"><stop stop-color="#087bff" stop-opacity=".23"/><stop offset="1" stop-color="#087bff" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#grid)"/>
+<circle cx="1040" cy="80" r="250" fill="url(#glow)" filter="url(#soft)"/><circle cx="130" cy="570" r="240" fill="url(#glow)" filter="url(#soft)"/>
+<g fill="none" stroke="#1887ff" opacity=".52"><path d="M-70 180C110 180 210 130 330 -40" stroke-width="3"/><path d="M870 680C900 510 1050 430 1270 440" stroke-width="2"/><path d="M910 0C1000 80 1110 120 1250 120" stroke-width="1.5"/></g>
+<g opacity=".6" fill="none" stroke="#72a9d8" stroke-width="1.5"><path d="M730 130V360M620 245H850"/><path d="M635 245q55 -95 110 0t110 0" stroke="#2b9aff" stroke-width="3"/><path d="M100 450V570M40 510H180"/><path d="M50 510q40 -100 80 0t80 0" stroke="#2b9aff" stroke-width="2"/></g>
+<g fill="#b9c8d8" opacity=".58" font-family="Georgia,serif" font-style="italic"><text x="72" y="110" font-size="31">f(x) = ax² + bx + c</text><text x="910" y="330" font-size="28">∫ f(x) dx</text><text x="870" y="560" font-size="30">a² + b² = c²</text></g>
+<g transform="translate(145 210)">
+ <ellipse cx="78" cy="75" rx="105" ry="62" transform="rotate(-24 78 75)" fill="none" stroke="#c7d8ed" stroke-width="3" opacity=".72"/>
+ <ellipse cx="78" cy="75" rx="105" ry="62" transform="rotate(-24 78 75)" fill="none" stroke="url(#blue)" stroke-width="4" stroke-dasharray="85 580" stroke-dashoffset="-18" stroke-linecap="round"/>
+ <path d="M23 130V30q0 -7 7 -1l48 55q4 5 8 0l48 -55q7 -6 7 1v100" fill="none" stroke="url(#white)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="176" cy="12" r="7" fill="#40b8ff"/>
+</g>
+<path d="M390 215V415" stroke="#42617f" stroke-width="2"/>
+<text x="440" y="330" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="800" letter-spacing="-5"><tspan fill="#f3f7fc">Math</tspan><tspan fill="url(#blue)">Forge</tspan></text>
+<text x="447" y="390" fill="#b8c8d9" font-family="Arial,Helvetica,sans-serif" font-size="29" letter-spacing=".5">A smarter workspace for mathematics</text>
+<g transform="translate(445 465)" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600">
+ <g fill="#0e1e31" stroke="#234a70"><rect width="135" height="42" rx="21"/><rect x="150" width="145" height="42" rx="21"/><rect x="310" width="150" height="42" rx="21"/><rect x="475" width="120" height="42" rx="21"/></g>
+ <g fill="#d7e7f8" text-anchor="middle"><text x="67" y="27">Graphing</text><text x="222" y="27">Scientific</text><text x="385" y="27">Equation Solver</text><text x="535" y="27">Geometry</text></g>
+</g>
+<text x="445" y="570" fill="#64829f" font-family="Arial,Helvetica,sans-serif" font-size="16" letter-spacing="3">MATH TOOLS · LEARNING · DISCOVERY</text>
+</svg>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api-php/
+Disallow: /admin
+Disallow: /app/admin
+Sitemap: https://mathforge.hexora.ir/sitemap.xml

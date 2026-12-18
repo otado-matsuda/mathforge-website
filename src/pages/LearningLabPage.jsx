@@ -21,6 +21,7 @@ const copy = {
     database:'After you sign in, your progress is stored in the Learning Lab database.',
     error:'Something went wrong. Please try again.',starter:'Starter',intermediate:'Intermediate',advanced:'Advanced',
     dbMissing:'The API is available, but its database is not configured yet. Follow the setup guide.',
+    dailyDone:'Daily questions completed',dailyScore:'Your daily result',dailyCorrect:'Correct answers',dailyReview:'Question review',yourAnswer:'Your answer',correctAnswer:'Correct answer',
   },
   fa: {
     eyebrow:'MATHFORGE / آزمایشگاه یادگیری',title:'پیشرفتت را قابل مشاهده کن.',
@@ -38,6 +39,7 @@ const copy = {
     database:'پس از ورود، پیشرفت تو در پایگاه دادهٔ Learning Lab ذخیره می‌شود.',
     error:'مشکلی رخ داد. دوباره تلاش کن.',starter:'مقدماتی',intermediate:'متوسط',advanced:'پیشرفته',
     dbMissing:'API در دسترس است، اما دیتابیس هنوز پیکربندی نشده. راهنمای نصب را دنبال کن.',
+    dailyDone:'سؤالات روز تموم شد',dailyScore:'نتیجهٔ امروزت',dailyCorrect:'پاسخ صحیح',dailyReview:'بررسی سؤالات و روش حل',yourAnswer:'پاسخ تو',correctAnswer:'پاسخ صحیح',
   },
 };
 
@@ -64,12 +66,13 @@ export default function LearningLabPage() {
   const [answer,setAnswer] = useState('');
   const [activeQuestionIndex,setActiveQuestionIndex] = useState(0);
   const [feedback,setFeedback] = useState(null);
+  const [dailyResults,setDailyResults] = useState({});
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
 
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
-    try { setData(await api('dashboard', null, lang.startsWith('fa') ? 'fa' : 'en')); }
+    try { const result=await api('dashboard', null, lang.startsWith('fa') ? 'fa' : 'en'); setData(result); setDailyResults(result.daily_results||{}); }
     catch (err) { setError(err.message || t.error); }
     finally { setLoading(false); }
   },[t.error,lang]);
@@ -77,6 +80,9 @@ export default function LearningLabPage() {
 
   const questions = data?.daily_questions?.length ? data.daily_questions : (data?.question ? [data.question] : []);
   const currentQuestion = questions[activeQuestionIndex] || questions[0] || null;
+  const completed = questions.length>0 && questions.every(item=>Boolean(dailyResults[item.id]));
+  const dailyCorrectCount = questions.filter(item=>dailyResults[item.id]?.correct).length;
+  const dailyPercent = questions.length ? Math.round(dailyCorrectCount*100/questions.length) : 0;
   const options = useMemo(() => Object.entries(currentQuestion?.options || {}),[currentQuestion]);
   const updateField = (key,value) => setForm((current)=>({...current,[key]:value}));
 
@@ -84,7 +90,7 @@ export default function LearningLabPage() {
     event.preventDefault(); setBusy(true); setError('');
     try {
       await api(authMode === 'register' ? 'register' : 'login',form);
-      setForm({name:'',email:'',password:''}); setFeedback(null); setAnswer('');
+      setForm({name:'',email:'',password:''}); setFeedback(null); setAnswer(''); setDailyResults({});
       await refresh();
     } catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
@@ -94,19 +100,22 @@ export default function LearningLabPage() {
     setBusy(true); setError('');
     try {
       const result = await api('attempt',{question_id:currentQuestion.id,answer,lang:lang.startsWith('fa')?'fa':'en'});
-      setFeedback(result); await refresh();
+      setFeedback({...result,selected_answer:answer});
+      setDailyResults(previous=>({...previous,[currentQuestion.id]:{...result,selected_answer:answer}}));
+      await refresh();
     } catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
   };
   const signOut = async () => {
     setBusy(true);
-    try { await api('logout',{}); setFeedback(null); setAnswer(''); await refresh(); }
+    try { await api('logout',{}); setFeedback(null); setAnswer(''); setDailyResults({}); await refresh(); }
     catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
   };
 
   const user = data?.user;
   const accuracy = data?.stats?.accuracy || 0;
+  const optionText=(question,key)=>question?.options?.[key]??'—';
 
   return (
     <main className="learning-lab-page" dir={dir}>
@@ -125,7 +134,7 @@ export default function LearningLabPage() {
       {loading ? <div className="lab-loading">{t.loading}</div> : (
         <div className="lab-layout">
           <section className="lab-main-column">
-            <article className="lab-panel lab-challenge">
+            {!completed && <article className="lab-panel lab-challenge">
               <div className="lab-panel-heading">
                 <div><span className="lab-section-label">{t.daily}</span><h2>{t.today}</h2></div>
                 <span className="lab-question-number">{String(activeQuestionIndex+1).padStart(2,'0')} / {String(questions.length).padStart(2,'0')}</span>
@@ -133,7 +142,7 @@ export default function LearningLabPage() {
               {currentQuestion ? (
                 <>
                   <div className="lab-daily-steps" aria-label="Daily questions">
-                    {questions.map((item,index)=><button key={item.id} type="button" className={index===activeQuestionIndex?'active':''} aria-current={index===activeQuestionIndex?'step':undefined} onClick={()=>{setActiveQuestionIndex(index);setAnswer('');setFeedback(null);}}>{String(index+1).padStart(2,'0')}</button>)}
+                    {questions.map((item,index)=><button key={item.id} type="button" className={index===activeQuestionIndex?'active':''} aria-current={index===activeQuestionIndex?'step':undefined} onClick={()=>{setActiveQuestionIndex(index);setAnswer(dailyResults[item.id]?.selected_answer||'');setFeedback(dailyResults[item.id]||null);}}>{String(index+1).padStart(2,'0')}</button>)}
                   </div>
                   <div className="lab-question-meta">
                     <span>{currentQuestion.topic}</span>
@@ -144,24 +153,39 @@ export default function LearningLabPage() {
                     {options.map(([key,value]) => (
                       <label key={key} className={'lab-option ' + (answer===key ? 'selected' : '')}>
                         <input type="radio" name="lab-answer" value={key} checked={answer===key}
-                          onChange={()=>{setAnswer(key);setFeedback(null);}} disabled={!user || busy || Boolean(feedback)} />
+                          onChange={()=>{setAnswer(key);setFeedback(null);}} disabled={!user || busy || Boolean(dailyResults[currentQuestion.id])} />
                         <span className="lab-option-key">{key}</span><span>{value}</span>
                       </label>
                     ))}
                   </div>
-                  {feedback && <div className={'lab-feedback ' + (feedback.correct ? 'is-correct' : 'is-incorrect')}>
-                    <strong>{feedback.correct ? t.correctLabel : t.incorrectLabel}</strong>
-                    <p>{feedback.explanation}</p>
-                  </div>}
+                  {feedback && <div className={'lab-feedback ' + (feedback.correct ? 'is-correct' : 'is-incorrect')}><strong>{feedback.correct ? t.correctLabel : t.incorrectLabel}</strong><p>{lang.startsWith('fa')?'پاسخت ثبت شد. برای ادامه، سؤال بعدی را انتخاب کن.':'Your answer is saved. Select another question to continue.'}</p></div>}
                   <div className="lab-challenge-footer">
                     <span>{user ? t.database : t.signIn}</span>
-                    {user && !feedback && <button className="lab-primary-btn" type="button" onClick={submitAnswer} disabled={busy}>{t.submit}</button>}
-                    {feedback && <button className="lab-secondary-btn" type="button" onClick={()=>{setAnswer('');setFeedback(null);}}>{t.retry}</button>}
+                    {user && !dailyResults[currentQuestion.id] && <button className="lab-primary-btn" type="button" onClick={submitAnswer} disabled={busy}>{t.submit}</button>}
                   </div>
                 </>
               ) : <p className="lab-muted">{t.loading}</p>}
-            </article>
-
+            </article>}
+            {completed && <article className="lab-panel lab-daily-summary">
+              <span className="lab-section-label">{t.daily}</span>
+              <h2>{t.dailyDone}</h2>
+              <p>{t.dailyScore}</p>
+              <div className="lab-daily-score"><strong>{dailyPercent}%</strong><span>{dailyCorrectCount} / {questions.length} · {t.dailyCorrect}</span></div>
+              <div className="lab-progress-track"><span style={{width:dailyPercent+'%'}} /></div>
+              <h3>{t.dailyReview}</h3>
+              <div className="lab-review-list">
+                {questions.map((question,index)=>{
+                  const result=dailyResults[question.id];
+                  return <section className="lab-review-item" key={question.id}>
+                    <div className="lab-review-heading"><strong>{String(index+1).padStart(2,'0')} · {question.topic}</strong><span className={result.correct?'is-correct':'is-incorrect'}>{result.correct?t.correctLabel:t.incorrectLabel}</span></div>
+                    <p className="lab-review-prompt">{question.prompt}</p>
+                    <p><b>{t.yourAnswer}:</b> {result.selected_answer} — {optionText(question,result.selected_answer)}</p>
+                    <p><b>{t.correctAnswer}:</b> {result.correct_answer} — {optionText(question,result.correct_answer)}</p>
+                    <div className="lab-feedback"><strong>{t.explanation}</strong><p>{result.explanation}</p></div>
+                  </section>;
+                })}
+              </div>
+            </article>}
             <article className="lab-panel">
               <div className="lab-panel-heading"><div><span className="lab-section-label">{t.history}</span><h2>{t.history}</h2></div></div>
               {!user || !data?.recent?.length ? <p className="lab-empty">{t.noHistory}</p> : (

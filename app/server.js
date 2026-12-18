@@ -76,6 +76,9 @@ function resolvePath(pathname) {
 // Hosting panels may mount this app under a subfolder (e.g. /app) and forward
 // the full URL path; fall back to the path without that mount prefix.
 const MOUNT_PREFIX = '/' + path.basename(__dirname);
+// Keep the old /app2 prefix working during hosting-panel migration, even
+// though app2 is no longer built or stored in the repository.
+const MOUNT_PREFIXES = [...new Set([MOUNT_PREFIX, '/app2'])];
 
 function statFile(base) {
   let filePath = base;
@@ -204,9 +207,9 @@ function handle(req, res) {
     return;
   }
 
-  // Relative Vite asset URLs require a trailing slash on the mount URL.
-  if (pathname === MOUNT_PREFIX) {
-    res.writeHead(308, { Location: MOUNT_PREFIX + '/', 'Cache-Control': 'no-store' });
+  // Relative Vite asset URLs require a trailing slash on a mounted app URL.
+  if (MOUNT_PREFIXES.includes(pathname)) {
+    res.writeHead(308, { Location: pathname + '/', 'Cache-Control': 'no-store' });
     res.end();
     return;
   }
@@ -218,9 +221,17 @@ function handle(req, res) {
   }
 
   let filePath = statFile(base);
-  if (!filePath && (pathname === MOUNT_PREFIX || pathname.startsWith(MOUNT_PREFIX + '/'))) {
-    const alt = resolvePath(pathname.slice(MOUNT_PREFIX.length) || '/');
-    if (alt) filePath = statFile(alt);
+  if (!filePath) {
+    // IIS/httpPlatform may forward the public mount prefix to this process.
+    // Retry only known application prefixes; do not strip arbitrary path parts.
+    const mountPrefix = MOUNT_PREFIXES.find((prefix) =>
+      pathname === prefix || pathname.startsWith(prefix + '/')
+    );
+    if (mountPrefix) {
+      const unprefixedPath = pathname.slice(mountPrefix.length) || '/';
+      const alt = resolvePath(unprefixedPath);
+      if (alt) filePath = statFile(alt);
+    }
   }
   if (!filePath && !path.extname(pathname)) {
     // SPA fallback: extension-less routes serve the app shell.

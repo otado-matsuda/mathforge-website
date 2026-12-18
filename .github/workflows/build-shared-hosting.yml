@@ -40,16 +40,15 @@ jobs:
       - name: Build production website
         run: npm run build
 
-      - name: Copy production files into both Node.js app folders
+      - name: Copy production files into the Node.js app folder
         run: |
           rsync -a --delete --exclude='server.js' --exclude='web.config' --exclude='package.json' dist/ app/
-          rsync -a --delete --exclude='server.js' --exclude='web.config' --exclude='package.json' dist/ app2/
 
       - name: Commit production output for Git-based hosting
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist app app2
+          git add -f dist app
           if git diff --cached --quiet; then
             echo "Production build is already up to date."
             exit 0

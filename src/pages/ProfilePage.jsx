@@ -34,7 +34,7 @@ export default function ProfilePage(){
     topics:'عملکرد مباحث',security:'امنیت حساب',current:'رمز عبور فعلی',next:'رمز عبور جدید (حداقل ۱۲ نویسه)',
     change:'تغییر رمز عبور',joined:'عضویت از',lab:'رفتن به آزمایشگاه یادگیری',login:'برای دیدن پروفایل وارد حساب شو',
     loading:'در حال بارگذاری پروفایل…',saved:'تغییرات ذخیره شد.',passwordSaved:'رمز عبور تغییر کرد.',
-    noAttempts:'هنوز تمرینی ثبت نکرده‌ای.',avatarHint:'آدرس مستقیم یک تصویر عمومی را وارد کن.',
+    noAttempts:'هنوز تمرینی ثبت نکرده‌ای.',
   }:{
     eyebrow:'MATHFORGE / PROFILE',title:'Your profile',subtitle:'Manage your account and track your learning journey.',
     account:'Account details',name:'Display name',email:'Email',avatar:'Profile picture',save:'Save changes',upload:'Choose image',uploading:'Uploading image…',avatarSaved:'Profile picture updated.',avatarHint:'Choose an image from your device (up to 4 MB).',
@@ -42,7 +42,7 @@ export default function ProfilePage(){
     topics:'Topic performance',security:'Account security',current:'Current password',next:'New password (at least 12 characters)',
     change:'Change password',joined:'Member since',lab:'Open Learning Lab',login:'Sign in to view your profile',
     loading:'Loading your profile…',saved:'Profile updated.',passwordSaved:'Password changed.',
-    noAttempts:'No practice attempts yet.',avatarHint:'Paste a direct link to a public image.',
+    noAttempts:'No practice attempts yet.',
   };
   const refresh=useCallback(async()=>{
     setLoading(true);setError('');
@@ -100,7 +100,7 @@ export default function ProfilePage(){
       <div className="profile-grid">
         <section className="profile-panel profile-account">
           <div className="profile-account-heading">
-            {avatar?<img className="profile-avatar" src={avatar} alt={user.display_name} onError={e=>{e.currentTarget.style.display='none';}}/>:
+            {avatar?<img className="profile-avatar" src={avatar} alt={user.display_name} onError={()=>setAvatar('')}/>:
               <div className="profile-avatar profile-avatar-fallback">{(user.display_name||'M').slice(0,1).toUpperCase()}</div>}
             <div><span className="profile-eyebrow">{t.account}</span><h2>{user.display_name}</h2><p>{user.email}</p></div>
           </div>

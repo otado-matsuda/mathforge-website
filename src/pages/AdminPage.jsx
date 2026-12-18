@@ -23,7 +23,8 @@ function ActivityChart({data=[],fa=false}){
   <div className="admin-chart-legend"><span><i className="users-dot"/> {fa?'کاربران جدید':'New users'}</span><span><i className="active-dot"/> {fa?'کاربران فعال روزانه':'Daily active users'}</span><span><i className="attempts-dot"/> {fa?'تمرین‌ها':'Practice attempts'}</span></div>
   <svg className="admin-activity-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={fa?'نمودار فعالیت کاربران و تمرین‌ها':'User and practice activity chart'}>
    {[0,1,2,3].map(n=><g key={n}><line x1={pad.left} x2={width-pad.right} y1={y(max*n/3)} y2={y(max*n/3)} className="chart-grid"/><text x={pad.left-9} y={y(max*n/3)+4} textAnchor="end" className="chart-axis-label">{Math.round(max*n/3)}</text></g>)}
-   <polyline points={points('users')} className="chart-line chart-users"/>\n   <polyline points={points('active_users')} className="chart-line chart-active"/>
+   <polyline points={points('users')} className="chart-line chart-users"/>
+   <polyline points={points('active_users')} className="chart-line chart-active"/>
    <polyline points={points('attempts')} className="chart-line chart-attempts"/>
    {data.map((d,i)=><g key={d.date}><circle cx={x(i)} cy={y(Number(d.users)||0)} r="3.5" className="chart-point-users"/><circle cx={x(i)} cy={y(Number(d.active_users)||0)} r="3.5" className="chart-point-active"/><circle cx={x(i)} cy={y(Number(d.attempts)||0)} r="3.5" className="chart-point-attempts"/>{(i%labelEvery===0||i===data.length-1)&&<text x={x(i)} y={height-13} textAnchor="middle" className="chart-axis-label">{d.date.slice(5)}</text>}</g>)}
   </svg>

@@ -14,6 +14,7 @@ import GeometryCalculatorPage from './pages/GeometryCalculatorPage.jsx';
 import ArticlesPage from './pages/ArticlesPage.jsx';
 import LearningLabPage from './pages/LearningLabPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 
 import './styles/themes.css';
 import './styles/global.css';
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="/geometry-calculator" element={<GeometryCalculatorPage />} />
               <Route path="/math-ai" element={<MathAIPage />} />
               <Route path="/learning-lab" element={<LearningLabPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/articles/:articleId" element={<ArticlesPage />} />
               <Route path="/articles" element={<ArticlesPage />} />

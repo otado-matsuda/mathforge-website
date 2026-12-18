@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import '../styles/learning-lab.css';
 
@@ -61,6 +62,7 @@ export default function LearningLabPage() {
   const [authMode,setAuthMode] = useState('login');
   const [form,setForm] = useState({name:'',email:'',password:''});
   const [answer,setAnswer] = useState('');
+  const [activeQuestionIndex,setActiveQuestionIndex] = useState(0);
   const [feedback,setFeedback] = useState(null);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -73,7 +75,9 @@ export default function LearningLabPage() {
   },[t.error,lang]);
   useEffect(() => { refresh(); },[refresh]);
 
-  const options = useMemo(() => Object.entries(data?.question?.options || {}),[data?.question]);
+  const questions = data?.daily_questions?.length ? data.daily_questions : (data?.question ? [data.question] : []);
+  const currentQuestion = questions[activeQuestionIndex] || questions[0] || null;
+  const options = useMemo(() => Object.entries(currentQuestion?.options || {}),[currentQuestion]);
   const updateField = (key,value) => setForm((current)=>({...current,[key]:value}));
 
   const submitAuth = async (event) => {
@@ -89,7 +93,7 @@ export default function LearningLabPage() {
     if (!answer) { setError(t.choose); return; }
     setBusy(true); setError('');
     try {
-      const result = await api('attempt',{question_id:data.question.id,answer,lang:lang.startsWith('fa')?'fa':'en'});
+      const result = await api('attempt',{question_id:currentQuestion.id,answer,lang:lang.startsWith('fa')?'fa':'en'});
       setFeedback(result); await refresh();
     } catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
@@ -124,15 +128,18 @@ export default function LearningLabPage() {
             <article className="lab-panel lab-challenge">
               <div className="lab-panel-heading">
                 <div><span className="lab-section-label">{t.daily}</span><h2>{t.today}</h2></div>
-                <span className="lab-question-number">01 / 01</span>
+                <span className="lab-question-number">{String(activeQuestionIndex+1).padStart(2,'0')} / {String(questions.length).padStart(2,'0')}</span>
               </div>
-              {data?.question ? (
+              {currentQuestion ? (
                 <>
-                  <div className="lab-question-meta">
-                    <span>{data.question.topic}</span>
-                    <span>{t.level}: {t[data.question.level] || data.question.level}</span>
+                  <div className="lab-daily-steps" aria-label="Daily questions">
+                    {questions.map((item,index)=><button key={item.id} type="button" className={index===activeQuestionIndex?'active':''} aria-current={index===activeQuestionIndex?'step':undefined} onClick={()=>{setActiveQuestionIndex(index);setAnswer('');setFeedback(null);}}>{String(index+1).padStart(2,'0')}</button>)}
                   </div>
-                  <h3 className="lab-question-prompt">{data.question.prompt}</h3>
+                  <div className="lab-question-meta">
+                    <span>{currentQuestion.topic}</span>
+                    <span>{t.level}: {t[currentQuestion.level] || currentQuestion.level}</span>
+                  </div>
+                  <h3 className="lab-question-prompt">{currentQuestion.prompt}</h3>
                   <div className="lab-options">
                     {options.map(([key,value]) => (
                       <label key={key} className={'lab-option ' + (answer===key ? 'selected' : '')}>
@@ -175,9 +182,9 @@ export default function LearningLabPage() {
             {user ? (
               <>
                 <article className="lab-panel lab-profile">
-                  <div className="lab-avatar">{(user.display_name || 'M').slice(0,1).toUpperCase()}</div>
+                  {user.avatar_url ? <img className="lab-avatar lab-avatar-image" src={user.avatar_url} alt={user.display_name} /> : <div className="lab-avatar">{(user.display_name || 'M').slice(0,1).toUpperCase()}</div>}
                   <span className="lab-section-label">{t.account}</span>
-                  <h2>{user.display_name}</h2><p>{user.email}</p>
+                  <h2>{user.display_name}</h2><p>{user.email}</p><Link className="lab-text-btn" to="/profile">Profile settings ↗</Link>
                   <button className="lab-text-btn" type="button" onClick={signOut} disabled={busy}>{t.logout}</button>
                 </article>
                 <article className="lab-panel">

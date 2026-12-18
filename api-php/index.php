@@ -118,17 +118,21 @@ function handle_request(): void {
       $counts=[
         'users'=>(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
         'active_users'=>(int)$pdo->query('SELECT COUNT(*) FROM users WHERE is_active=1')->fetchColumn(),
-        'articles'=>(int)$pdo->query("SELECT COUNT(*) FROM articles")->fetchColumn(),
+        'articles'=>(int)$pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn(),
         'published_articles'=>(int)$pdo->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetchColumn(),
         'attempts'=>(int)$pdo->query('SELECT COUNT(*) FROM learning_attempts')->fetchColumn()
       ];
+      $quality=$pdo->query('SELECT COUNT(*) total, COALESCE(SUM(is_correct),0) correct FROM learning_attempts')->fetch();
+      $counts['accuracy']=(int)round(((int)$quality['correct'])*100/max(1,(int)$quality['total']));
+      $counts['daily_active_users']=(int)$pdo->query('SELECT COUNT(DISTINCT user_id) FROM learning_attempts WHERE created_at >= UTC_DATE() AND created_at < UTC_DATE() + INTERVAL 1 DAY')->fetchColumn();
+      $counts['average_student_accuracy']=(int)$pdo->query('SELECT COALESCE(AVG(user_accuracy),0) FROM (SELECT user_id, AVG(is_correct)*100 user_accuracy FROM learning_attempts GROUP BY user_id) learner_scores')->fetchColumn();
       $days = (int)($_GET['days'] ?? 7);
       if (!in_array($days, [7, 30], true)) $days = 7;
       $activity = [];
       $start = new DateTimeImmutable('today', new DateTimeZone('UTC'));
       for ($i = $days - 1; $i >= 0; $i--) {
         $day = $start->modify("-{$i} days")->format('Y-m-d');
-        $activity[$day] = ['date'=>$day,'users'=>0,'attempts'=>0];
+        $activity[$day] = ['date'=>$day,'users'=>0,'active_users'=>0,'attempts'=>0];
       }
       $from = array_key_first($activity);
       $q = $pdo->prepare('SELECT DATE(created_at) day, COUNT(*) total FROM users WHERE created_at >= ? GROUP BY DATE(created_at)');
@@ -137,9 +141,17 @@ function handle_request(): void {
       $q = $pdo->prepare('SELECT DATE(created_at) day, COUNT(*) total FROM learning_attempts WHERE created_at >= ? GROUP BY DATE(created_at)');
       $q->execute([$from]);
       foreach ($q->fetchAll() as $row) if (isset($activity[$row['day']])) $activity[$row['day']]['attempts'] = (int)$row['total'];
+      $q = $pdo->prepare('SELECT DATE(created_at) day, COUNT(DISTINCT user_id) total FROM learning_attempts WHERE created_at >= ? GROUP BY DATE(created_at)');
+      $q->execute([$from]);
+      foreach ($q->fetchAll() as $row) if (isset($activity[$row['day']])) $activity[$row['day']]['active_users'] = (int)$row['total'];
+      $q = $pdo->query("SELECT a.id,a.created_at,a.selected_answer,a.is_correct,u.display_name,u.email,q.topic,q.prompt,q.prompt_fa FROM learning_attempts a JOIN users u ON u.id=a.user_id JOIN questions q ON q.id=a.question_id ORDER BY a.created_at DESC LIMIT 12");
+      $recentActivity=$q->fetchAll();
+      foreach ($recentActivity as &$item) { $item['id']=(int)$item['id']; $item['is_correct']=(int)$item['is_correct']; }
+      unset($item);
+
       $roles = $pdo->query("SELECT role, COUNT(*) total FROM users GROUP BY role")->fetchAll();
       $articleStatus = $pdo->query("SELECT status, COUNT(*) total FROM articles GROUP BY status")->fetchAll();
-      respond(200,['counts'=>$counts,'actor'=>$actor,'days'=>$days,'activity'=>array_values($activity),'roles'=>$roles,'article_status'=>$articleStatus]);
+      respond(200,['counts'=>$counts,'actor'=>$actor,'days'=>$days,'activity'=>array_values($activity),'roles'=>$roles,'article_status'=>$articleStatus,'recent_activity'=>$recentActivity]);
     }
     if ($action === 'admin-users') {
       $q=$pdo->query('SELECT id,display_name,email,role,is_active,created_at FROM users ORDER BY created_at DESC LIMIT 500');

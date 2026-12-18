@@ -39,7 +39,7 @@ const copy = {
     database:'پس از ورود، پیشرفت تو در پایگاه دادهٔ Learning Lab ذخیره می‌شود.',
     error:'مشکلی رخ داد. دوباره تلاش کن.',starter:'مقدماتی',intermediate:'متوسط',advanced:'پیشرفته',
     dbMissing:'API در دسترس است، اما دیتابیس هنوز پیکربندی نشده. راهنمای نصب را دنبال کن.',
-    dailyDone:'سؤالات روز تموم شد',dailyScore:'نتیجهٔ امروزت',dailyCorrect:'پاسخ صحیح',dailyReview:'بررسی سؤالات و روش حل',yourAnswer:'پاسخ تو',correctAnswer:'پاسخ صحیح',
+    dailyDone:'سوالات روز تموم شد',dailyScore:'نتیجهٔ امروزت',dailyCorrect:'پاسخ‌های صحیح',dailyReview:'بررسی سؤالات و روش حل',yourAnswer:'پاسخ تو',correctAnswer:'پاسخ صحیح',
   },
 };
 

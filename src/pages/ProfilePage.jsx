@@ -25,10 +25,11 @@ export default function ProfilePage(){
   const [notice,setNotice]=useState('');
   const [name,setName]=useState('');
   const [avatar,setAvatar]=useState('');
+  const [avatarUploading,setAvatarUploading]=useState(false);
   const [passwords,setPasswords]=useState({current_password:'',new_password:''});
   const t=fa?{
     eyebrow:'MATHFORGE / PROFILE',title:'پروفایل من',subtitle:'حساب کاربری و مسیر یادگیری‌ات را مدیریت کن.',
-    account:'اطلاعات حساب',name:'نام نمایشی',email:'ایمیل',avatar:'لینک تصویر پروفایل',save:'ذخیره تغییرات',
+    account:'اطلاعات حساب',name:'نام نمایشی',email:'ایمیل',avatar:'تصویر پروفایل',save:'ذخیره تغییرات',upload:'انتخاب تصویر',uploading:'در حال بارگذاری تصویر…',avatarSaved:'تصویر پروفایل به‌روزرسانی شد.',avatarHint:'تصویر را از دستگاهت انتخاب کن (حداکثر ۴ مگابایت).',
     progress:'پیشرفت تحصیلی',attempts:'تعداد تمرین‌ها',accuracy:'دقت پاسخ‌ها',correct:'پاسخ درست',
     topics:'عملکرد مباحث',security:'امنیت حساب',current:'رمز عبور فعلی',next:'رمز عبور جدید (حداقل ۱۲ نویسه)',
     change:'تغییر رمز عبور',joined:'عضویت از',lab:'رفتن به آزمایشگاه یادگیری',login:'برای دیدن پروفایل وارد حساب شو',
@@ -36,7 +37,7 @@ export default function ProfilePage(){
     noAttempts:'هنوز تمرینی ثبت نکرده‌ای.',avatarHint:'آدرس مستقیم یک تصویر عمومی را وارد کن.',
   }:{
     eyebrow:'MATHFORGE / PROFILE',title:'Your profile',subtitle:'Manage your account and track your learning journey.',
-    account:'Account details',name:'Display name',email:'Email',avatar:'Profile image URL',save:'Save changes',
+    account:'Account details',name:'Display name',email:'Email',avatar:'Profile picture',save:'Save changes',upload:'Choose image',uploading:'Uploading image…',avatarSaved:'Profile picture updated.',avatarHint:'Choose an image from your device (up to 4 MB).',
     progress:'Learning progress',attempts:'Attempts',accuracy:'Accuracy',correct:'Correct answers',
     topics:'Topic performance',security:'Account security',current:'Current password',next:'New password (at least 12 characters)',
     change:'Change password',joined:'Member since',lab:'Open Learning Lab',login:'Sign in to view your profile',
@@ -53,9 +54,27 @@ export default function ProfilePage(){
     finally{setLoading(false);}
   },[lang]);
   useEffect(()=>{refresh();},[refresh]);
+  const handleAvatarUpload=async(e)=>{
+    const file=e.target.files?.[0];
+    e.target.value='';
+    if(!file)return;
+    if(!file.type.startsWith('image/')){setError(fa?'فقط فایل تصویری مجاز است.':'Please choose an image file.');return;}
+    if(file.size>4*1024*1024){setError(fa?'حجم تصویر نباید بیشتر از ۴ مگابایت باشد.':'Image must be 4 MB or smaller.');return;}
+    setAvatarUploading(true);setError('');setNotice('');
+    try{
+      const formData=new FormData();formData.append('avatar',file);
+      const response=await fetch(API+'?action=profile-avatar-upload&lang='+(fa?'fa':'en'),{method:'POST',credentials:'same-origin',body:formData});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'Upload failed');
+      setAvatar(payload.user?.avatar_url||'');
+      setData(current=>current?({...current,user:payload.user||current.user}):current);
+      setNotice(t.avatarSaved);
+    }catch(err){setError(err.message);}
+    finally{setAvatarUploading(false);}
+  };
   const saveProfile=async(e)=>{
     e.preventDefault();setBusy(true);setError('');setNotice('');
-    try{await api('profile-update',{display_name:name,avatar_url:avatar},lang);await refresh();setNotice(t.saved);}
+    try{await api('profile-update',{display_name:name},lang);await refresh();setNotice(t.saved);}
     catch(e){setError(e.message);}
     finally{setBusy(false);}
   };
@@ -88,9 +107,9 @@ export default function ProfilePage(){
           <form className="profile-form" onSubmit={saveProfile}>
             <label>{t.name}<input value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={70} required/></label>
             <label>{t.email}<input value={user.email} readOnly/></label>
-            <label>{t.avatar}<input type="url" value={avatar} onChange={e=>setAvatar(e.target.value)} placeholder="https://…"/></label>
-            <small>{t.avatarHint}</small>
-            <button className="profile-primary" disabled={busy}>{busy?'…':t.save}</button>
+            <label className="profile-upload-label">{t.avatar}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleAvatarUpload} disabled={avatarUploading}/></label>
+            <small>{avatarUploading?t.uploading:t.avatarHint}</small>
+            <button className="profile-primary" disabled={busy||avatarUploading}>{busy?'…':t.save}</button>
           </form>
           <p className="profile-joined">{t.joined}: {new Date(user.created_at+'Z').toLocaleDateString(lang)}</p>
         </section>

@@ -49,11 +49,16 @@ function db(): PDO {
 }
 function current_user(): ?array {
   if (empty($_SESSION['user_id'])) return null;
-  $q = db()->prepare('SELECT id, display_name, email, created_at FROM users WHERE id = ?');
+  $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
   $q->execute([(int)$_SESSION['user_id']]);
   $user = $q->fetch();
   if (!$user) unset($_SESSION['user_id']);
   return $user ?: null;
+}
+function require_admin(): array {
+  $user = require_user();
+  if (!in_array($user['role'] ?? 'student', ['owner','admin'], true) || !(int)($user['is_active'] ?? 1)) respond(403, ['error'=>'Administrator access is required.']);
+  return $user;
 }
 function require_user(): array {
   $user = current_user();
@@ -100,8 +105,83 @@ function handle_request(): void {
     respond(200,['user'=>$user,'question'=>public_question($question,$lang),'stats'=>$stats,'recent'=>$recent]);
   }
 
+
+  if ($method === 'GET' && $action === 'articles') {
+    $q=db()->query("SELECT id,slug,title,summary,content,language,created_at FROM articles WHERE status='published' ORDER BY published_at DESC, id DESC");
+    respond(200,['articles'=>$q->fetchAll()]);
+  }
+
+  if ($method === 'GET' && in_array($action, ['admin-overview','admin-users','admin-articles'], true)) {
+    $actor=require_admin(); $pdo=db();
+    if ($action === 'admin-overview') {
+      $counts=[
+        'users'=>(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+        'active_users'=>(int)$pdo->query('SELECT COUNT(*) FROM users WHERE is_active=1')->fetchColumn(),
+        'articles'=>(int)$pdo->query("SELECT COUNT(*) FROM articles")->fetchColumn(),
+        'published_articles'=>(int)$pdo->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetchColumn(),
+        'attempts'=>(int)$pdo->query('SELECT COUNT(*) FROM learning_attempts')->fetchColumn()
+      ];
+      respond(200,['counts'=>$counts,'actor'=>$actor]);
+    }
+    if ($action === 'admin-users') {
+      $q=$pdo->query('SELECT id,display_name,email,role,is_active,created_at FROM users ORDER BY created_at DESC LIMIT 500');
+      respond(200,['users'=>$q->fetchAll()]);
+    }
+    $q=$pdo->query('SELECT id,slug,title,summary,content,language,status,created_at,updated_at FROM articles ORDER BY updated_at DESC,id DESC LIMIT 300');
+    respond(200,['articles'=>$q->fetchAll()]);
+  }
+
   if ($method !== 'POST') respond(405,['error'=>'Method not allowed.']);
   $body=request_data();
+
+
+  if ($action === 'admin-user-update') {
+    $actor=require_admin();
+    $id=filter_var($body['user_id']??null,FILTER_VALIDATE_INT);
+    if (!$id || $id === (int)$actor['id']) respond(422,['error'=>'This account cannot be changed from this screen.']);
+    $pdo=db(); $q=$pdo->prepare('SELECT id,role FROM users WHERE id=?'); $q->execute([$id]); $target=$q->fetch();
+    if (!$target) respond(404,['error'=>'User not found.']);
+    if ($target['role']==='owner') respond(403,['error'=>'The owner account is protected.']);
+    $active=isset($body['is_active']) ? (int)(bool)$body['is_active'] : null;
+    if ($active !== null) { $q=$pdo->prepare('UPDATE users SET is_active=? WHERE id=?'); $q->execute([$active,$id]); }
+    if (array_key_exists('role',$body)) {
+      if ($actor['role']!=='owner') respond(403,['error'=>'Only the owner can change administrator roles.']);
+      $role=(string)$body['role'];
+      if (!in_array($role,['student','admin'],true)) respond(422,['error'=>'Invalid user role.']);
+      $q=$pdo->prepare('UPDATE users SET role=? WHERE id=?'); $q->execute([$role,$id]);
+    }
+    respond(200,['message'=>'User updated.']);
+  }
+
+  if ($action === 'admin-article-save') {
+    $actor=require_admin();
+    $id=filter_var($body['id']??null,FILTER_VALIDATE_INT) ?: null;
+    $slug=strtolower(trim((string)($body['slug']??'')));
+    $title=trim((string)($body['title']??'')); $summary=trim((string)($body['summary']??''));
+    $content=trim((string)($body['content']??'')); $language=(string)($body['language']??'fa');
+    $status=(string)($body['status']??'draft');
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug) || strlen($slug)>150) respond(422,['error'=>'Slug must use lowercase English letters, numbers and hyphens.']);
+    if (mb_strlen($title)<3 || mb_strlen($title)>180 || mb_strlen($summary)>500 || mb_strlen($content)<20 || mb_strlen($content)>50000) respond(422,['error'=>'Check title, summary and article content lengths.']);
+    if (!in_array($language,['fa','en'],true) || !in_array($status,['draft','published'],true)) respond(422,['error'=>'Invalid language or publication status.']);
+    if ($id) {
+      $q=$pdo=db()->prepare("UPDATE articles SET slug=?,title=?,summary=?,content=?,language=?,status=?,published_at=IF(?='published',COALESCE(published_at,NOW()),published_at),updated_at=NOW() WHERE id=?");
+      try { $q->execute([$slug,$title,$summary,$content,$language,$status,$status,$id]); }
+      catch(PDOException $e) { if($e->getCode()==='23000') respond(409,['error'=>'This article slug is already in use.']); throw $e; }
+      if (!$q->rowCount() && $q->errorCode()!=='00000') respond(404,['error'=>'Article not found.']);
+    } else {
+      try { $q=db()->prepare("INSERT INTO articles (slug,title,summary,content,language,status,created_by,published_at) VALUES (?,?,?,?,?,?,?,IF(?='published',NOW(),NULL))"); $q->execute([$slug,$title,$summary,$content,$language,$status,(int)$actor['id'],$status]); }
+      catch(PDOException $e) { if($e->getCode()==='23000') respond(409,['error'=>'This article slug is already in use.']); throw $e; }
+    }
+    respond(200,['message'=>'Article saved.']);
+  }
+
+  if ($action === 'admin-article-delete') {
+    require_admin(); $id=filter_var($body['id']??null,FILTER_VALIDATE_INT);
+    if (!$id) respond(422,['error'=>'Invalid article id.']);
+    $q=db()->prepare('DELETE FROM articles WHERE id=?'); $q->execute([$id]);
+    if (!$q->rowCount()) respond(404,['error'=>'Article not found.']);
+    respond(200,['message'=>'Article deleted.']);
+  }
 
   if ($action === 'register') {
     $name=trim((string)($body['name']??'')); $email=strtolower(trim((string)($body['email']??''))); $password=(string)($body['password']??'');
@@ -117,8 +197,9 @@ function handle_request(): void {
 
   if ($action === 'login') {
     $email=strtolower(trim((string)($body['email']??''))); $password=(string)($body['password']??'');
-    $q=db()->prepare('SELECT id,password_hash FROM users WHERE email=? LIMIT 1'); $q->execute([$email]); $record=$q->fetch();
+    $q=db()->prepare('SELECT id,password_hash,is_active FROM users WHERE email=? LIMIT 1'); $q->execute([$email]); $record=$q->fetch();
     if (!$record || !password_verify($password,$record['password_hash'])) respond(401,['error'=>'Email or password is incorrect.']);
+    if (!(int)$record['is_active']) respond(403,['error'=>'This account has been disabled.']);
     session_regenerate_id(true); $_SESSION['user_id']=(int)$record['id'];
     respond(200,['user'=>current_user(),'message'=>'Welcome back.']);
   }

@@ -7,8 +7,27 @@ CREATE TABLE IF NOT EXISTS users (
  display_name VARCHAR(70) NOT NULL,
  email VARCHAR(190) NOT NULL,
  password_hash VARCHAR(255) NOT NULL,
+ role ENUM('owner','admin','student') NOT NULL DEFAULT 'student',
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY (id), UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS articles (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ slug VARCHAR(150) NOT NULL,
+ title VARCHAR(180) NOT NULL,
+ summary VARCHAR(500) NOT NULL DEFAULT '',
+ content MEDIUMTEXT NOT NULL,
+ language ENUM('fa','en') NOT NULL DEFAULT 'fa',
+ status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+ created_by BIGINT UNSIGNED NULL,
+ published_at TIMESTAMP NULL DEFAULT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY (id), UNIQUE KEY uq_articles_slug (slug), KEY idx_articles_status (status,published_at),
+ CONSTRAINT fk_articles_author FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS questions (
@@ -52,3 +71,8 @@ INSERT INTO questions (id,topic,level,prompt,prompt_fa,options_json,options_fa,a
 (11,'Geometry','advanced','A right triangle has legs 5 and 12. What is its hypotenuse?','وتر مثلث قائم‌الزاویه‌ای با ضلع‌های قائم ۵ و ۱۲ چقدر است؟','{"A":"11","B":"12","C":"13","D":"17"}','{"A":"۱۱","B":"۱۲","C":"۱۳","D":"۱۷"}','C','By the Pythagorean theorem, c² = 25 + 144 = 169, so c = 13.','طبق قضیهٔ فیثاغورس، مربع وتر برابر ۵² + ۱۲² = ۱۶۹ است؛ بنابراین وتر ۱۳ خواهد بود.'),
 (12,'Calculus','starter','What is the derivative of the constant function f(x) = 8?','مشتق تابع ثابت f(x) = ۸ چیست؟','{"A":"0","B":"1","C":"8","D":"x"}','{"A":"۰","B":"۱","C":"۸","D":"x"}','A','The derivative of any constant is zero.','مشتق هر تابع ثابت برابر صفر است.')
 ON DUPLICATE KEY UPDATE topic=VALUES(topic),level=VALUES(level),prompt=VALUES(prompt),prompt_fa=VALUES(prompt_fa),options_json=VALUES(options_json),options_fa=VALUES(options_fa),answer_key=VALUES(answer_key),explanation=VALUES(explanation),explanation_fa=VALUES(explanation_fa),is_active=1;
+
+-- Initial owner account. Change this password immediately after first sign-in.
+INSERT INTO users (display_name,email,password_hash,role,is_active)
+VALUES ('MathForge Owner','owner@mathforge.local','$2y$12$M4PXLKmn0H6eMFt/Ovlt8OWnWbFbi8V5e9tHiZhoUaAFEtJPl5R/2','owner',1)
+ON DUPLICATE KEY UPDATE role='owner',is_active=1;

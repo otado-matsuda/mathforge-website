@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
  display_name VARCHAR(70) NOT NULL,
  email VARCHAR(190) NOT NULL,
  password_hash VARCHAR(255) NOT NULL,
+ avatar_url VARCHAR(500) NULL,
  role ENUM('owner','admin','student') NOT NULL DEFAULT 'student',
  is_active TINYINT(1) NOT NULL DEFAULT 1,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

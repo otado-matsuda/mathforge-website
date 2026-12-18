@@ -42,6 +42,8 @@ export default function ArticlesPage() {
   const { articleId } = useParams();
   const ui = articleUi[lang] || articleUi['en-US'];
   const [query, setQuery] = useState('');
+  const [managedArticles, setManagedArticles] = useState([]);
+  useEffect(() => { fetch('/api-php/index.php?action=articles').then(r => r.ok ? r.json() : null).then(d => { if (d?.articles) setManagedArticles(d.articles); }).catch(() => {}); }, []);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
@@ -51,6 +53,8 @@ export default function ArticlesPage() {
     ...(articleLocales[lang]?.[article.id] || {}),
   })), [lang]);
   const selected = localizedArticles.find((article) => article.id === articleId) || null;
+  const managedSelected = managedArticles.find((article) => article.slug === articleId) || null;
+  const selectedArticle = selected || managedSelected;
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(lang);
     return localizedArticles.filter((article) => [article.name, article.title, article.summary]
@@ -58,11 +62,11 @@ export default function ArticlesPage() {
   }, [query, lang, localizedArticles]);
 
   useEffect(() => {
-    if (articleId && !selected) {
+    if (articleId && !selectedArticle) {
       navigate('/articles', { replace: true });
       return undefined;
     }
-    if (!selected) return undefined;
+    if (!selectedArticle) return undefined;
     const previousOverflow = document.body.style.overflow;
     closeButtonRef.current?.focus();
     document.body.style.overflow = 'hidden';
@@ -95,7 +99,7 @@ export default function ArticlesPage() {
       document.body.style.overflow = previousOverflow;
       triggerRef.current?.focus();
     };
-  }, [selected, navigate, articleId]);
+  }, [selectedArticle, navigate, articleId]);
 
   return (
     <main className="articles-page" dir={dir}>
@@ -139,9 +143,15 @@ export default function ArticlesPage() {
         {!filtered.length && <p className="articles-empty">{ui.empty}</p>}
       </section>
 
+      {managedArticles.length > 0 && <section className="articles-managed-section">
+        <div className="articles-managed-heading"><span className="articles-eyebrow">MATHFORGE / LEARNING LIBRARY</span><h2>{lang.startsWith('fa') ? 'مقالات آموزشی' : 'Learning articles'}</h2></div>
+        <div className="articles-grid">{managedArticles.filter(a => a.language === (lang.startsWith('fa') ? 'fa' : 'en')).map(article => (
+          <article className="history-card" key={article.id}><div className="article-managed-art"><span>∑</span><small>{article.language.toUpperCase()}</small></div><div className="history-card-content"><h2>{article.title}</h2><p>{article.summary}</p><div className="history-card-meta">{article.language === 'fa' ? 'مقاله آموزشی' : 'Learning article'}</div><button className="history-read" type="button" onClick={(event) => { triggerRef.current = event.currentTarget; navigate('/articles/' + article.slug); }}>{ui.read} <span aria-hidden="true">↗</span></button></div></article>
+        ))}</div>
+      </section>}
       <p className="articles-disclaimer">{ui.disclaimer}</p>
 
-      {selected && (
+      {selectedArticle && (
         <div
           className="article-modal-backdrop"
           role="presentation"
@@ -166,24 +176,14 @@ export default function ArticlesPage() {
               ×
             </button>
             <div className="article-modal-cover">
-              <Artwork article={selected} />
+              {selected ? <Artwork article={selected} /> : <div className="article-managed-cover-art">∑</div>}
               <div>
-                <h2 id="article-modal-title">{selected.name}</h2>
-                <p>{selected.years}</p>
+                <h2 id="article-modal-title">{selected ? selected.name : selectedArticle.title}</h2>
+                <p>{selected ? selected.years : (selectedArticle.language === 'fa' ? 'مقاله آموزشی' : 'Learning article')}</p>
               </div>
             </div>
             <div className="article-modal-body">
-              <h1>{selected.title}</h1>
-              <p className="article-lead">{selected.summary}</p>
-              <div className="article-formula" dir="ltr"><KaTeXView tex={selected.formula} display /></div>
-              {selected.body.split('\n\n').map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-              <h3>{ui.sources}</h3>
-              <ol>
-                <li><a href={selected.url} target="_blank" rel="noreferrer">{selected.source} ↗</a></li>
-                <li><a href="https://mathshistory.st-andrews.ac.uk/" target="_blank" rel="noreferrer">MacTutor History of Mathematics — University of St Andrews ↗</a></li>
-              </ol>
+              {selected ? <><h1>{selected.title}</h1><p className="article-lead">{selected.summary}</p><div className="article-formula" dir="ltr"><KaTeXView tex={selected.formula} display /></div>{selected.body.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}<h3>{ui.sources}</h3><ol><li><a href={selected.url} target="_blank" rel="noreferrer">{selected.source} ↗</a></li><li><a href="https://mathshistory.st-andrews.ac.uk/" target="_blank" rel="noreferrer">MacTutor History of Mathematics — University of St Andrews ↗</a></li></ol></> : <><h1>{selectedArticle.title}</h1><p className="article-lead">{selectedArticle.summary}</p>{selectedArticle.content.split(/\n\n+/).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</>}
             </div>
           </section>
         </div>

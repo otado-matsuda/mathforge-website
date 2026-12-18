@@ -63,6 +63,7 @@ function require_admin(): array {
 function require_user(): array {
   $user = current_user();
   if (!$user) respond(401, ['error'=>'Please sign in to use your Learning Lab.']);
+  if (!(int)($user['is_active'] ?? 1)) { $_SESSION=[]; session_destroy(); respond(403,['error'=>'This account has been disabled.']); }
   return $user;
 }
 function public_question(array $q, string $lang): array {

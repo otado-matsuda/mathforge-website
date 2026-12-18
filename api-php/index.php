@@ -147,6 +147,7 @@ function handle_request(): void {
     $question=$dailyQuestions[0] ?? null;
     $stats = ['attempts'=>0,'correct'=>0,'accuracy'=>0,'topics'=>[]];
     $recent = [];
+    $dailyResults = [];
     if ($user) {
       $q=$pdo->prepare('SELECT COUNT(*) attempts, COALESCE(SUM(is_correct),0) correct FROM learning_attempts WHERE user_id=?');
       $q->execute([(int)$user['id']]); $totals=$q->fetch();
@@ -157,8 +158,25 @@ function handle_request(): void {
       $stats['topics']=array_map(static fn($r)=>['topic'=>$r['topic'],'attempts'=>(int)$r['attempts'],'accuracy'=>(int)round((int)$r['correct']*100/max(1,(int)$r['attempts']) )],$q->fetchAll());
       $q=$pdo->prepare('SELECT q.topic,q.prompt,q.prompt_fa,a.selected_answer,a.is_correct,a.created_at FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 8');
       $q->execute([(int)$user['id']]); $recent=$q->fetchAll();
+      $questionIds=array_map(static fn($item)=>(int)$item['id'],$dailyQuestions);
+      if ($questionIds) {
+        $marks=implode(',',array_fill(0,count($questionIds),'?'));
+        $sql="SELECT a.question_id,a.selected_answer,a.is_correct,q.answer_key,q.explanation,q.explanation_fa FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? AND a.created_at>=UTC_DATE() AND a.created_at<UTC_DATE()+INTERVAL 1 DAY AND a.question_id IN ($marks) ORDER BY a.created_at DESC";
+        $q=$pdo->prepare($sql);
+        $q->execute(array_merge([(int)$user['id']],$questionIds));
+        foreach($q->fetchAll() as $result) {
+          $key=(string)$result['question_id'];
+          if (isset($dailyResults[$key])) continue;
+          $dailyResults[$key]=[
+            'selected_answer'=>$result['selected_answer'],
+            'correct'=>(bool)$result['is_correct'],
+            'correct_answer'=>$result['answer_key'],
+            'explanation'=>($lang==='fa' && !empty($result['explanation_fa']))?$result['explanation_fa']:$result['explanation']
+          ];
+        }
+      }
     }
-    respond(200,['user'=>$user,'question'=>$question,'daily_questions'=>$dailyQuestions,'daily_date'=>gmdate('Y-m-d'),'stats'=>$stats,'recent'=>$recent]);
+    respond(200,['user'=>$user,'question'=>$question,'daily_questions'=>$dailyQuestions,'daily_date'=>gmdate('Y-m-d'),'daily_results'=>$dailyResults,'stats'=>$stats,'recent'=>$recent]);
   }
 
 
@@ -214,6 +232,39 @@ function handle_request(): void {
     }
     $q=$pdo->query('SELECT id,slug,title,summary,content,language,status,created_at,updated_at FROM articles ORDER BY updated_at DESC,id DESC LIMIT 300');
     respond(200,['articles'=>$q->fetchAll()]);
+  }
+
+  if ($method === 'POST' && $action === 'profile-avatar-upload') {
+    $user=require_user();
+    if (!isset($_FILES['avatar']) || !is_array($_FILES['avatar'])) respond(422,['error'=>'Choose an image to upload.']);
+    $file=$_FILES['avatar'];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK) respond(422,['error'=>'The image upload failed.']);
+    if ((int)($file['size']??0)<1 || (int)$file['size']>4*1024*1024) respond(413,['error'=>'Image must be 4 MB or smaller.']);
+    if (!is_uploaded_file($file['tmp_name']??'')) respond(400,['error'=>'Invalid uploaded file.']);
+    $image=@getimagesize($file['tmp_name']);
+    $mime=$image['mime']??'';
+    $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif'];
+    if (!$image || !isset($extensions[$mime])) respond(415,['error'=>'Only JPG, PNG, WEBP and GIF images are supported.']);
+    $directory=dirname(__DIR__).'/uploads/avatars';
+    if (!is_dir($directory) && !mkdir($directory,0755,true) && !is_dir($directory)) respond(500,['error'=>'Could not create the avatar storage directory.']);
+    $filename=bin2hex(random_bytes(18)).'.'.$extensions[$mime];
+    $destination=$directory.'/'.$filename;
+    if (!move_uploaded_file($file['tmp_name'],$destination)) respond(500,['error'=>'Could not save the uploaded image.']);
+    $base=rtrim(dirname(dirname($_SERVER['SCRIPT_NAME']??'/api-php/index.php')),'/');
+    $avatarUrl=$base.'/uploads/avatars/'.$filename;
+    try {
+      $q=db()->prepare('UPDATE users SET avatar_url=? WHERE id=?');
+      $q->execute([$avatarUrl,(int)$user['id']]);
+    } catch(Throwable $e) {
+      @unlink($destination);
+      respond(500,['error'=>'Profile image storage is not available.']);
+    }
+    $old=(string)($user['avatar_url']??'');
+    if (strpos($old,'/uploads/avatars/')!==false) {
+      $oldPath=dirname(__DIR__).'/uploads/avatars/'.basename(parse_url($old,PHP_URL_PATH)?:'');
+      if (is_file($oldPath)) @unlink($oldPath);
+    }
+    respond(200,['user'=>current_user(),'message'=>'Profile picture updated.']);
   }
 
   if ($method !== 'POST') respond(405,['error'=>'Method not allowed.']);

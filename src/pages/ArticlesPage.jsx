@@ -43,7 +43,8 @@ export default function ArticlesPage() {
   const ui = articleUi[lang] || articleUi['en-US'];
   const [query, setQuery] = useState('');
   const [managedArticles, setManagedArticles] = useState([]);
-  useEffect(() => { fetch('/api-php/index.php?action=articles').then(r => r.ok ? r.json() : null).then(d => { if (d?.articles) setManagedArticles(d.articles); }).catch(() => {}); }, []);
+  const [managedLoaded, setManagedLoaded] = useState(false);
+  useEffect(() => { fetch('/api-php/index.php?action=articles').then(r => r.ok ? r.json() : null).then(d => { if (d?.articles) setManagedArticles(d.articles); }).catch(() => {}).finally(() => setManagedLoaded(true)); }, []);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
@@ -62,6 +63,7 @@ export default function ArticlesPage() {
   }, [query, lang, localizedArticles]);
 
   useEffect(() => {
+    if (articleId && !selectedArticle && !managedLoaded) return undefined;
     if (articleId && !selectedArticle) {
       navigate('/articles', { replace: true });
       return undefined;
@@ -99,7 +101,7 @@ export default function ArticlesPage() {
       document.body.style.overflow = previousOverflow;
       triggerRef.current?.focus();
     };
-  }, [selectedArticle, navigate, articleId]);
+  }, [selectedArticle, navigate, articleId, managedLoaded]);
 
   return (
     <main className="articles-page" dir={dir}>

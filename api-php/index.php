@@ -136,6 +136,18 @@ function handle_request(): void {
   $body=request_data();
 
 
+
+  if ($action === 'change-password') {
+    $user=require_user();
+    $current=(string)($body['current_password']??''); $next=(string)($body['new_password']??'');
+    if (strlen($next)<12 || strlen($next)>200) respond(422,['error'=>'New password must contain at least 12 characters.']);
+    $q=db()->prepare('SELECT password_hash FROM users WHERE id=?'); $q->execute([(int)$user['id']]); $hash=$q->fetchColumn();
+    if (!$hash || !password_verify($current,(string)$hash)) respond(403,['error'=>'Current password is incorrect.']);
+    $q=db()->prepare('UPDATE users SET password_hash=? WHERE id=?'); $q->execute([password_hash($next,PASSWORD_DEFAULT),(int)$user['id']]);
+    session_regenerate_id(true); $_SESSION['user_id']=(int)$user['id'];
+    respond(200,['message'=>'Password changed successfully.']);
+  }
+
   if ($action === 'admin-user-update') {
     $actor=require_admin();
     $id=filter_var($body['user_id']??null,FILTER_VALIDATE_INT);
@@ -165,10 +177,10 @@ function handle_request(): void {
     if (mb_strlen($title)<3 || mb_strlen($title)>180 || mb_strlen($summary)>500 || mb_strlen($content)<20 || mb_strlen($content)>50000) respond(422,['error'=>'Check title, summary and article content lengths.']);
     if (!in_array($language,['fa','en'],true) || !in_array($status,['draft','published'],true)) respond(422,['error'=>'Invalid language or publication status.']);
     if ($id) {
-      $q=$pdo=db()->prepare("UPDATE articles SET slug=?,title=?,summary=?,content=?,language=?,status=?,published_at=IF(?='published',COALESCE(published_at,NOW()),published_at),updated_at=NOW() WHERE id=?");
+      $q=db()->prepare("UPDATE articles SET slug=?,title=?,summary=?,content=?,language=?,status=?,published_at=IF(?='published',COALESCE(published_at,NOW()),published_at),updated_at=NOW() WHERE id=?");
       try { $q->execute([$slug,$title,$summary,$content,$language,$status,$status,$id]); }
       catch(PDOException $e) { if($e->getCode()==='23000') respond(409,['error'=>'This article slug is already in use.']); throw $e; }
-      if (!$q->rowCount() && $q->errorCode()!=='00000') respond(404,['error'=>'Article not found.']);
+      $check=db()->prepare('SELECT id FROM articles WHERE id=?'); $check->execute([$id]); if (!$check->fetchColumn()) respond(404,['error'=>'Article not found.']);
     } else {
       try { $q=db()->prepare("INSERT INTO articles (slug,title,summary,content,language,status,created_by,published_at) VALUES (?,?,?,?,?,?,?,IF(?='published',NOW(),NULL))"); $q->execute([$slug,$title,$summary,$content,$language,$status,(int)$actor['id'],$status]); }
       catch(PDOException $e) { if($e->getCode()==='23000') respond(409,['error'=>'This article slug is already in use.']); throw $e; }

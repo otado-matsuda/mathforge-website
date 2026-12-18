@@ -1101,3 +1101,25 @@ a.footer-link:hover {
   .hero-motion-logo .brand-logo-mark { animation: none !important; }
   .article-feature-row { opacity: 1; transform: none; transition: none; }
 }
+
+
+
+/* Account actions and collapsible menu groups */
+.header-auth-actions,.menu-auth-actions{display:inline-flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--bg-secondary)}
+.auth-nav-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;color:var(--text-primary);font-size:.84rem;font-weight:750;white-space:nowrap;transition:background .16s,color .16s}
+.auth-nav-button+.auth-nav-button{border-inline-start:1px solid var(--border)}
+.auth-nav-button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--bg-secondary))}
+.auth-nav-button.primary{background:var(--accent);color:var(--accent-contrast)}
+.auth-nav-button.primary:hover{filter:brightness(1.06)}
+.menu-auth-actions{display:flex;width:100%;margin:0 0 14px}
+.menu-auth-actions .auth-nav-button{flex:1;min-height:44px}
+.menu-accordion{border:1px solid var(--border);border-radius:13px;background:var(--bg-secondary);padding:0 13px 12px}
+.menu-accordion+.menu-accordion{margin-top:12px}
+.menu-accordion .menu-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;cursor:pointer;letter-spacing:.04em;list-style:none;color:var(--text-primary)}
+.menu-accordion .menu-section-title::-webkit-details-marker{display:none}
+.menu-accordion .menu-section-title::marker{content:""}
+.accordion-chevron{font-size:1.2rem;color:var(--text-muted);transition:transform .18s}
+.menu-accordion[open] .accordion-chevron{transform:rotate(180deg)}
+.menu-accordion .language-grid,.menu-accordion .theme-grid{padding-top:3px}
+@media(max-width:900px){.header-auth-actions .auth-nav-button{padding:7px 10px;font-size:.78rem}.header-inner{gap:10px}.header-actions{gap:8px}}
+@media(max-width:520px){.brand-name{display:none}.header-auth-actions .auth-nav-button{min-height:36px;padding:6px 9px;font-size:.72rem}.header-actions{gap:6px}.menu-btn{width:38px;height:38px}}

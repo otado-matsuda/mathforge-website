@@ -208,3 +208,15 @@
   outline-offset:1px;
 }
 .matrix-word-picker .matrix-size-current { margin-top:8px; font-size:.7rem; }
+
+
+/* Floating calculator switcher — appears only inside calculator workspaces */
+.calculator-mini-tab{position:fixed;inset-inline-end:18px;bottom:20px;z-index:75;display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none}
+.calculator-mini-trigger{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:9px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-elevated);color:var(--text-primary);box-shadow:0 10px 30px -12px var(--shadow-color);font:750 .8rem var(--font-sans);cursor:pointer;backdrop-filter:blur(14px)}
+.calculator-mini-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.calculator-mini-chevron{color:var(--text-muted);font-size:1rem}
+.calculator-mini-menu{pointer-events:auto;display:grid;gap:4px;width:190px;padding:10px;border:1px solid var(--border);border-radius:15px;background:var(--surface-elevated);box-shadow:0 18px 45px -18px var(--shadow-color);animation:fadeIn .16s ease-out}
+.calculator-mini-menu strong{padding:7px 9px 9px;color:var(--text-muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.calculator-mini-menu a{padding:9px 10px;border-radius:9px;color:var(--text-secondary);font-size:.82rem;font-weight:650}
+.calculator-mini-menu a:hover,.calculator-mini-menu a.active{background:color-mix(in srgb,var(--accent) 12%,var(--bg-secondary));color:var(--accent)}
+@media(max-width:600px){.calculator-mini-tab{inset-inline-end:12px;bottom:12px}.calculator-mini-trigger{min-height:39px;padding:8px 12px}.calculator-mini-menu{width:174px}}

@@ -11,7 +11,7 @@ const copy = {
     daily:'Daily challenge',today:'A new problem to think through',signIn:'Sign in to save your progress',
     attempts:'Attempts',accuracy:'Accuracy',correct:'Correct answers',topics:'Topic performance',
     history:'Recent activity',noHistory:'Your submitted answers will appear here.',
-    account:'Your learning space',guest:'Guest preview',name:'Display name',email:'Email address',
+    account:'Your learning space',guest:'Guest preview',guestMessage:'Sign in or create an account from the header to save your learning progress.',openAccount:'Go to account',name:'Display name',email:'Email address',
     password:'Password (at least 8 characters)',create:'Create account',login:'Sign in',
     register:'Create an account',switchLogin:'Already have an account? Sign in',
     switchRegister:'New to Learning Lab? Create an account',logout:'Sign out',
@@ -29,7 +29,7 @@ const copy = {
     daily:'چالش روز',today:'یک مسئله برای فکر کردن',signIn:'برای ذخیرهٔ پیشرفت وارد شو',
     attempts:'تعداد تلاش‌ها',accuracy:'دقت پاسخ‌ها',correct:'پاسخ‌های درست',topics:'عملکرد مباحث',
     history:'فعالیت‌های اخیر',noHistory:'پاسخ‌هایی که ثبت کنی اینجا نمایش داده می‌شوند.',
-    account:'فضای یادگیری تو',guest:'پیش‌نمایش مهمان',name:'نام نمایشی',email:'نشانی ایمیل',
+    account:'فضای یادگیری تو',guest:'پیش‌نمایش مهمان',guestMessage:'برای ذخیره پیشرفتت از دکمه‌های ورود یا ثبت‌نام در سربرگ استفاده کن.',openAccount:'رفتن به حساب کاربری',name:'نام نمایشی',email:'نشانی ایمیل',
     password:'رمز عبور (حداقل ۸ نویسه)',create:'ساخت حساب',login:'ورود',
     register:'ایجاد حساب کاربری',switchLogin:'قبلاً حساب ساخته‌ای؟ وارد شو',
     switchRegister:'حساب نداری؟ ثبت‌نام کن',logout:'خروج از حساب',
@@ -61,8 +61,6 @@ export default function LearningLabPage() {
   const t = lang.startsWith('fa') ? copy.fa : copy.en;
   const [data,setData] = useState(null);
   const [loading,setLoading] = useState(true);
-  const [authMode,setAuthMode] = useState('login');
-  const [form,setForm] = useState({name:'',email:'',password:''});
   const [answer,setAnswer] = useState('');
   const [activeQuestionIndex,setActiveQuestionIndex] = useState(0);
   const [feedback,setFeedback] = useState(null);
@@ -84,17 +82,6 @@ export default function LearningLabPage() {
   const dailyCorrectCount = questions.filter(item=>dailyResults[item.id]?.correct).length;
   const dailyPercent = questions.length ? Math.round(dailyCorrectCount*100/questions.length) : 0;
   const options = useMemo(() => Object.entries(currentQuestion?.options || {}),[currentQuestion]);
-  const updateField = (key,value) => setForm((current)=>({...current,[key]:value}));
-
-  const submitAuth = async (event) => {
-    event.preventDefault(); setBusy(true); setError('');
-    try {
-      await api(authMode === 'register' ? 'register' : 'login',form);
-      setForm({name:'',email:'',password:''}); setFeedback(null); setAnswer(''); setDailyResults({});
-      await refresh();
-    } catch (err) { setError(err.message || t.error); }
-    finally { setBusy(false); }
-  };
   const submitAnswer = async () => {
     if (!answer) { setError(t.choose); return; }
     setBusy(true); setError('');
@@ -231,18 +218,11 @@ export default function LearningLabPage() {
                 </article>
               </>
             ) : (
-              <article className="lab-panel lab-auth-panel">
+              <article className="lab-panel lab-auth-panel lab-guest-card">
                 <span className="lab-section-label">{t.guest}</span>
-                <h2>{authMode==='register' ? t.register : t.login}</h2><p>{t.signIn}</p>
-                <form onSubmit={submitAuth}>
-                  {authMode==='register' && <label>{t.name}<input value={form.name} onChange={e=>updateField('name',e.target.value)} autoComplete="name" required minLength={2} maxLength={70} /></label>}
-                  <label>{t.email}<input type="email" value={form.email} onChange={e=>updateField('email',e.target.value)} autoComplete="email" required /></label>
-                  <label>{t.password}<input type="password" value={form.password} onChange={e=>updateField('password',e.target.value)} autoComplete={authMode==='register'?'new-password':'current-password'} required minLength={8} /></label>
-                  <button className="lab-primary-btn lab-full-btn" type="submit" disabled={busy}>{busy ? '…' : authMode==='register' ? t.create : t.login}</button>
-                </form>
-                <button className="lab-text-btn" type="button" onClick={()=>{setAuthMode(authMode==='register'?'login':'register');setError('');}}>
-                  {authMode==='register' ? t.switchLogin : t.switchRegister}
-                </button>
+                <h2>{t.account}</h2>
+                <p>{t.guestMessage}</p>
+                <Link className="lab-primary-btn lab-full-btn" to="/login">{t.openAccount}</Link>
               </article>
             )}
             <div className="lab-privacy-note"><span>◈</span><p>{t.database}</p></div>

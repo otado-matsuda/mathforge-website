@@ -295,3 +295,21 @@ textarea {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
+
+
+
+/* Dedicated MathForge authentication screen */
+.auth-page{min-height:calc(100dvh - var(--header-height));display:grid;place-items:center;padding:42px 18px 70px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 52%),var(--bg)}
+.auth-card{width:min(460px,100%);padding:clamp(24px,5vw,38px);border:1px solid var(--border);border-radius:22px;background:var(--surface);box-shadow:0 24px 70px -42px var(--shadow-color)}
+.auth-back-link{display:inline-flex;margin-bottom:30px;color:var(--text-muted);font-size:.84rem}
+.auth-eyebrow{display:block;color:var(--accent);font-size:.7rem;font-weight:850;letter-spacing:.14em}
+.auth-card h1{margin:10px 0 8px;font-size:clamp(1.8rem,5vw,2.35rem);color:var(--text-primary)}
+.auth-subtitle{margin:0 0 24px;color:var(--text-secondary);line-height:1.75;font-size:.92rem}
+.auth-form{display:grid;gap:15px}
+.auth-form label{display:grid;gap:7px;color:var(--text-secondary);font-size:.8rem;font-weight:750}
+.auth-form input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text-primary);font:inherit}
+.auth-form input:focus{outline:2px solid color-mix(in srgb,var(--accent) 32%,transparent);border-color:var(--accent)}
+.auth-submit{min-height:46px;margin-top:5px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--accent-contrast);font:750 .9rem var(--font-sans);cursor:pointer}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-switch{width:100%;margin-top:18px;padding:9px;border:0;background:transparent;color:var(--accent);font:700 .84rem var(--font-sans);cursor:pointer}
+.auth-error{margin:0 0 16px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--warning) 45%,var(--border));border-radius:10px;background:var(--bg-secondary);color:var(--text-primary);font-size:.85rem}

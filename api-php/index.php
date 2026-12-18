@@ -60,8 +60,10 @@ function require_user(): array {
   if (!$user) respond(401, ['error'=>'Please sign in to use your Learning Lab.']);
   return $user;
 }
-function public_question(array $q): array {
-  return ['id'=>(int)$q['id'],'topic'=>$q['topic'],'level'=>$q['level'],'prompt'=>$q['prompt'],'options'=>json_decode($q['options_json'],true) ?: []];
+function public_question(array $q, string $lang): array {
+  $prompt = $lang === 'fa' && !empty($q['prompt_fa']) ? $q['prompt_fa'] : $q['prompt'];
+  $optionsJson = $lang === 'fa' && !empty($q['options_fa']) ? $q['options_fa'] : $q['options_json'];
+  return ['id'=>(int)$q['id'],'topic'=>$q['topic'],'level'=>$q['level'],'prompt'=>$prompt,'options'=>json_decode($optionsJson,true) ?: []];
 }
 function handle_request(): void {
   $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -74,6 +76,7 @@ function handle_request(): void {
 
   if ($method === 'GET' && $action === 'dashboard') {
     $pdo = db();
+    $lang = (($_GET['lang'] ?? 'en') === 'fa') ? 'fa' : 'en';
     $user = current_user();
     $count = (int)$pdo->query('SELECT COUNT(*) FROM questions WHERE is_active=1')->fetchColumn();
     if ($count < 1) respond(503, ['error'=>'No practice questions have been added yet.']);
@@ -91,10 +94,10 @@ function handle_request(): void {
       $q=$pdo->prepare('SELECT q.topic, COUNT(a.id) attempts, COALESCE(SUM(a.is_correct),0) correct FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? GROUP BY q.topic ORDER BY attempts DESC');
       $q->execute([(int)$user['id']]);
       $stats['topics']=array_map(static fn($r)=>['topic'=>$r['topic'],'attempts'=>(int)$r['attempts'],'accuracy'=>(int)round((int)$r['correct']*100/max(1,(int)$r['attempts']) )],$q->fetchAll());
-      $q=$pdo->prepare('SELECT q.topic,q.prompt,a.selected_answer,a.is_correct,a.created_at FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 8');
+      $q=$pdo->prepare('SELECT q.topic,q.prompt,q.prompt_fa,a.selected_answer,a.is_correct,a.created_at FROM learning_attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 8');
       $q->execute([(int)$user['id']]); $recent=$q->fetchAll();
     }
-    respond(200,['user'=>$user,'question'=>public_question($question),'stats'=>$stats,'recent'=>$recent]);
+    respond(200,['user'=>$user,'question'=>public_question($question,$lang),'stats'=>$stats,'recent'=>$recent]);
   }
 
   if ($method !== 'POST') respond(405,['error'=>'Method not allowed.']);
@@ -128,12 +131,13 @@ function handle_request(): void {
   if ($action === 'attempt') {
     $user=require_user(); $id=filter_var($body['question_id']??null,FILTER_VALIDATE_INT); $answer=strtoupper(trim((string)($body['answer']??'')));
     if (!$id || !in_array($answer,['A','B','C','D'],true)) respond(422,['error'=>'Choose one of the available answers.']);
-    $pdo=db(); $q=$pdo->prepare('SELECT answer_key,explanation,topic FROM questions WHERE id=? AND is_active=1'); $q->execute([$id]); $question=$q->fetch();
+    $pdo=db(); $q=$pdo->prepare('SELECT answer_key,explanation,explanation_fa,topic FROM questions WHERE id=? AND is_active=1'); $q->execute([$id]); $question=$q->fetch();
     if (!$question) respond(404,['error'=>'This question is no longer available.']);
     $correct=hash_equals((string)$question['answer_key'],$answer);
     $q=$pdo->prepare('INSERT INTO learning_attempts (user_id,question_id,selected_answer,is_correct) VALUES (?,?,?,?)');
     $q->execute([(int)$user['id'],$id,$answer,$correct?1:0]);
-    respond(200,['correct'=>$correct,'correct_answer'=>$question['answer_key'],'explanation'=>$question['explanation'],'topic'=>$question['topic'],'message'=>$correct?'Correct. Keep going!':'Review the explanation and keep practicing.']);
+    $explanation = (($body['lang'] ?? 'en') === 'fa' && !empty($question['explanation_fa'])) ? $question['explanation_fa'] : $question['explanation'];
+    respond(200,['correct'=>$correct,'correct_answer'=>$question['answer_key'],'explanation'=>$explanation,'topic'=>$question['topic'],'message'=>$correct?'Correct. Keep going!':'Review the explanation and keep practicing.']);
   }
   respond(404,['error'=>'Unknown API action.']);
 }

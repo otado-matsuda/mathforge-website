@@ -40,8 +40,9 @@ const copy = {
   },
 };
 
-async function api(action, body) {
-  const response = await fetch(API + '?action=' + encodeURIComponent(action), {
+async function api(action, body, locale) {
+  const languageQuery = locale === 'fa' ? '&lang=fa' : '';
+  const response = await fetch(API + '?action=' + encodeURIComponent(action) + languageQuery, {
     method: body ? 'POST' : 'GET',
     credentials: 'same-origin',
     headers: body ? { 'Content-Type':'application/json' } : {},
@@ -66,10 +67,10 @@ export default function LearningLabPage() {
 
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
-    try { setData(await api('dashboard')); }
+    try { setData(await api('dashboard', null, lang.startsWith('fa') ? 'fa' : 'en')); }
     catch (err) { setError(err.message || t.error); }
     finally { setLoading(false); }
-  },[t.error]);
+  },[t.error,lang]);
   useEffect(() => { refresh(); },[refresh]);
 
   const options = useMemo(() => Object.entries(data?.question?.options || {}),[data?.question]);
@@ -88,7 +89,7 @@ export default function LearningLabPage() {
     if (!answer) { setError(t.choose); return; }
     setBusy(true); setError('');
     try {
-      const result = await api('attempt',{question_id:data.question.id,answer});
+      const result = await api('attempt',{question_id:data.question.id,answer,lang:lang.startsWith('fa')?'fa':'en'});
       setFeedback(result); await refresh();
     } catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
@@ -161,7 +162,7 @@ export default function LearningLabPage() {
                   {data.recent.map((item,index)=>(
                     <div className="lab-activity-row" key={item.created_at + '-' + index}>
                       <span className={'lab-activity-mark ' + (Number(item.is_correct) ? 'good' : 'bad')}>{Number(item.is_correct) ? '✓' : '–'}</span>
-                      <div><strong>{item.topic}</strong><p>{item.prompt}</p></div>
+                      <div><strong>{item.topic}</strong><p>{lang.startsWith('fa') && item.prompt_fa ? item.prompt_fa : item.prompt}</p></div>
                       <time>{new Date(item.created_at + 'Z').toLocaleDateString(lang)}</time>
                     </div>
                   ))}

@@ -1,7 +1,7 @@
 # راه‌اندازی MathForge Learning Lab روی هاست
 
 ## پیش‌نیازها
-- PHP 8.1+ با افزونه‌های PDO و PDO_MySQL
+- PHP 8.1+ با افزونه‌های PDO، PDO_MySQL و mbstring
 - MySQL 8+ یا MariaDB سازگار با نوع JSON
 - اجرای PHP در مسیر اصلی سایت و HTTPS فعال
 

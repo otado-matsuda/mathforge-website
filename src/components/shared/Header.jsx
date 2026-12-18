@@ -14,6 +14,8 @@ export default function Header() {
   const { t, lang, setLang, languages, formatDateTime, timeZone } = useLanguage();
   const { theme, setTheme, themes } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,6 +89,10 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
+            <div className="header-auth-actions">
+              <Link to="/login" className="auth-nav-button">{t('nav.login')}</Link>
+              <Link to="/signup" className="auth-nav-button primary">{t('nav.signup')}</Link>
+            </div>
             <button
               type="button"
               className="menu-btn"
@@ -140,6 +146,10 @@ export default function Header() {
               {t(`nav.${item.key}`)}
             </Link>
           ))}
+          <div className="menu-auth-actions">
+            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
+            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
+          </div>
           <Link to="/profile" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.profile')}</Link>
           <Link to="/learning-lab" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Learning Lab</Link>
           <Link to="/math-ai" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Math AI</Link>
@@ -155,8 +165,8 @@ export default function Header() {
           </div>
         </div>
 
-        <div className="menu-section">
-          <div className="menu-section-title">{t('nav.language')}</div>
+        <details className="menu-section menu-accordion" open={languageOpen} onToggle={(event) => setLanguageOpen(event.currentTarget.open)}>
+          <summary className="menu-section-title">{t('nav.language')}<span className="accordion-chevron" aria-hidden="true">⌄</span></summary>
           <div className="language-grid" role="group" aria-label={t('nav.language')}>
             {languages.map((language) => (
               <button key={language.code} type="button" className={`language-option ${lang === language.code ? 'active' : ''}`} aria-pressed={lang === language.code} onClick={() => setLang(language.code)}>
@@ -165,10 +175,10 @@ export default function Header() {
               </button>
             ))}
           </div>
-        </div>
+        </details>
 
-        <div className="menu-section">
-          <div className="menu-section-title">{t('nav.theme')}</div>
+        <details className="menu-section menu-accordion" open={themeOpen} onToggle={(event) => setThemeOpen(event.currentTarget.open)}>
+          <summary className="menu-section-title">{t('nav.theme')}<span className="accordion-chevron" aria-hidden="true">⌄</span></summary>
           <div className="theme-grid" role="radiogroup" aria-label={t('themes.label')}>
             {themes.map((th) => {
               const preview = themePreviews[th.id] || { bg: '#888', accent: '#fff' };
@@ -193,7 +203,7 @@ export default function Header() {
               );
             })}
           </div>
-        </div>
+        </details>
       </aside>
     </>
   );

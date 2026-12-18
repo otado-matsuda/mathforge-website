@@ -25,6 +25,15 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Set up PHP for Learning Lab syntax checks
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+
+      - name: Validate PHP API syntax
+        run: php -l api-php/index.php && php -l api-php/config.example.php
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

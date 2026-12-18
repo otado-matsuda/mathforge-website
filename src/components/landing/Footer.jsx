@@ -39,6 +39,7 @@ export default function Footer() {
           {sectionLink('tools', 'tools')}
           {sectionLink('about', 'about')}
           <Link to="/articles" className="footer-link">{t('nav.articles')}</Link>
+          <Link to="/learning-lab" className="footer-link">Learning Lab</Link>
         </nav>
 
         <nav className="footer-col" aria-label={t('footer.toolsTitle')}>

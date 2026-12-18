@@ -81,6 +81,7 @@ export default function Header() {
                 {t(`nav.${item.key}`)}
               </Link>
             ))}
+            <Link to="/learning-lab" className="nav-link">Learning Lab</Link>
             <Link to="/math-ai" className="nav-link">{t('nav.mathAI')}</Link>
             <Link to="/articles" className="nav-link">{t('nav.articles')}</Link>
           </nav>
@@ -139,6 +140,7 @@ export default function Header() {
               {t(`nav.${item.key}`)}
             </Link>
           ))}
+          <Link to="/learning-lab" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Learning Lab</Link>
           <Link to="/math-ai" className="menu-nav-link" onClick={() => setMenuOpen(false)}>Math AI</Link>
           <Link to="/articles" className="menu-nav-link" onClick={() => setMenuOpen(false)}>{t('nav.articles')}</Link>
         </nav>

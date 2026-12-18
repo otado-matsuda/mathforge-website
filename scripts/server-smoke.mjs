@@ -4,6 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
+import { request as httpRequest } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const reservation = createServer();
@@ -110,8 +111,15 @@ try {
   const head = await fetch(base + '/', { method: 'HEAD' });
   check('HEAD request returns headers without a body', head.status === 200 && Number(head.headers.get('content-length')) > 0 && (await head.text()) === '');
 
-  const gzip = await fetch(base + '/', { headers: { 'Accept-Encoding': 'gzip' } });
-  check('gzip compression is enabled for HTML', gzip.status === 200 && gzip.headers.get('content-encoding') === 'gzip');
+  const gzipHeaders = await new Promise((resolve, reject) => {
+    const request = httpRequest(base + '/', { headers: { 'Accept-Encoding': 'gzip' } }, (response) => {
+      response.resume();
+      response.once('end', () => resolve(response.headers));
+    });
+    request.once('error', reject);
+    request.end();
+  });
+  check('gzip compression is enabled for HTML', gzipHeaders['content-encoding'] === 'gzip');
 
   const method = await fetch(base + '/unknown', { method: 'POST' });
   check('unsupported HTTP methods return 405', method.status === 405 && method.headers.get('allow') === 'GET, HEAD');

@@ -175,7 +175,7 @@ function socialHtml(html, pathname) {
     '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
     '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
   ].join('\n    ');
-  output = output.replace('</head>', '    <link rel="canonical" href="' + escapeHtml(canonical) + '" />\\n    ' + imageTags + '\\n  </head>');
+  output = output.replace('</head>', '    <link rel="canonical" href="' + escapeHtml(canonical) + '" />\n    ' + imageTags + '\n  </head>');
   return output;
 }
 

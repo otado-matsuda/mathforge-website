@@ -10,9 +10,6 @@ import alBiruniArtwork from '../assets/articles/al-biruni.svg';
 import euclidArtwork from '../assets/articles/euclid.svg';
 import newtonArtwork from '../assets/articles/newton.svg';
 import gaussArtwork from '../assets/articles/gauss.svg';
-import noetherArtwork from '../assets/articles/noether.jpg';
-import ramanujanArtwork from '../assets/articles/ramanujan.jpg';
-import fibonacciArtwork from '../assets/articles/fibonacci.jpg';
 import KaTeXView from '../components/shared/KaTeXView.jsx';
 
 const ARTICLE_ARTWORK = {
@@ -23,9 +20,6 @@ const ARTICLE_ARTWORK = {
   euclid: euclidArtwork,
   newton: newtonArtwork,
   gauss: gaussArtwork,
-  noether: noetherArtwork,
-  ramanujan: ramanujanArtwork,
-  fibonacci: fibonacciArtwork,
 };
 
 function Artwork({ article }) {

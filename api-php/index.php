@@ -264,7 +264,6 @@ function handle_request(): void {
     $directory=dirname(__DIR__).'/uploads/avatars';
     if (!is_dir($directory) && !mkdir($directory,0755,true) && !is_dir($directory)) respond(500,['error'=>'Could not create the avatar storage directory. Check write permissions for /uploads/avatars.']);
     if (!is_writable($directory)) respond(500,['error'=>'The avatar storage directory exists but is not writable by PHP. Check hosting folder permissions for /uploads/avatars.']);
-    if (!is_writable($directory)) respond(500,['error'=>'The avatar storage directory exists but is not writable by PHP. Check hosting folder permissions for /uploads/avatars.']);
     $filename=bin2hex(random_bytes(18)).'.'.$extensions[$mime];
     $destination=$directory.'/'.$filename;
     if (!move_uploaded_file($file['tmp_name'],$destination)) respond(500,['error'=>'PHP received the image but could not move it into /uploads/avatars. Check hosting disk space and folder permissions.']);

@@ -12,4 +12,9 @@ return [
     'user' => 'ad21e1_mathforge',
     'password' => 'REPLACE_WITH_YOUR_DATABASE_PASSWORD',
   ],
+  'jwt' => [
+    // Set this on the host to a private random 64+ character secret.
+    // Example generator: bin2hex(random_bytes(32))
+    'secret' => 'REPLACE_WITH_64_CHAR_RANDOM_SECRET',
+  ],
 ];

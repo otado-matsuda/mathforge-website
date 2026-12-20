@@ -45,6 +45,22 @@ export default function AuthPage({ initialMode = 'login' }) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || copy.error);
+
+      // Confirm that the browser accepted the auth cookies before leaving this
+      // page. A successful POST alone does not prove the next request is signed in.
+      const verifyResponse = await fetch(API + '?action=auth-me', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' },
+      });
+      const verified = await verifyResponse.json().catch(() => ({}));
+      if (!verifyResponse.ok || !verified?.user) {
+        throw new Error(fa
+          ? 'ورود انجام شد، اما تأیید نشست حساب ممکن نشد. لطفاً دوباره تلاش کن.'
+          : 'Your account was accepted, but the sign-in could not be confirmed. Please try again.');
+      }
+
       window.dispatchEvent(new Event('mathforge:auth-changed'));
       const destination = location.state?.from || '/learning-lab';
       navigate(destination, { replace: true });

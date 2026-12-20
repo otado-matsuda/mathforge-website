@@ -571,7 +571,7 @@ function handle_request(): void {
     catch (PDOException $e) { if ($e->getCode()==='23000') respond(409,['error'=>'An account with this email already exists.']); throw $e; }
     $newUserId=(int)$pdo->lastInsertId();
     issue_auth_tokens($newUserId, true);
-    respond(201,['user'=>find_auth_user($newUserId),'message'=>'Your Learning Lab account is ready.']);
+    respond(201,['user'=>current_user(),'message'=>'Your Learning Lab account is ready.']);
   }
 
   if ($action === 'login') {
@@ -580,7 +580,7 @@ function handle_request(): void {
     if (!$record || !password_verify($password,$record['password_hash'])) respond(401,['error'=>'Email or password is incorrect.']);
     if (!(int)$record['is_active']) respond(403,['error'=>'This account has been disabled.']);
     issue_auth_tokens((int)$record['id'], !empty($body['remember_me']));
-    respond(200,['user'=>find_auth_user((int)$record['id']),'message'=>'Welcome back.']);
+    respond(200,['user'=>current_user(),'message'=>'Welcome back.']);
   }
 
   if ($action === 'logout') {

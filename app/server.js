@@ -164,6 +164,7 @@ function socialHtml(html, pathname) {
   output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
   output = setTag(output, 'name', 'twitter:title', title);
   output = setTag(output, 'name', 'twitter:description', description);
+  output = output.replace(/<link\\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
   output = output.replace(/\s*<meta\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
   output = output.replace(/\s*<meta\s+name="twitter:image"[^>]*>/gi, '');
   const imageTags = [
@@ -175,7 +176,7 @@ function socialHtml(html, pathname) {
     '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
     '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
   ].join('\n    ');
-  output = output.replace('</head>', '    <link rel="canonical" href="' + escapeHtml(canonical) + '" />\n    ' + imageTags + '\n  </head>');
+  output = output.replace('</head>', '    ' + imageTags + '\n  </head>');
   return output;
 }
 

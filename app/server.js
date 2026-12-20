@@ -79,6 +79,106 @@ const MOUNT_PREFIX = '/' + path.basename(__dirname);
 // Keep the old /app2 prefix working during hosting-panel migration, even
 // though app2 is no longer built or stored in the repository.
 const MOUNT_PREFIXES = [...new Set([MOUNT_PREFIX, '/app2'])];
+const SOCIAL_BOTS = /facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|skypeuripreview|viber|pinterest|redditbot|google-inspectiontool/i;
+const SOCIAL_IMAGE = 'https://mathforge.hexora.ir/app/favicon-512x512.png';
+
+const SOCIAL_PAGES = {
+  '/': {
+    title: 'MathForge — Mathematical Tools, Calculators & Learning',
+    description: 'Explore MathForge: graph functions, solve equations, use scientific and geometry calculators, work with matrices, and learn mathematics in one workspace.'
+  },
+  '/graphing-calculator': {
+    title: 'Online Graphing Calculator | MathForge',
+    description: 'Plot mathematical functions, explore graphs, compare equations and investigate their behavior with the MathForge online graphing calculator.'
+  },
+  '/scientific-calculator': {
+    title: 'Scientific Calculator Online | MathForge',
+    description: 'Calculate with trigonometry, logarithms, powers, roots and scientific functions using the MathForge online scientific calculator.'
+  },
+  '/equation-solver': {
+    title: 'Equation Solver | MathForge',
+    description: 'Solve mathematical equations with MathForge. Work through algebraic problems and understand the steps behind the solution.'
+  },
+  '/matrix-calculator': {
+    title: 'Matrix Calculator | MathForge',
+    description: 'Perform matrix operations and explore linear algebra with the MathForge online matrix calculator.'
+  },
+  '/analysis-calculator': {
+    title: 'Function Analysis Tools | MathForge',
+    description: 'Explore function behavior, graphs and mathematical analysis with the MathForge analysis workspace.'
+  },
+  '/geometry-calculator': {
+    title: 'Geometry Calculator | MathForge',
+    description: 'Explore geometry, shapes, measurements and mathematical relationships with MathForge geometry tools.'
+  },
+  '/math-ai': {
+    title: 'Math AI — Mathematics Assistant | MathForge',
+    description: 'Get step-by-step help with mathematical questions using MathForge Math AI, your mathematics learning assistant.'
+  },
+  '/learning-lab': {
+    title: 'Math Learning Lab | MathForge',
+    description: 'Practice mathematics, explore learning activities and build problem-solving skills in the MathForge Learning Lab.'
+  },
+  '/articles': {
+    title: 'Mathematics Articles & Guides | MathForge',
+    description: 'Read mathematics articles, explanations and learning guides from MathForge.'
+  }
+};
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function socialPageForPath(pathname) {
+  let route = pathname;
+  const mount = MOUNT_PREFIXES.find((prefix) => route === prefix || route.startsWith(prefix + '/'));
+  if (mount) route = route.slice(mount.length) || '/';
+  if (route.length > 1) route = route.replace(/\\/+$/, '');
+  if (route.startsWith('/articles/')) {
+    return {
+      title: 'Mathematics Article | MathForge',
+      description: 'Explore this mathematics article on MathForge, with explanations and resources for learning mathematics.'
+    };
+  }
+  return SOCIAL_PAGES[route] || null;
+}
+
+function socialHtml(html, pathname) {
+  const page = socialPageForPath(pathname);
+  if (!page) return html;
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const canonical = 'https://mathforge.hexora.ir' + (pathname.startsWith('/app2') ? '/app2' : '/app') +
+    (pathname.replace(/^\\/app2?/, '').replace(/\\/+$/, '') || '/') ;
+  const setTag = (source, attribute, key, content) => {
+    const tag = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
+    const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
+    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\\n  </head>');
+  };
+  let output = html.replace(/<title>[^<]*<\\/title>/i, '<title>' + title + '</title>');
+  output = setTag(output, 'name', 'description', description);
+  output = setTag(output, 'property', 'og:title', title);
+  output = setTag(output, 'property', 'og:description', description);
+  output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
+  output = setTag(output, 'name', 'twitter:title', title);
+  output = setTag(output, 'name', 'twitter:description', description);
+  output = output.replace(/\\s*<meta\\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
+  output = output.replace(/\\s*<meta\\s+name="twitter:image"[^>]*>/gi, '');
+  const imageTags = [
+    '<meta property="og:image" content="' + SOCIAL_IMAGE + '" />',
+    '<meta property="og:image:secure_url" content="' + SOCIAL_IMAGE + '" />',
+    '<meta property="og:image:type" content="image/png" />',
+    '<meta property="og:image:width" content="512" />',
+    '<meta property="og:image:height" content="512" />',
+    '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
+    '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
+  ].join('\\n    ');
+  output = output.replace('</head>', '    <link rel="canonical" href="' + escapeHtml(canonical) + '" />\\n    ' + imageTags + '\\n  </head>');
+  return output;
+}
+
 
 function statFile(base) {
   let filePath = base;
@@ -270,7 +370,27 @@ function handle(req, res) {
     sendError(res, 404, 'Not found');
     return;
   }
-  const stat = statOrNull(filePath);
+const stat = statOrNull(filePath);
+  const userAgent = req.headers['user-agent'] || '';
+  if (path.basename(filePath) === 'index.html' && SOCIAL_BOTS.test(userAgent)) {
+    try {
+      const html = socialHtml(fs.readFileSync(filePath, 'utf8'), pathname);
+      const body = Buffer.from(html, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': body.length,
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        'Vary': 'User-Agent',
+      });
+      if (req.method === 'HEAD') res.end();
+      else res.end(body);
+      return;
+    } catch (error) {
+      // Fall through to the regular static response if metadata rendering fails.
+    }
+  }
+
 
   const ext = path.extname(filePath).toLowerCase();
   const type = MIME[ext] || 'application/octet-stream';

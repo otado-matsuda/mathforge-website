@@ -74,6 +74,12 @@ try {
   const spa = await fetch(base + '/app/tools/graphing-calculator');
   check('mounted SPA route falls back to index.html', spa.status === 200 && (await spa.text()).includes('MathForge'));
 
+  const profile = await fetch(base + '/app/profile');
+  check('/app/profile refresh serves the app shell', profile.status === 200 && (await profile.text()).includes('MathForge'));
+
+  const learningLab = await fetch(base + '/app/learning-lab');
+  check('/app/learning-lab refresh serves the app shell', learningLab.status === 200 && (await learningLab.text()).includes('MathForge'));
+
   const oldSpa = await fetch(base + '/app2/tools/graphing-calculator');
   check('legacy mounted SPA route falls back to index.html', oldSpa.status === 200 && (await oldSpa.text()).includes('MathForge'));
 

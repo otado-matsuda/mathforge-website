@@ -316,3 +316,4 @@ textarea {
 
 .auth-remember{display:flex;align-items:center;gap:9px;color:var(--text-secondary);font-size:.84rem;font-weight:600;cursor:pointer;user-select:none}
 .auth-remember input{width:17px;height:17px;min-width:17px;min-height:17px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;accent-color:var(--accent);cursor:pointer}
+\n.menu-account-link{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-secondary)}.menu-account-avatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--surface);color:var(--accent);font-weight:850}.menu-account-link>span:last-child{display:grid;min-width:0}.menu-account-link strong{font-size:.86rem}.menu-account-link small{overflow:hidden;color:var(--text-muted);font-size:.72rem;text-overflow:ellipsis;white-space:nowrap}

@@ -141,6 +141,11 @@ function handle_request(): void {
     respond(200, ['ok'=>true,'service'=>'MathForge Learning Lab API','database'=>'connected']);
   }
 
+  // Lightweight session check for the global navigation; does not build daily questions.
+  if ($method === 'GET' && $action === 'session') {
+    respond(200, ['user'=>current_user()]);
+  }
+
   if ($method === 'GET' && $action === 'dashboard') {
     $pdo = db();
     $lang = (($_GET['lang'] ?? 'en') === 'fa') ? 'fa' : 'en';

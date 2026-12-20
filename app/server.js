@@ -240,56 +240,6 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function socialPageForPath(pathname) {
-  let route = pathname;
-  const mount = MOUNT_PREFIXES.find((prefix) => route === prefix || route.startsWith(prefix + '/'));
-  if (mount) route = route.slice(mount.length) || '/';
-  if (route.length > 1) route = route.replace(/\/+$/, '');
-  if (route.startsWith('/articles/')) {
-    return {
-      title: 'Mathematics Article | MathForge',
-      description: 'Explore this mathematics article on MathForge, with explanations and resources for learning mathematics.'
-    };
-  }
-  return SOCIAL_PAGES[route] || null;
-}
-
-function socialHtml(html, pathname) {
-  const page = socialPageForPath(pathname);
-  if (!page) return html;
-  const title = escapeHtml(page.title);
-  const description = escapeHtml(page.description);
-  const canonical = 'https://mathforge.hexora.ir' + (pathname.startsWith('/app2') ? '/app2' : '/app') +
-    (pathname.replace(/^\/app2?/, '').replace(/\/+$/, '') || '/') ;
-  const setTag = (source, attribute, key, content) => {
-    const tag = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
-    const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
-    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\n  </head>');
-  };
-  let output = html.replace(/<title>[^<]*<\/title>/i, '<title>' + title + '</title>');
-  output = setTag(output, 'name', 'description', description);
-  output = setTag(output, 'property', 'og:title', title);
-  output = setTag(output, 'property', 'og:description', description);
-  output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
-  output = setTag(output, 'name', 'twitter:title', title);
-  output = setTag(output, 'name', 'twitter:description', description);
-  output = output.replace(/<link\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
-  output = output.replace(/\s*<meta\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
-  output = output.replace(/\s*<meta\s+name="twitter:image"[^>]*>/gi, '');
-  const imageTags = [
-    '<meta property="og:image" content="' + SOCIAL_IMAGE + '" />',
-    '<meta property="og:image:secure_url" content="' + SOCIAL_IMAGE + '" />',
-    '<meta property="og:image:type" content="image/png" />',
-    '<meta property="og:image:width" content="512" />',
-    '<meta property="og:image:height" content="512" />',
-    '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
-    '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
-  ].join('\n    ');
-  output = output.replace('</head>', '    ' + imageTags + '\n  </head>');
-  return output;
-}
-
-
 function statFile(base) {
   let filePath = base;
   let stat = statOrNull(filePath);

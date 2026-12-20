@@ -1138,3 +1138,48 @@ a.footer-link:hover {
 @media (max-width: 380px) {
   .tools-quick-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Mobile regression fix: keep tool index numbers on one line. */
+.tool-quick-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.tool-quick-link .tool-quick-index {
+  display: inline-block;
+  flex: 0 0 2ch;
+  width: 2ch;
+  min-width: 2ch;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.tool-quick-link > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-quick-link .tool-quick-plus {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+@media (max-width: 760px) {
+  .tools-quick-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .tool-quick-link {
+    min-height: 64px;
+    gap: 9px;
+    padding: 13px 11px;
+  }
+}
+@media (max-width: 360px) {
+  .tools-quick-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

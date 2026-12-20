@@ -45,7 +45,7 @@ export default function AuthPage({ initialMode = 'login' }) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || copy.error);
-      const destination = location.state?.from || '/learning-lab';
+      window.dispatchEvent(new Event('mathforge:auth-changed'));\n      const destination = location.state?.from || '/learning-lab';
       navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || copy.error);

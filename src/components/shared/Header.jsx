@@ -24,7 +24,7 @@ export default function Header() {
   // Keep the header account controls in sync with the server session.
   useEffect(() => {
     let active = true;
-    const refreshAccount = () => fetch('/api-php/index.php?action=dashboard', { credentials: 'same-origin', cache: 'no-store' })
+    const refreshAccount = () => fetch('/api-php/index.php?action=session', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
       .then((payload) => { if (active) setAccount(payload?.user || null); })
       .catch(() => { if (active) setAccount(null); });

@@ -63,10 +63,20 @@ function jwt_decode(string $token, bool $allowExpired = false): ?array {
   return $claims;
 }
 function set_auth_cookie(string $name, string $value, int $expires): void {
-  setcookie($name, $value, [
+  $options = [
     'expires'=>$expires, 'path'=>'/', 'secure'=>cookie_is_secure(),
     'httponly'=>true, 'samesite'=>'Lax'
-  ]);
+  ];
+  if (!headers_sent()) {
+    setcookie($name, $value, $options);
+  }
+  // PHP does not update $_COOKIE after setcookie(). Mirror the newly issued
+  // value for the remainder of this request so current_user() can resolve it.
+  if ($expires > time() && $value !== '') {
+    $_COOKIE[$name] = $value;
+  } else {
+    unset($_COOKIE[$name]);
+  }
 }
 function clear_auth_cookies(): void {
   foreach (['mathforge_access','mathforge_refresh'] as $name) {

@@ -238,9 +238,18 @@ function handle_request(): void {
 
   if ($method === 'POST' && $action === 'profile-avatar-upload') {
     $user=require_user();
-    if (!isset($_FILES['avatar']) || !is_array($_FILES['avatar'])) respond(422,['error'=>'Choose an image to upload.']);
+    if (!isset($_FILES['avatar']) || !is_array($_FILES['avatar'])) {
+      $contentLength=(int)($_SERVER['CONTENT_LENGTH']??0);
+      $postLimit=ini_get('post_max_size') ?: 'unknown';
+      if ($contentLength>0) respond(413,['error'=>'The server rejected the upload before PHP received the file. The request may exceed the hosting post_max_size limit ('.$postLimit.').']);
+      respond(422,['error'=>'No image file reached the server. Please choose the image again and retry.']);
+    }
     $file=$_FILES['avatar'];
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK) respond(422,['error'=>'The image upload failed.']);
+    $uploadError=(int)($file['error']??UPLOAD_ERR_NO_FILE);
+    if ($uploadError!==UPLOAD_ERR_OK) {
+      $messages=[UPLOAD_ERR_INI_SIZE=>'The image exceeds the hosting upload_max_filesize limit ('.(ini_get('upload_max_filesize')?:'unknown').').',UPLOAD_ERR_FORM_SIZE=>'The image exceeds the form upload limit.',UPLOAD_ERR_PARTIAL=>'The image was only partially uploaded. Please retry.',UPLOAD_ERR_NO_FILE=>'No image file was selected.',UPLOAD_ERR_NO_TMP_DIR=>'The hosting server has no temporary upload directory configured.',UPLOAD_ERR_CANT_WRITE=>'The hosting server could not write the temporary upload file.',UPLOAD_ERR_EXTENSION=>'A server extension stopped the image upload.'];
+      respond(422,['error'=>$messages[$uploadError]??'The server could not receive this image (upload error '.$uploadError.').']);
+    }
     if ((int)($file['size']??0)<1 || (int)$file['size']>4*1024*1024) respond(413,['error'=>'Image must be 4 MB or smaller.']);
     if (!is_uploaded_file($file['tmp_name']??'')) respond(400,['error'=>'Invalid uploaded file.']);
     $image=@getimagesize($file['tmp_name']);
@@ -248,7 +257,9 @@ function handle_request(): void {
     $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif'];
     if (!$image || !isset($extensions[$mime])) respond(415,['error'=>'Only JPG, PNG, WEBP and GIF images are supported.']);
     $directory=dirname(__DIR__).'/uploads/avatars';
-    if (!is_dir($directory) && !mkdir($directory,0755,true) && !is_dir($directory)) respond(500,['error'=>'Could not create the avatar storage directory. Check write permissions for /uploads/avatars.']);\n    if (!is_writable($directory)) respond(500,['error'=>'The avatar storage directory exists but is not writable by PHP. Check hosting folder permissions for /uploads/avatars.']);
+    if (!is_dir($directory) && !mkdir($directory,0755,true) && !is_dir($directory)) respond(500,['error'=>'Could not create the avatar storage directory. Check write permissions for /uploads/avatars.']);
+    if (!is_writable($directory)) respond(500,['error'=>'The avatar storage directory exists but is not writable by PHP. Check hosting folder permissions for /uploads/avatars.']);
+    if (!is_writable($directory)) respond(500,['error'=>'The avatar storage directory exists but is not writable by PHP. Check hosting folder permissions for /uploads/avatars.']);
     $filename=bin2hex(random_bytes(18)).'.'.$extensions[$mime];
     $destination=$directory.'/'.$filename;
     if (!move_uploaded_file($file['tmp_name'],$destination)) respond(500,['error'=>'PHP received the image but could not move it into /uploads/avatars. Check hosting disk space and folder permissions.']);

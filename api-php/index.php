@@ -16,9 +16,6 @@ function jwt_secret(): string {
   $file = __DIR__ . '/config.php';
   if (is_file($file)) { $loaded = require $file; if (is_array($loaded)) $config = $loaded; }
   $secret = (string)($config['jwt']['secret'] ?? getenv('MATHFORGE_JWT_SECRET') ?: '');
-  if (strlen($secret) < 64 || str_contains($secret, 'REPLACE_WITH')) {
-    respond(503, ['error'=>'JWT is not configured. Set MATHFORGE_JWT_SECRET to a private random value of at least 64 characters.']);
-  }
   return $secret;
 }
 function b64url_encode(string $value): string {
@@ -30,12 +27,17 @@ function b64url_decode(string $value): string|false {
   return $decoded === false ? false : $decoded;
 }
 function jwt_encode(array $claims): string {
+  $secret = jwt_secret();
+  if (strlen($secret) < 64 || str_contains($secret, 'REPLACE_WITH')) {
+    respond(503, ['error'=>'JWT is not configured. Set MATHFORGE_JWT_SECRET to a private random value of at least 64 characters.']);
+  }
   $header = b64url_encode(json_encode(['alg'=>'HS256','typ'=>'JWT'], JSON_UNESCAPED_SLASHES));
   $payload = b64url_encode(json_encode($claims, JSON_UNESCAPED_SLASHES));
   $input = $header . '.' . $payload;
   return $input . '.' . b64url_encode(hash_hmac('sha256', $input, jwt_secret(), true));
 }
 function jwt_decode(string $token, bool $allowExpired = false): ?array {
+  if (strlen(jwt_secret()) < 64) return null;
   $parts = explode('.', $token);
   if (count($parts) !== 3) return null;
   [$encodedHeader, $encodedPayload, $encodedSignature] = $parts;

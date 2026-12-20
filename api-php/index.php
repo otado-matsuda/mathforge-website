@@ -594,6 +594,12 @@ function handle_request(): void {
     if (mb_strlen($name)<2 || mb_strlen($name)>70) respond(422,['error'=>'Name must contain 2 to 70 characters.']);
     if (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>190) respond(422,['error'=>'Enter a valid email address.']);
     if (strlen($password)<8 || strlen($password)>200) respond(422,['error'=>'Password must contain at least 8 characters.']);
+    // Validate auth configuration before creating the account, avoiding an
+    // orphaned registration when token issuance cannot complete.
+    $secret=jwt_secret();
+    if (strlen($secret)<64 || str_contains($secret,'REPLACE_WITH')) {
+      respond(503,['error'=>'Account sign-in is temporarily unavailable. Please contact the site administrator.']);
+    }
     $pdo=db(); $q=$pdo->prepare('INSERT INTO users (display_name,email,password_hash) VALUES (?,?,?)');
     try { $q->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]); }
     catch (PDOException $e) { if ($e->getCode()==='23000') respond(409,['error'=>'An account with this email already exists.']); throw $e; }

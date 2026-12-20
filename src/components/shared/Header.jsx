@@ -17,6 +17,7 @@ export default function Header() {
   const [languageOpen, setLanguageOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [account, setAccount] = useState(null);
+  const [accountChecked, setAccountChecked] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
@@ -26,8 +27,8 @@ export default function Header() {
     let active = true;
     const refreshAccount = () => fetch('/api-php/index.php?action=session', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
-      .then((payload) => { if (active) setAccount(payload?.user || null); })
-      .catch(() => { if (active) setAccount(null); });
+      .then((payload) => { if (active) { setAccount(payload?.user || null); setAccountChecked(true); } })
+      .catch(() => { if (active) { setAccount(null); setAccountChecked(true); } });
     refreshAccount();
     window.addEventListener('mathforge:auth-changed', refreshAccount);
     return () => { active = false; window.removeEventListener('mathforge:auth-changed', refreshAccount); };
@@ -96,7 +97,7 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
-            {!account && <div className="header-auth-actions">
+            {accountChecked && !account && <div className="header-auth-actions">
               <Link to="/login" className="auth-nav-button">{t('nav.login')}</Link>
               <Link to="/signup" className="auth-nav-button primary">{t('nav.signup')}</Link>
             </div>}
@@ -143,13 +144,14 @@ export default function Header() {
         </div>
 
         <nav className="menu-nav" aria-label={t('nav.menu')}>
-          {!account ? <div className="menu-auth-actions">
-            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
-            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
-          </div> : <Link to="/profile" className="menu-account-link" onClick={() => setMenuOpen(false)}>
+          {accountChecked && !account ? <div className="menu-auth-actions"> : account ? <Link to="/profile" className="menu-account-link" onClick={() => setMenuOpen(false)}>
             <span className="menu-account-avatar">{(account.display_name || 'M').slice(0, 1).toUpperCase()}</span>
             <span><strong>{account.display_name}</strong><small>{account.email}</small></span>
-          </Link>}
+          </Link> : null}
+          {false && <div className="menu-auth-actions">
+            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
+            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
+          </div>}
           {navItems.map((item) => (
             <Link
               key={item.key}

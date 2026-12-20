@@ -22,10 +22,10 @@ export default function Header() {
   const location = useLocation();
   const menuRef = useRef(null);
 
-  // Keep the header account controls in sync with the server session.
+  // Keep the header account controls in sync with the JWT cookie.
   useEffect(() => {
     let active = true;
-    const refreshAccount = () => fetch('/api-php/index.php?action=session', { credentials: 'same-origin', cache: 'no-store' })
+    const refreshAccount = () => fetch('/api-php/index.php?action=auth-me', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
       .then((payload) => { if (active) { setAccount(payload?.user || null); setAccountChecked(true); } })
       .catch(() => { if (active) { setAccount(null); setAccountChecked(true); } });

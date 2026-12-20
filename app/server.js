@@ -217,7 +217,7 @@ function socialPreviewPng(page) {
     ' ':'00000/00000/00000/00000/00000/00000/00000'
   };
   const drawText = (value, x, y, scale, color, maxChars) => {
-    const text = String(value || '').normalize('NFKD').replace(/[^A-Za-z0-9 +/=.:_-]/g, ' ').toUpperCase().slice(0, maxChars);
+    const text = String(value || '').normalize('NFKD').replace(/[^A-Za-z0-9 +\\/=.:_-]/g, ' ').toUpperCase().slice(0, maxChars);
     for (let ci = 0; ci < text.length; ci++) {
       const rows = (glyphs[text[ci]] || glyphs[' ']).split('/');
       rows.forEach((row, ry) => {

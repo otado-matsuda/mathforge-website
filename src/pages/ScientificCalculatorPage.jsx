@@ -99,7 +99,9 @@ export default function ScientificCalculatorPage() {
     }
     const res = evaluateScientific(expression, { angleMode, ans: ansRef.current });
     if (res.ok) {
-      ansRef.current = res.value;
+      // Live preview must not change ANS. ANS is updated only after an
+      // explicit calculation in calculate(), so typing `ans + 1` uses the
+      // last confirmed result rather than the preview being typed now.
       setResult({ text: res.formatted, isError: false });
     } else {
       setResult(null);

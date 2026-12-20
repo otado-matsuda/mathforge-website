@@ -12,9 +12,6 @@ import biruni from '../../assets/articles/al-biruni.svg';
 import euclid from '../../assets/articles/euclid.svg';
 import newton from '../../assets/articles/newton.svg';
 import gauss from '../../assets/articles/gauss.svg';
-import noether from '../../assets/articles/noether.jpg';
-import ramanujan from '../../assets/articles/ramanujan.jpg';
-import fibonacci from '../../assets/articles/fibonacci.jpg';
 
 const SLOGAN = 'Mathematics, forged with precision.';
 const KEYS = ['graphing', 'scientific', 'analysis', 'solver', 'geometry', 'matrices'];
@@ -26,7 +23,7 @@ const ROUTES = {
   geometry: '/geometry-calculator',
   matrices: '/matrix-calculator',
 };
-const ARTWORK = { euler, pythagoras, 'al-khwarizmi': khwarizmi, 'al-biruni': biruni, euclid, newton, gauss, noether, ramanujan, fibonacci };
+const ARTWORK = { euler, pythagoras, 'al-khwarizmi': khwarizmi, 'al-biruni': biruni, euclid, newton, gauss };
 
 function Hero() {
   const { t } = useLanguage();

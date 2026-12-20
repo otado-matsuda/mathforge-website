@@ -71,8 +71,12 @@ function clear_auth_cookies(): void {
   }
 }
 function create_access_token(int $userId): string {
+  $q=db()->prepare('SELECT password_hash FROM users WHERE id=? AND is_active=1');
+  $q->execute([$userId]);
+  $passwordHash=$q->fetchColumn();
+  if (!$passwordHash) respond(401, ['error'=>'Your account is no longer available. Please sign in again.']);
   $now = time();
-  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'access','iat'=>$now,'nbf'=>$now,'exp'=>$now+900]);
+  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'access','pwd'=>hash('sha256',(string)$passwordHash),'iat'=>$now,'nbf'=>$now,'exp'=>$now+900]);
 }
 function create_refresh_token(int $userId, string $jti, int $expires): string {
   $now = time();
@@ -80,6 +84,8 @@ function create_refresh_token(int $userId, string $jti, int $expires): string {
 }
 function issue_auth_tokens(int $userId, bool $remember = true): void {
   $pdo = db();
+  // Keep the revocation table bounded without touching user or learning data.
+  $pdo->exec("DELETE FROM auth_refresh_tokens WHERE expires_at<UTC_TIMESTAMP() OR revoked_at<DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
   $ttl = $remember ? 2592000 : 43200;
   $expires = time() + $ttl;
   $jti = bin2hex(random_bytes(32));
@@ -94,10 +100,10 @@ function revoke_user_tokens(int $userId): void {
 }
 function find_auth_user(int $userId): ?array {
   try {
-    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url, password_hash FROM users WHERE id = ?');
     $q->execute([$userId]);
   } catch (Throwable $e) {
-    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, password_hash FROM users WHERE id = ?');
     $q->execute([$userId]);
   }
   $user = $q->fetch();
@@ -130,6 +136,15 @@ function current_user(): ?array {
     clear_auth_cookies();
     return null;
   }
+  if ($claims && ($claims['typ'] ?? '') === 'access') {
+    $fingerprint=hash('sha256',(string)($user['password_hash']??''));
+    if (!isset($claims['pwd']) || !hash_equals($fingerprint,(string)$claims['pwd'])) {
+      revoke_user_tokens($userId);
+      clear_auth_cookies();
+      return null;
+    }
+  }
+  unset($user['password_hash']);
   return $user;
 }
 

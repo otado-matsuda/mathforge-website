@@ -78,16 +78,6 @@ function Hero() {
 
 function ToolIndex() {
   const { t } = useLanguage();
-  const [active, setActive] = useState(null);
-
-  useEffect(() => {
-    if (!active) return undefined;
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setActive(null);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [active]);
 
   return (
     <section className="section tools-section tools-compact" id="tools">
@@ -101,29 +91,18 @@ function ToolIndex() {
         </div>
         <div className="tools-quick-list">
           {KEYS.map((key, index) => (
-            <button
-              type="button"
-              className={`tool-quick-link ${active === key ? 'active' : ''}`}
+            <Link
+              to={ROUTES[key]}
+              className="tool-quick-link"
               key={key}
-              onClick={() => setActive(active === key ? null : key)}
-              aria-expanded={active === key}
-              aria-controls="tool-detail-popover"
+              aria-label={`${t(`tools.cards.${key}.title`)} — ${t('tools.actionOpen')}`}
             >
               <span className="tool-quick-index">0{index + 1}</span>
               <span>{t(`tools.cards.${key}.title`)}</span>
-              <span className="tool-quick-plus" aria-hidden="true">{active === key ? '−' : '+'}</span>
-            </button>
+              <span className="tool-quick-plus" aria-hidden="true">↗</span>
+            </Link>
           ))}
         </div>
-        {active && (
-          <aside className="tool-detail-popover" id="tool-detail-popover" role="dialog" aria-label={t(`tools.cards.${active}.title`)}>
-            <button type="button" className="tool-detail-close" onClick={() => setActive(null)} aria-label="Close">×</button>
-            <span className="section-kicker">{t('tools.statusAvailable')}</span>
-            <h3>{t(`tools.cards.${active}.title`)}</h3>
-            <p>{t(`tools.cards.${active}.description`)}</p>
-            <Link to={ROUTES[active]} onClick={() => setActive(null)}>{t('tools.actionOpen')} ↗</Link>
-          </aside>
-        )}
       </div>
     </section>
   );

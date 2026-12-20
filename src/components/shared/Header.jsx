@@ -21,7 +21,19 @@ export default function Header() {
   const location = useLocation();
   const menuRef = useRef(null);
 
-  // Keep the header account controls in sync with the server session.\n  useEffect(() => {\n    let active = true;\n    const refreshAccount = () => fetch('/api-php/index.php?action=dashboard', { credentials: 'same-origin', cache: 'no-store' })\n      .then((response) => response.ok ? response.json() : null)\n      .then((payload) => { if (active) setAccount(payload?.user || null); })\n      .catch(() => { if (active) setAccount(null); });\n    refreshAccount();\n    window.addEventListener('mathforge:auth-changed', refreshAccount);\n    return () => { active = false; window.removeEventListener('mathforge:auth-changed', refreshAccount); };\n  }, [location.pathname]);\n\n  // Close the menu whenever the route changes.
+  // Keep the header account controls in sync with the server session.
+  useEffect(() => {
+    let active = true;
+    const refreshAccount = () => fetch('/api-php/index.php?action=dashboard', { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => { if (active) setAccount(payload?.user || null); })
+      .catch(() => { if (active) setAccount(null); });
+    refreshAccount();
+    window.addEventListener('mathforge:auth-changed', refreshAccount);
+    return () => { active = false; window.removeEventListener('mathforge:auth-changed', refreshAccount); };
+  }, [location.pathname]);
+
+  // Close the menu whenever the route changes.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
@@ -84,10 +96,10 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
-            <div className="header-auth-actions">
+            {!account && <div className="header-auth-actions">
               <Link to="/login" className="auth-nav-button">{t('nav.login')}</Link>
               <Link to="/signup" className="auth-nav-button primary">{t('nav.signup')}</Link>
-            </div>
+            </div>}
             <button
               type="button"
               className="menu-btn"
@@ -131,10 +143,13 @@ export default function Header() {
         </div>
 
         <nav className="menu-nav" aria-label={t('nav.menu')}>
-          <div className="menu-auth-actions">
+          {!account ? <div className="menu-auth-actions">
             <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
             <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
-          </div>
+          </div> : <Link to="/profile" className="menu-account-link" onClick={() => setMenuOpen(false)}>
+            <span className="menu-account-avatar">{(account.display_name || 'M').slice(0, 1).toUpperCase()}</span>
+            <span><strong>{account.display_name}</strong><small>{account.email}</small></span>
+          </Link>}
           {navItems.map((item) => (
             <Link
               key={item.key}

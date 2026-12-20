@@ -211,16 +211,16 @@ function socialHtml(html, pathname) {
     const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
     return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\\n  </head>');
   };
-  let output = html.replace(/<title>[^<]*<\\/title>/i, '<title>' + title + '</title>');
+  let output = html.replace(/<title>[^<]*<\/title>/i, '<title>' + title + '</title>');
   output = setTag(output, 'name', 'description', description);
   output = setTag(output, 'property', 'og:title', title);
   output = setTag(output, 'property', 'og:description', description);
   output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
   output = setTag(output, 'name', 'twitter:title', title);
   output = setTag(output, 'name', 'twitter:description', description);
-  output = output.replace(/<link\\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
-  output = output.replace(/\\s*<meta\\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
-  output = output.replace(/\\s*<meta\\s+name="twitter:image"[^>]*>/gi, '');
+  output = output.replace(/<link\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
+  output = output.replace(/\s*<meta\\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
+  output = output.replace(/\s*<meta\\s+name="twitter:image"[^>]*>/gi, '');
   const imageTags = [
     '<meta property="og:image" content="' + imageUrl + '" />',
     '<meta property="og:image:secure_url" content="' + imageUrl + '" />',
@@ -406,7 +406,7 @@ function handle(req, res) {
   if (pathname.includes('/social-preview')) {
     const mount = MOUNT_PREFIXES.find((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
     const routePath = mount ? pathname.slice(mount.length) || '/' : pathname;
-    const match = routePath.match(/^\\/social-preview(\\/.*)\\.svg$/);
+    const match = routePath.match(/^\/social-preview(\/.*)\.svg$/);
     if (match) {
       const previewRoute = match[1] || '/';
       const page = socialPageForPath(previewRoute);

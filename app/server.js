@@ -373,7 +373,17 @@ async function handleChat(req, res) {
 
   const ip = req.socket.remoteAddress || 'unknown';
   const now = Date.now();
-  const recent = (chatRate.get(ip) || []).filter((stamp) => now - stamp < 60_000);
+  // Prune expired entries and cap memory use if requests arrive from many IPs.
+  for (const [address, stamps] of chatRate) {
+    const active = stamps.filter((stamp) => now - stamp < 60_000);
+    if (active.length) chatRate.set(address, active);
+    else chatRate.delete(address);
+  }
+  if (!chatRate.has(ip) && chatRate.size >= 5000) {
+    const oldestAddress = chatRate.keys().next().value;
+    if (oldestAddress !== undefined) chatRate.delete(oldestAddress);
+  }
+  const recent = chatRate.get(ip) || [];
   if (recent.length >= 12) return sendJson(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
   recent.push(now);
   chatRate.set(ip, recent);
@@ -399,6 +409,7 @@ async function handleChat(req, res) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45_000);
     let upstream;
+    let result;
     try {
       upstream = await fetch('https://api.orcarouter.ai/v1/chat/completions', {
         method: 'POST',
@@ -411,10 +422,11 @@ async function handleChat(req, res) {
         }),
         signal: controller.signal
       });
+      // Keep the timeout active until the response body has been consumed.
+      result = await upstream.json().catch(() => ({}));
     } finally {
       clearTimeout(timeout);
     }
-    const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       const message = upstream.status === 401 || upstream.status === 403
         ? 'The AI provider rejected the server key. Check ORCAROUTER_API_KEY in the hosting settings.'
@@ -424,12 +436,17 @@ async function handleChat(req, res) {
     const content = result.choices?.[0]?.message?.content;
     const reply = typeof content === 'string'
       ? content
-      : Array.isArray(content) ? content.map((part) => part.text || '').join('\\n').trim() : '';
+      : Array.isArray(content) ? content.map((part) => part.text || '').join('\n').trim() : '';
     if (!reply) return sendJson(res, 502, { error: 'The AI provider returned an empty answer.' });
     return sendJson(res, 200, { reply, model: result.model || CHAT_MODEL });
   } catch (error) {
-    const status = error instanceof SyntaxError ? 400 : 500;
-    return sendJson(res, status, { error: status === 400 ? 'Invalid request.' : 'The AI request failed. Please try again.' });
+    const status = error instanceof SyntaxError ? 400 : error?.name === 'AbortError' ? 504 : 500;
+    const message = status === 400
+      ? 'Invalid request.'
+      : status === 504
+        ? 'The AI provider took too long to respond. Please try again.'
+        : 'The AI request failed. Please try again.';
+    return sendJson(res, status, { error: message });
   }
 }
 

@@ -5,12 +5,132 @@ header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-session_name('mathforge_session');
-// Keep server-side session data available for the full remember-me window.
-ini_set('session.gc_maxlifetime', '2592000');
-session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$isHttps,'httponly'=>true,'samesite'=>'Lax']);
-session_start();
+function cookie_is_secure(): bool {
+  return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+function jwt_secret(): string {
+  static $secret = null;
+  if (is_string($secret)) return $secret;
+  $config = [];
+  $file = __DIR__ . '/config.php';
+  if (is_file($file)) { $loaded = require $file; if (is_array($loaded)) $config = $loaded; }
+  $secret = (string)($config['jwt']['secret'] ?? getenv('MATHFORGE_JWT_SECRET') ?: '');
+  if (strlen($secret) < 64 || str_contains($secret, 'REPLACE_WITH')) {
+    respond(503, ['error'=>'JWT is not configured. Set MATHFORGE_JWT_SECRET to a private random value of at least 64 characters.']);
+  }
+  return $secret;
+}
+function b64url_encode(string $value): string {
+  return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+}
+function b64url_decode(string $value): string|false {
+  if ($value === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $value)) return false;
+  $decoded = base64_decode(strtr($value, '-_', '+/') . str_repeat('=', (4 - strlen($value) % 4) % 4), true);
+  return $decoded === false ? false : $decoded;
+}
+function jwt_encode(array $claims): string {
+  $header = b64url_encode(json_encode(['alg'=>'HS256','typ'=>'JWT'], JSON_UNESCAPED_SLASHES));
+  $payload = b64url_encode(json_encode($claims, JSON_UNESCAPED_SLASHES));
+  $input = $header . '.' . $payload;
+  return $input . '.' . b64url_encode(hash_hmac('sha256', $input, jwt_secret(), true));
+}
+function jwt_decode(string $token, bool $allowExpired = false): ?array {
+  $parts = explode('.', $token);
+  if (count($parts) !== 3) return null;
+  [$encodedHeader, $encodedPayload, $encodedSignature] = $parts;
+  $headerJson = b64url_decode($encodedHeader);
+  $payloadJson = b64url_decode($encodedPayload);
+  $signature = b64url_decode($encodedSignature);
+  if ($headerJson === false || $payloadJson === false || $signature === false) return null;
+  $header = json_decode($headerJson, true);
+  $claims = json_decode($payloadJson, true);
+  if (!is_array($header) || ($header['alg'] ?? '') !== 'HS256' || ($header['typ'] ?? '') !== 'JWT' || !is_array($claims)) return null;
+  $input = $encodedHeader . '.' . $encodedPayload;
+  $expected = hash_hmac('sha256', $input, jwt_secret(), true);
+  if (!hash_equals($expected, $signature)) return null;
+  $now = time();
+  if (($claims['iss'] ?? '') !== 'https://mathforge.hexora.ir' || ($claims['aud'] ?? '') !== 'mathforge-web') return null;
+  if (!isset($claims['sub'], $claims['iat'], $claims['exp']) || !is_numeric($claims['sub']) || (int)$claims['sub'] < 1) return null;
+  if ((int)$claims['iat'] > $now + 60 || (isset($claims['nbf']) && (int)$claims['nbf'] > $now + 60)) return null;
+  if (!$allowExpired && (int)$claims['exp'] <= $now) return null;
+  if ((int)$claims['exp'] <= (int)$claims['iat']) return null;
+  return $claims;
+}
+function set_auth_cookie(string $name, string $value, int $expires): void {
+  setcookie($name, $value, [
+    'expires'=>$expires, 'path'=>'/', 'secure'=>cookie_is_secure(),
+    'httponly'=>true, 'samesite'=>'Lax'
+  ]);
+}
+function clear_auth_cookies(): void {
+  foreach (['mathforge_access','mathforge_refresh'] as $name) {
+    set_auth_cookie($name, '', time() - 3600);
+  }
+}
+function create_access_token(int $userId): string {
+  $now = time();
+  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'access','iat'=>$now,'nbf'=>$now,'exp'=>$now+900]);
+}
+function create_refresh_token(int $userId, string $jti, int $expires): string {
+  $now = time();
+  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'refresh','jti'=>$jti,'iat'=>$now,'nbf'=>$now,'exp'=>$expires]);
+}
+function issue_auth_tokens(int $userId, bool $remember = true): void {
+  $pdo = db();
+  $ttl = $remember ? 2592000 : 43200;
+  $expires = time() + $ttl;
+  $jti = bin2hex(random_bytes(32));
+  $q = $pdo->prepare('INSERT INTO auth_refresh_tokens (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP())');
+  $q->execute([$userId, hash('sha256', $jti), gmdate('Y-m-d H:i:s', $expires)]);
+  set_auth_cookie('mathforge_access', create_access_token($userId), time() + 900);
+  set_auth_cookie('mathforge_refresh', create_refresh_token($userId, $jti, $expires), $expires);
+}
+function revoke_user_tokens(int $userId): void {
+  $q = db()->prepare('UPDATE auth_refresh_tokens SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL');
+  $q->execute([$userId]);
+}
+function find_auth_user(int $userId): ?array {
+  try {
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
+    $q->execute([$userId]);
+  } catch (Throwable $e) {
+    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
+    $q->execute([$userId]);
+  }
+  $user = $q->fetch();
+  if ($user && !array_key_exists('avatar_url', $user)) $user['avatar_url'] = null;
+  return $user ?: null;
+}
+function refresh_access_from_cookie(): ?int {
+  $token = (string)($_COOKIE['mathforge_refresh'] ?? '');
+  if ($token === '') return null;
+  $claims = jwt_decode($token);
+  if (!$claims || ($claims['typ'] ?? '') !== 'refresh' || !isset($claims['jti']) || !preg_match('/^[a-f0-9]{64}$/', (string)$claims['jti'])) return null;
+  $userId = (int)$claims['sub'];
+  $oldHash = hash('sha256', (string)$claims['jti']);
+  $newJti = bin2hex(random_bytes(32));
+  $expires = (int)$claims['exp'];
+  $q = db()->prepare('UPDATE auth_refresh_tokens SET token_hash=?, last_used_at=UTC_TIMESTAMP() WHERE user_id=? AND token_hash=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+  $q->execute([hash('sha256', $newJti), $userId, $oldHash]);
+  if ($q->rowCount() !== 1) return null;
+  set_auth_cookie('mathforge_access', create_access_token($userId), time() + 900);
+  set_auth_cookie('mathforge_refresh', create_refresh_token($userId, $newJti, $expires), $expires);
+  return $userId;
+}
+function current_user(): ?array {
+  $claims = jwt_decode((string)($_COOKIE['mathforge_access'] ?? ''));
+  $userId = ($claims && ($claims['typ'] ?? '') === 'access') ? (int)$claims['sub'] : refresh_access_from_cookie();
+  if (!$userId) return null;
+  $user = find_auth_user($userId);
+  if (!$user || !(int)($user['is_active'] ?? 0)) {
+    revoke_user_tokens($userId);
+    clear_auth_cookies();
+    return null;
+  }
+  return $user;
+}
+
 
 function respond(int $status, array $data): never {
   http_response_code($status);
@@ -55,21 +175,20 @@ function db(): PDO {
   } catch (Throwable $e) {
     error_log('MathForge profile column migration: '.$e->getMessage());
   }
+  // Refresh-token records are revocable JWT metadata, not PHP sessions.
+  $pdo->exec("CREATE TABLE IF NOT EXISTS auth_refresh_tokens (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL,
+    last_used_at DATETIME NULL,
+    revoked_at DATETIME NULL,
+    UNIQUE KEY uq_auth_refresh_token_hash (token_hash),
+    KEY idx_auth_refresh_user (user_id, revoked_at),
+    KEY idx_auth_refresh_expiry (expires_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
   return $pdo;
-}
-function current_user(): ?array {
-  if (empty($_SESSION['user_id'])) return null;
-  try {
-    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at, avatar_url FROM users WHERE id = ?');
-    $q->execute([(int)$_SESSION['user_id']]);
-  } catch (Throwable $e) {
-    $q = db()->prepare('SELECT id, display_name, email, role, is_active, created_at FROM users WHERE id = ?');
-    $q->execute([(int)$_SESSION['user_id']]);
-  }
-  $user = $q->fetch();
-  if (!$user) unset($_SESSION['user_id']);
-  if ($user && !array_key_exists('avatar_url',$user)) $user['avatar_url']=null;
-  return $user ?: null;
 }
 function require_admin(): array {
   $user = require_user();
@@ -79,7 +198,6 @@ function require_admin(): array {
 function require_user(): array {
   $user = current_user();
   if (!$user) respond(401, ['error'=>'Please sign in to use your Learning Lab.']);
-  if (!(int)($user['is_active'] ?? 1)) { $_SESSION=[]; session_destroy(); respond(403,['error'=>'This account has been disabled.']); }
   return $user;
 }
 function public_question(array $q, string $lang): array {
@@ -151,14 +269,25 @@ function build_daily_questions(PDO $pdo, string $lang): array {
 function handle_request(): void {
   $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
   $action = (string)($_GET['action'] ?? '');
+  if ($method === 'POST') {
+    $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    $originHost = $origin !== '' ? strtolower((string)parse_url($origin, PHP_URL_HOST)) : '';
+    if ($origin !== '' && ($originHost === '' || $originHost !== preg_replace('/:\\d+$/', '', $host))) {
+      respond(403, ['error'=>'Cross-origin requests are not allowed.']);
+    }
+    if (strtolower((string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')) === 'cross-site') {
+      respond(403, ['error'=>'Cross-origin requests are not allowed.']);
+    }
+  }
 
   if ($method === 'GET' && $action === 'health') {
     db()->query('SELECT 1');
     respond(200, ['ok'=>true,'service'=>'MathForge Learning Lab API','database'=>'connected']);
   }
 
-  // Lightweight session check for the global navigation; does not build daily questions.
-  if ($method === 'GET' && $action === 'session') {
+  // Stateless access-token check; an expired access JWT is renewed from the refresh cookie.
+  if ($method === 'GET' && $action === 'auth-me') {
     respond(200, ['user'=>current_user()]);
   }
 
@@ -335,7 +464,8 @@ function handle_request(): void {
     $q=db()->prepare('SELECT password_hash FROM users WHERE id=?'); $q->execute([(int)$user['id']]); $hash=$q->fetchColumn();
     if (!$hash || !password_verify($current,(string)$hash)) respond(403,['error'=>'Current password is incorrect.']);
     $q=db()->prepare('UPDATE users SET password_hash=? WHERE id=?'); $q->execute([password_hash($next,PASSWORD_DEFAULT),(int)$user['id']]);
-    session_regenerate_id(true); $_SESSION['user_id']=(int)$user['id'];
+    revoke_user_tokens((int)$user['id']);
+    issue_auth_tokens((int)$user['id'], true);
     respond(200,['message'=>'Password changed successfully.']);
   }
 
@@ -415,8 +545,9 @@ function handle_request(): void {
     $pdo=db(); $q=$pdo->prepare('INSERT INTO users (display_name,email,password_hash) VALUES (?,?,?)');
     try { $q->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]); }
     catch (PDOException $e) { if ($e->getCode()==='23000') respond(409,['error'=>'An account with this email already exists.']); throw $e; }
-    session_regenerate_id(true); $_SESSION['user_id']=(int)$pdo->lastInsertId();
-    respond(201,['user'=>current_user(),'message'=>'Your Learning Lab account is ready.']);
+    $newUserId=(int)$pdo->lastInsertId();
+    issue_auth_tokens($newUserId, true);
+    respond(201,['user'=>find_auth_user($newUserId),'message'=>'Your Learning Lab account is ready.']);
   }
 
   if ($action === 'login') {
@@ -424,27 +555,18 @@ function handle_request(): void {
     $q=db()->prepare('SELECT id,password_hash,is_active FROM users WHERE email=? LIMIT 1'); $q->execute([$email]); $record=$q->fetch();
     if (!$record || !password_verify($password,$record['password_hash'])) respond(401,['error'=>'Email or password is incorrect.']);
     if (!(int)$record['is_active']) respond(403,['error'=>'This account has been disabled.']);
-    session_regenerate_id(true); $_SESSION['user_id']=(int)$record['id'];
-    if (!empty($body['remember_me'])) {
-      // handle_request() has its own local scope; read the effective HTTPS
-      // setting from the active session cookie parameters instead of relying
-      // on the top-level $isHttps variable.
-      $cookieParams = session_get_cookie_params();
-      setcookie(session_name(), session_id(), [
-        'expires'=>time()+2592000,
-        'path'=>$cookieParams['path'] ?: '/',
-        'domain'=>$cookieParams['domain'] ?: '',
-        'secure'=>(bool)($cookieParams['secure'] ?? false),
-        'httponly'=>true,
-        'samesite'=>'Lax'
-      ]);
-    }
-    respond(200,['user'=>current_user(),'message'=>'Welcome back.']);
+    issue_auth_tokens((int)$record['id'], !empty($body['remember_me']));
+    respond(200,['user'=>find_auth_user((int)$record['id']),'message'=>'Welcome back.']);
   }
 
   if ($action === 'logout') {
-    $_SESSION=[]; if (ini_get('session.use_cookies')) { $p=session_get_cookie_params(); setcookie(session_name(),'',time()-42000,$p['path'],'',$p['secure'],$p['httponly']); }
-    session_destroy(); respond(200,['message'=>'You have signed out.']);
+    $refreshClaims=jwt_decode((string)($_COOKIE['mathforge_refresh']??''));
+    if ($refreshClaims && ($refreshClaims['typ']??'')==='refresh' && isset($refreshClaims['jti'])) {
+      $q=db()->prepare('UPDATE auth_refresh_tokens SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND token_hash=? AND revoked_at IS NULL');
+      $q->execute([(int)$refreshClaims['sub'],hash('sha256',(string)$refreshClaims['jti'])]);
+    }
+    clear_auth_cookies();
+    respond(200,['message'=>'You have signed out.']);
   }
 
   if ($action === 'attempt') {

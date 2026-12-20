@@ -71,37 +71,87 @@ function newton(f, x0, iterations = 12) {
   return x;
 }
 
+/** Minimize |f(x)| on a bounded interval with golden-section search. */
+function minimizeAbsolute(f, a, b, iterations = 100) {
+  const ratio = (Math.sqrt(5) - 1) / 2;
+  let left = a;
+  let right = b;
+  let x1 = right - ratio * (right - left);
+  let x2 = left + ratio * (right - left);
+  let y1 = safeAt(f, x1);
+  let y2 = safeAt(f, x2);
+  let v1 = Number.isNaN(y1) ? Infinity : Math.abs(y1);
+  let v2 = Number.isNaN(y2) ? Infinity : Math.abs(y2);
+
+  for (let i = 0; i < iterations; i += 1) {
+    if (v1 <= v2) {
+      right = x2;
+      x2 = x1;
+      v2 = v1;
+      x1 = right - ratio * (right - left);
+      y1 = safeAt(f, x1);
+      v1 = Number.isNaN(y1) ? Infinity : Math.abs(y1);
+    } else {
+      left = x1;
+      x1 = x2;
+      v1 = v2;
+      x2 = left + ratio * (right - left);
+      y2 = safeAt(f, x2);
+      v2 = Number.isNaN(y2) ? Infinity : Math.abs(y2);
+    }
+  }
+  const x = v1 <= v2 ? x1 : x2;
+  return { x, residual: Math.min(v1, v2) };
+}
+
 /**
- * Find roots of f on [a, b]: sign-change bisection + near-zero scan,
- * polished with Newton. Returns sorted unique roots.
+ * Find roots of f on [a, b] using sign-change bisection and local
+ * minima of |f|. The latter also detects roots where the curve touches
+ * the x-axis without changing sign (for example, an even-multiplicity root).
  */
 export function findRoots(f, a, b, samples = DEFAULT_SAMPLES) {
-  if (!(b > a)) return [];
+  if (!(b > a) || !Number.isInteger(samples) || samples < 2) return [];
   const roots = [];
   const step = (b - a) / samples;
-  let prevX = a;
-  let prevY = safeAt(f, a);
+  const xs = [];
+  const ys = [];
 
-  for (let i = 1; i <= samples; i += 1) {
-    const x = a + i * step;
-    const y = safeAt(f, x);
-
-    if (!Number.isNaN(y) && y === 0) roots.push(x);
-
-    if (!Number.isNaN(prevY) && !Number.isNaN(y)) {
-      if (Math.sign(prevY) !== Math.sign(y) && prevY !== 0 && y !== 0) {
-        const r = bisect(f, prevX, x);
-        if (!Number.isNaN(r)) roots.push(r);
+  for (let i = 0; i <= samples; i += 1) {
+    const x = i === samples ? b : a + i * step;
+    xs.push(x);
+    ys.push(safeAt(f, x));
+    if (isNum(ys[i]) && ys[i] === 0) roots.push(x);
+    if (i > 0) {
+      const prevY = ys[i - 1];
+      const y = ys[i];
+      if (isNum(prevY) && isNum(y) && prevY !== 0 && y !== 0 && Math.sign(prevY) !== Math.sign(y)) {
+        const root = bisect(f, xs[i - 1], x);
+        if (isNum(root)) roots.push(root);
       }
     }
-    prevX = x;
-    prevY = y;
+  }
+
+  // A repeated/even-multiplicity root is a local minimum of |f|, not
+  // a sign change. Refine each sampled local minimum and accept it only
+  // when the function residual is small relative to its local scale.
+  for (let i = 1; i < samples; i += 1) {
+    const before = ys[i - 1];
+    const current = ys[i];
+    const after = ys[i + 1];
+    if (![before, current, after].every(isNum)) continue;
+    const magnitude = Math.abs(current);
+    if (magnitude > Math.abs(before) || magnitude > Math.abs(after)) continue;
+
+    const candidate = minimizeAbsolute(f, xs[i - 1], xs[i + 1]);
+    const scale = Math.max(Math.abs(before), magnitude, Math.abs(after));
+    const residualTolerance = Math.max(Number.MIN_VALUE, scale * 1e-10);
+    if (candidate.residual <= residualTolerance) roots.push(candidate.x);
   }
 
   // Polish and dedupe.
   const polished = roots.map((r) => {
     const n = newton(f, r);
-    return isNum(n) ? n : r;
+    return isNum(n) && n >= a - step && n <= b + step ? n : r;
   });
   polished.sort((p, q) => p - q);
 
@@ -109,7 +159,7 @@ export function findRoots(f, a, b, samples = DEFAULT_SAMPLES) {
   const unique = [];
   for (const r of polished) {
     if (!isNum(r)) continue;
-    if (r < a - step * 2 || r > b + step * 2) continue;
+    if (r < a - step || r > b + step) continue;
     if (unique.length === 0 || Math.abs(r - unique[unique.length - 1]) > tolerance) {
       unique.push(r);
     }

@@ -16,7 +16,8 @@ async function api(action,body,lang){
 }
 
 export default function ProfilePage(){
-  const {lang,dir}=useLanguage();\n  const navigate=useNavigate();
+  const {lang,dir}=useLanguage();
+  const navigate=useNavigate();
   const fa=lang.startsWith('fa');
   const [data,setData]=useState(null);
   const [loading,setLoading]=useState(true);
@@ -25,7 +26,9 @@ export default function ProfilePage(){
   const [notice,setNotice]=useState('');
   const [name,setName]=useState('');
   const [avatar,setAvatar]=useState('');
-  const [avatarUploading,setAvatarUploading]=useState(false);\n  const [logoutOpen,setLogoutOpen]=useState(false);\n  const [loggingOut,setLoggingOut]=useState(false);
+  const [avatarUploading,setAvatarUploading]=useState(false);
+  const [logoutOpen,setLogoutOpen]=useState(false);
+  const [loggingOut,setLoggingOut]=useState(false);
   const [passwords,setPasswords]=useState({current_password:'',new_password:''});
   const t=fa?{
     eyebrow:'MATHFORGE / PROFILE',title:'پروفایل من',subtitle:'حساب کاربری و مسیر یادگیری‌ات را مدیریت کن.',
@@ -78,7 +81,16 @@ export default function ProfilePage(){
     catch(e){setError(e.message);}
     finally{setBusy(false);}
   };
-  const confirmLogout=async()=>{\n    setLoggingOut(true);setError('');\n    try{\n      await api('logout',{},lang);\n      window.dispatchEvent(new Event('mathforge:auth-changed'));\n      navigate('/',{replace:true});\n    }catch(e){setError(e.message);}\n    finally{setLoggingOut(false);setLogoutOpen(false);}\n  };\n  const changePassword=async(e)=>{
+  const confirmLogout=async()=>{
+    setLoggingOut(true);setError('');
+    try{
+      await api('logout',{},lang);
+      window.dispatchEvent(new Event('mathforge:auth-changed'));
+      navigate('/',{replace:true});
+    }catch(e){setError(e.message);}
+    finally{setLoggingOut(false);setLogoutOpen(false);}
+  };
+  const changePassword=async(e)=>{
     e.preventDefault();setBusy(true);setError('');setNotice('');
     try{
       await api('change-password',passwords,lang);
@@ -134,7 +146,15 @@ export default function ProfilePage(){
             <label>{t.next}<input type="password" autoComplete="new-password" minLength={12} value={passwords.new_password} onChange={e=>setPasswords(p=>({...p,new_password:e.target.value}))} required/></label>
             <button className="profile-secondary" disabled={busy}>{busy?'…':t.change}</button>
           </form>
+          <button type="button" className="profile-logout" onClick={()=>setLogoutOpen(true)}>{t.logout}</button>
         </section>
       </div>}
-    {logoutOpen&&<div className="profile-modal-backdrop" role="presentation" onMouseDown={(event)=>{if(event.target===event.currentTarget&&!loggingOut)setLogoutOpen(false);}}>\n      <section className="profile-logout-modal" role="alertdialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-description" dir={dir}>\n        <span className="profile-logout-icon" aria-hidden="true">!</span>\n        <h2 id="profile-logout-title">{t.logoutTitle}</h2><p id="profile-logout-description">{t.logoutText}</p>\n        <div className="profile-modal-actions"><button type="button" className="profile-modal-cancel" disabled={loggingOut} onClick={()=>setLogoutOpen(false)}>{t.cancel}</button><button type="button" className="profile-modal-confirm" disabled={loggingOut} onClick={confirmLogout}>{loggingOut?'…':t.confirmLogout}</button></div>\n      </section>\n    </div>}\n  </main>;
+    {logoutOpen&&<div className="profile-modal-backdrop" role="presentation" onMouseDown={(event)=>{if(event.target===event.currentTarget&&!loggingOut)setLogoutOpen(false);}}>
+      <section className="profile-logout-modal" role="alertdialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-description" dir={dir}>
+        <span className="profile-logout-icon" aria-hidden="true">!</span>
+        <h2 id="profile-logout-title">{t.logoutTitle}</h2><p id="profile-logout-description">{t.logoutText}</p>
+        <div className="profile-modal-actions"><button type="button" className="profile-modal-cancel" disabled={loggingOut} onClick={()=>setLogoutOpen(false)}>{t.cancel}</button><button type="button" className="profile-modal-confirm" disabled={loggingOut} onClick={confirmLogout}>{loggingOut?'…':t.confirmLogout}</button></div>
+      </section>
+    </div>}
+  </main>;
 }

@@ -207,6 +207,35 @@ function handle(req, res) {
     return;
   }
 
+  // User avatars are stored beside /app, not inside the static app root.
+  // Serve only the generated opaque filenames from this one public directory.
+  let avatarPathname = pathname;
+  const avatarMount = MOUNT_PREFIXES.find((prefix) =>
+    avatarPathname === prefix + '/uploads/avatars' ||
+    avatarPathname.startsWith(prefix + '/uploads/avatars/')
+  );
+  if (avatarMount) avatarPathname = avatarPathname.slice(avatarMount.length);
+  const avatarMatch = avatarPathname.match(/^\/uploads\/avatars\/([a-f0-9]{36}\.(?:jpg|jpeg|png|webp|gif))$/i);
+  if (avatarMatch) {
+    const avatarFile = path.join(__dirname, '..', 'uploads', 'avatars', avatarMatch[1]);
+    const avatarStat = statOrNull(avatarFile);
+    if (!avatarStat || !avatarStat.isFile()) {
+      sendError(res, 404, 'Avatar not found');
+      return;
+    }
+    const ext = path.extname(avatarFile).toLowerCase();
+    const headers = {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Content-Length': avatarStat.size,
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+    };
+    res.writeHead(200, headers);
+    if (req.method === 'HEAD') res.end();
+    else fs.createReadStream(avatarFile).on('error', () => res.destroy()).pipe(res);
+    return;
+  }
+
   // Relative Vite asset URLs require a trailing slash on a mounted app URL.
   if (MOUNT_PREFIXES.includes(pathname)) {
     res.writeHead(308, { Location: pathname + '/', 'Cache-Control': 'no-store' });

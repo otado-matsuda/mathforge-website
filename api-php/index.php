@@ -390,10 +390,15 @@ function handle_request(): void {
     if (!(int)$record['is_active']) respond(403,['error'=>'This account has been disabled.']);
     session_regenerate_id(true); $_SESSION['user_id']=(int)$record['id'];
     if (!empty($body['remember_me'])) {
+      // handle_request() has its own local scope; read the effective HTTPS
+      // setting from the active session cookie parameters instead of relying
+      // on the top-level $isHttps variable.
+      $cookieParams = session_get_cookie_params();
       setcookie(session_name(), session_id(), [
         'expires'=>time()+2592000,
-        'path'=>'/',
-        'secure'=>$isHttps,
+        'path'=>$cookieParams['path'] ?: '/',
+        'domain'=>$cookieParams['domain'] ?: '',
+        'secure'=>(bool)($cookieParams['secure'] ?? false),
         'httponly'=>true,
         'samesite'=>'Lax'
       ]);

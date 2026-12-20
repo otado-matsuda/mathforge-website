@@ -101,6 +101,15 @@ console.log('— numerical engine —');
   const roots = findRoots(f, -5, 5);
   check('roots of x^2-4', roots.length === 2 && close(roots[0], -2) && close(roots[1], 2));
 
+  const repeatedRoot = findRoots((x) => (x - 0.123) ** 2, -1, 1);
+  check('even-multiplicity root without sign change', repeatedRoot.length === 1 && close(repeatedRoot[0], 0.123, 1e-6));
+
+  const smallNonzero = findRoots(() => 1e-12, -1, 1);
+  check('small nonzero constant is not a root', smallNonzero.length === 0);
+
+  const endpointRoot = findRoots((x) => x, 0, 2);
+  check('root at interval endpoint', endpointRoot.length === 1 && close(endpointRoot[0], 0));
+
   const ext = findExtrema((x) => x * x - 2 * x, -2, 4);
   check('extremum of x^2-2x', ext.length === 1 && ext[0].type === 'min' && close(ext[0].x, 1));
 

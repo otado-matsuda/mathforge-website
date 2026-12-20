@@ -83,13 +83,13 @@ function clear_auth_cookies(): void {
     set_auth_cookie($name, '', time() - 3600);
   }
 }
-function create_access_token(int $userId): string {
+function create_access_token(int $userId, string $sessionHash): string {
   $q=db()->prepare('SELECT password_hash FROM users WHERE id=? AND is_active=1');
   $q->execute([$userId]);
   $passwordHash=$q->fetchColumn();
   if (!$passwordHash) respond(401, ['error'=>'Your account is no longer available. Please sign in again.']);
   $now = time();
-  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'access','pwd'=>hash('sha256',(string)$passwordHash),'iat'=>$now,'nbf'=>$now,'exp'=>$now+900]);
+  return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'access','sid'=>$sessionHash,'pwd'=>hash('sha256',(string)$passwordHash),'iat'=>$now,'nbf'=>$now,'exp'=>$now+900]);
 }
 function create_refresh_token(int $userId, string $jti, int $expires): string {
   $now = time();
@@ -107,8 +107,9 @@ function issue_auth_tokens(int $userId, bool $remember = true): void {
   $expires = time() + $ttl;
   $jti = bin2hex(random_bytes(32));
   $q = $pdo->prepare('INSERT INTO auth_refresh_tokens (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP())');
-  $q->execute([$userId, hash('sha256', $jti), gmdate('Y-m-d H:i:s', $expires)]);
-  set_auth_cookie('mathforge_access', create_access_token($userId), time() + 900);
+  $sessionHash = hash('sha256', $jti);
+  $q->execute([$userId, $sessionHash, gmdate('Y-m-d H:i:s', $expires)]);
+  set_auth_cookie('mathforge_access', create_access_token($userId, $sessionHash), time() + 900);
   set_auth_cookie('mathforge_refresh', create_refresh_token($userId, $jti, $expires), $expires);
 }
 function revoke_user_tokens(int $userId): void {
@@ -127,25 +128,42 @@ function find_auth_user(int $userId): ?array {
   if ($user && !array_key_exists('avatar_url', $user)) $user['avatar_url'] = null;
   return $user ?: null;
 }
+function auth_session_is_active(int $userId, string $sessionHash): bool {
+  if (!preg_match('/^[a-f0-9]{64}$/', $sessionHash)) return false;
+  $q = db()->prepare('SELECT id FROM auth_refresh_tokens WHERE user_id=? AND token_hash=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1');
+  $q->execute([$userId, $sessionHash]);
+  return (bool)$q->fetchColumn();
+}
 function refresh_access_from_cookie(): ?int {
   $token = (string)($_COOKIE['mathforge_refresh'] ?? '');
   if ($token === '') return null;
   $claims = jwt_decode($token);
   if (!$claims || ($claims['typ'] ?? '') !== 'refresh' || !isset($claims['jti']) || !preg_match('/^[a-f0-9]{64}$/', (string)$claims['jti'])) return null;
   $userId = (int)$claims['sub'];
-  $oldHash = hash('sha256', (string)$claims['jti']);
-  $newJti = bin2hex(random_bytes(32));
-  $expires = (int)$claims['exp'];
-  $q = db()->prepare('UPDATE auth_refresh_tokens SET token_hash=?, last_used_at=UTC_TIMESTAMP() WHERE user_id=? AND token_hash=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
-  $q->execute([hash('sha256', $newJti), $userId, $oldHash]);
-  if ($q->rowCount() !== 1) return null;
-  set_auth_cookie('mathforge_access', create_access_token($userId), time() + 900);
-  set_auth_cookie('mathforge_refresh', create_refresh_token($userId, $newJti, $expires), $expires);
+  $sessionHash = hash('sha256', (string)$claims['jti']);
+  // Refresh tokens stay stable for their lifetime. Rotating on every request
+  // makes parallel auth-me/dashboard calls invalidate one another.
+  $q = db()->prepare('SELECT id FROM auth_refresh_tokens WHERE user_id=? AND token_hash=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1');
+  $q->execute([$userId, $sessionHash]);
+  $sessionId = $q->fetchColumn();
+  if (!$sessionId) return null;
+  $touch = db()->prepare('UPDATE auth_refresh_tokens SET last_used_at=UTC_TIMESTAMP() WHERE id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+  $touch->execute([(int)$sessionId]);
+  set_auth_cookie('mathforge_access', create_access_token($userId, $sessionHash), time() + 900);
   return $userId;
 }
 function current_user(): ?array {
   $claims = jwt_decode((string)($_COOKIE['mathforge_access'] ?? ''));
-  $userId = ($claims && ($claims['typ'] ?? '') === 'access') ? (int)$claims['sub'] : refresh_access_from_cookie();
+  $userId = null;
+  if ($claims && ($claims['typ'] ?? '') === 'access') {
+    $candidateId = (int)$claims['sub'];
+    $sessionHash = (string)($claims['sid'] ?? '');
+    if (auth_session_is_active($candidateId, $sessionHash)) $userId = $candidateId;
+  }
+  if (!$userId) {
+    $claims = null;
+    $userId = refresh_access_from_cookie();
+  }
   if (!$userId) return null;
   $user = find_auth_user($userId);
   if (!$user || !(int)($user['is_active'] ?? 0)) {
@@ -594,10 +612,20 @@ function handle_request(): void {
   }
 
   if ($action === 'logout') {
+    $sessionHashes = [];
     $refreshClaims=jwt_decode((string)($_COOKIE['mathforge_refresh']??''));
     if ($refreshClaims && ($refreshClaims['typ']??'')==='refresh' && isset($refreshClaims['jti'])) {
-      $q=db()->prepare('UPDATE auth_refresh_tokens SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND token_hash=? AND revoked_at IS NULL');
-      $q->execute([(int)$refreshClaims['sub'],hash('sha256',(string)$refreshClaims['jti'])]);
+      $sessionHashes[] = [(int)$refreshClaims['sub'], hash('sha256',(string)$refreshClaims['jti'])];
+    }
+    $accessClaims=jwt_decode((string)($_COOKIE['mathforge_access']??''));
+    if ($accessClaims && ($accessClaims['typ']??'')==='access' && isset($accessClaims['sid'])) {
+      $sessionHashes[] = [(int)$accessClaims['sub'], (string)$accessClaims['sid']];
+    }
+    foreach ($sessionHashes as [$userId,$sessionHash]) {
+      if (preg_match('/^[a-f0-9]{64}$/', $sessionHash)) {
+        $q=db()->prepare('UPDATE auth_refresh_tokens SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND token_hash=? AND revoked_at IS NULL');
+        $q->execute([$userId,$sessionHash]);
+      }
     }
     clear_auth_cookies();
     respond(200,['message'=>'You have signed out.']);

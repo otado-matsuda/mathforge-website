@@ -43,6 +43,8 @@ function db(): PDO {
       PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
       PDO::ATTR_EMULATE_PREPARES=>false,
     ]);
+    // Keep MySQL timestamps and UTC_DATE() comparisons consistent across hosts.
+    $pdo->exec("SET time_zone = '+00:00'");
   } catch (Throwable $e) {
     error_log('MathForge DB connection failed: '.$e->getMessage());
     respond(503, ['error'=>'Could not connect to the Learning Lab database. Check hosting database settings.']);
@@ -91,16 +93,30 @@ function seeded_number(string $seed, int $min, int $max): int {
   return $min + (hexdec(substr(hash('sha256',$seed),0,7)) % $span);
 }
 function daily_question_row(PDO $pdo, array $item): array {
-  $find=$pdo->prepare('SELECT * FROM questions WHERE prompt=? LIMIT 1');
-  $find->execute([$item['prompt']]);
-  $row=$find->fetch();
-  if (!$row) {
-    $insert=$pdo->prepare('INSERT INTO questions (topic,level,prompt,prompt_fa,options_json,options_fa,answer_key,explanation,explanation_fa,is_active) VALUES (?,?,?,?,?,?,?,?,?,1)');
-    $insert->execute([$item['topic'],$item['level'],$item['prompt'],$item['prompt_fa'],json_encode($item['options'],JSON_UNESCAPED_UNICODE),json_encode($item['options_fa'],JSON_UNESCAPED_UNICODE),$item['answer_key'],$item['explanation'],$item['explanation_fa']]);
-    $id=(int)$pdo->lastInsertId();
-    $find=$pdo->prepare('SELECT * FROM questions WHERE id=?'); $find->execute([$id]); $row=$find->fetch();
+  // A MySQL advisory lock prevents two first-time dashboard requests from
+  // inserting the same generated question concurrently; no schema change needed.
+  $lockName = hash('sha256', 'mathforge-daily-question:' . $item['prompt']);
+  $lock = $pdo->prepare('SELECT GET_LOCK(?, 5)');
+  $lock->execute([$lockName]);
+  if ((int)$lock->fetchColumn() !== 1) {
+    throw new RuntimeException('Could not acquire the daily-question creation lock.');
   }
-  return $row;
+  try {
+    $find=$pdo->prepare('SELECT * FROM questions WHERE prompt=? LIMIT 1');
+    $find->execute([$item['prompt']]);
+    $row=$find->fetch();
+    if (!$row) {
+      $insert=$pdo->prepare('INSERT INTO questions (topic,level,prompt,prompt_fa,options_json,options_fa,answer_key,explanation,explanation_fa,is_active) VALUES (?,?,?,?,?,?,?,?,?,1)');
+      $insert->execute([$item['topic'],$item['level'],$item['prompt'],$item['prompt_fa'],json_encode($item['options'],JSON_UNESCAPED_UNICODE),json_encode($item['options_fa'],JSON_UNESCAPED_UNICODE),$item['answer_key'],$item['explanation'],$item['explanation_fa']]);
+      $id=(int)$pdo->lastInsertId();
+      $find=$pdo->prepare('SELECT * FROM questions WHERE id=?'); $find->execute([$id]); $row=$find->fetch();
+    }
+    if (!$row) throw new RuntimeException('Generated daily question could not be loaded.');
+    return $row;
+  } finally {
+    $release=$pdo->prepare('SELECT RELEASE_LOCK(?)');
+    $release->execute([$lockName]);
+  }
 }
 function build_daily_questions(PDO $pdo, string $lang): array {
   $day=gmdate('Y-m-d');
@@ -330,13 +346,33 @@ function handle_request(): void {
     $pdo=db(); $q=$pdo->prepare('SELECT id,role FROM users WHERE id=?'); $q->execute([$id]); $target=$q->fetch();
     if (!$target) respond(404,['error'=>'User not found.']);
     if ($target['role']==='owner') respond(403,['error'=>'The owner account is protected.']);
-    $active=isset($body['is_active']) ? (int)(bool)$body['is_active'] : null;
-    if ($active !== null) { $q=$pdo->prepare('UPDATE users SET is_active=? WHERE id=?'); $q->execute([$active,$id]); }
+    $active=null;
+    if (array_key_exists('is_active',$body)) {
+      $rawActive=$body['is_active'];
+      if (!in_array($rawActive,[true,false,0,1,'0','1'],true)) respond(422,['error'=>'Invalid account status.']);
+      $active=(int)(bool)$rawActive;
+    }
+    $role=null;
     if (array_key_exists('role',$body)) {
       if ($actor['role']!=='owner') respond(403,['error'=>'Only the owner can change administrator roles.']);
       $role=(string)$body['role'];
       if (!in_array($role,['student','admin'],true)) respond(422,['error'=>'Invalid user role.']);
-      $q=$pdo->prepare('UPDATE users SET role=? WHERE id=?'); $q->execute([$role,$id]);
+    }
+    // Validate every requested field and permission before changing any data.
+    $pdo->beginTransaction();
+    try {
+      if ($active !== null) {
+        $q=$pdo->prepare('UPDATE users SET is_active=? WHERE id=?');
+        $q->execute([$active,$id]);
+      }
+      if ($role !== null) {
+        $q=$pdo->prepare('UPDATE users SET role=? WHERE id=?');
+        $q->execute([$role,$id]);
+      }
+      $pdo->commit();
+    } catch (Throwable $e) {
+      if ($pdo->inTransaction()) $pdo->rollBack();
+      throw $e;
     }
     respond(200,['message'=>'User updated.']);
   }

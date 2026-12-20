@@ -164,7 +164,7 @@ function socialHtml(html, pathname) {
   output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
   output = setTag(output, 'name', 'twitter:title', title);
   output = setTag(output, 'name', 'twitter:description', description);
-  output = output.replace(/<link\\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
+  output = output.replace(/<link\s+rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
   output = output.replace(/\s*<meta\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
   output = output.replace(/\s*<meta\s+name="twitter:image"[^>]*>/gi, '');
   const imageTags = [

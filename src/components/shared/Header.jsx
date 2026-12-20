@@ -16,11 +16,12 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [account, setAccount] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
 
-  // Close the menu whenever the route changes.
+  // Keep the header account controls in sync with the server session.\n  useEffect(() => {\n    let active = true;\n    const refreshAccount = () => fetch('/api-php/index.php?action=dashboard', { credentials: 'same-origin', cache: 'no-store' })\n      .then((response) => response.ok ? response.json() : null)\n      .then((payload) => { if (active) setAccount(payload?.user || null); })\n      .catch(() => { if (active) setAccount(null); });\n    refreshAccount();\n    window.addEventListener('mathforge:auth-changed', refreshAccount);\n    return () => { active = false; window.removeEventListener('mathforge:auth-changed', refreshAccount); };\n  }, [location.pathname]);\n\n  // Close the menu whenever the route changes.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);

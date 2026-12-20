@@ -15,8 +15,11 @@ function jwt_secret(): string {
   $config = [];
   $file = __DIR__ . '/config.php';
   if (is_file($file)) { $loaded = require $file; if (is_array($loaded)) $config = $loaded; }
-  $secret = (string)($config['jwt']['secret'] ?? getenv('MATHFORGE_JWT_SECRET') ?: '');
-  return $secret;
+  $configured = trim((string)($config['jwt']['secret'] ?? ''));
+  $secret = ($configured !== '' && !str_contains($configured, 'REPLACE_WITH'))
+    ? $configured
+    : (string)(getenv('MATHFORGE_JWT_SECRET') ?: '');
+  return trim($secret);
 }
 function b64url_encode(string $value): string {
   return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
@@ -83,6 +86,10 @@ function create_refresh_token(int $userId, string $jti, int $expires): string {
   return jwt_encode(['iss'=>'https://mathforge.hexora.ir','aud'=>'mathforge-web','sub'=>$userId,'typ'=>'refresh','jti'=>$jti,'iat'=>$now,'nbf'=>$now,'exp'=>$expires]);
 }
 function issue_auth_tokens(int $userId, bool $remember = true): void {
+  $secret=jwt_secret();
+  if (strlen($secret)<64 || str_contains($secret,'REPLACE_WITH')) {
+    respond(503, ['error'=>'JWT is not configured. Set MATHFORGE_JWT_SECRET to a private random value of at least 64 characters.']);
+  }
   $pdo = db();
   // Keep the revocation table bounded without touching user or learning data.
   $pdo->exec("DELETE FROM auth_refresh_tokens WHERE expires_at<UTC_TIMESTAMP() OR revoked_at<DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");

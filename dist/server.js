@@ -170,33 +170,124 @@ function xmlEscape(value) {
   })[char]);
 }
 
-function socialPreviewSvg(page) {
-  const title = xmlEscape(page.title);
-  const description = xmlEscape(page.description);
-  const eyebrow = xmlEscape(page.eyebrow || 'MATHFORGE');
-  const formula = xmlEscape(page.formula || 'Mathematics · Made clearer');
-  const accent = /^#[0-9a-f]{6}$/i.test(page.accent || '') ? page.accent : '#9b8cff';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080b10"/><stop offset="1" stop-color="#151a24"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".26"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
-    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#ffffff" stroke-opacity=".055"/></pattern>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#grid)"/>
-  <circle cx="1010" cy="170" r="360" fill="url(#glow)"/>
-  <rect x="64" y="62" width="1072" height="506" rx="28" fill="#0d121a" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".12"/>
-  <rect x="96" y="104" width="7" height="42" rx="4" fill="${accent}"/>
-  <text x="126" y="133" fill="${accent}" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="4">${eyebrow}</text>
-  <text x="96" y="238" fill="#f3f5f8" font-family="Arial,sans-serif" font-size="53" font-weight="700">${title}</text>
-  <foreignObject x="98" y="274" width="850" height="105"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#aeb8c6;font:24px/1.5 Arial,sans-serif">${description}</div></foreignObject>
-  <rect x="96" y="425" width="1008" height="92" rx="16" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".09"/>
-  <text x="132" y="485" fill="#e8eaf0" font-family="Arial,sans-serif" font-size="34" font-weight="600">${formula}</text>
-  <text x="96" y="548" fill="#7f8a9b" font-family="Arial,sans-serif" font-size="19" letter-spacing="3">MATHFORGE</text>
-  <circle cx="1060" cy="125" r="28" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".8"/>
-  <path d="M1048 137V113l12 14 12-14v24" fill="none" stroke="#f0f2f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
+function socialPreviewPng(page) {
+  const width = 1200, height = 630;
+  const pixels = Buffer.alloc(width * height * 4);
+  const accentHex = /^#[0-9a-f]{6}$/i.test(page.accent || '') ? page.accent : '#9b8cff';
+  const accent = [1, 3, 5].map((n) => parseInt(accentHex.slice(n, n + 2), 16));
+  const setPixel = (x, y, color, alpha = 255) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const i = (y * width + x) * 4;
+    pixels[i] = color[0]; pixels[i + 1] = color[1]; pixels[i + 2] = color[2]; pixels[i + 3] = alpha;
+  };
+  const rect = (x, y, w, h, color, alpha = 255) => {
+    for (let py = Math.max(0, y); py < Math.min(height, y + h); py++)
+      for (let px = Math.max(0, x); px < Math.min(width, x + w); px++) setPixel(px, py, color, alpha);
+  };
+  const circle = (cx, cy, radius, color, alpha = 255, fill = true) => {
+    const r2 = radius * radius, inner = (radius - 2) * (radius - 2);
+    for (let y = Math.max(0, cy - radius); y <= Math.min(height - 1, cy + radius); y++)
+      for (let x = Math.max(0, cx - radius); x <= Math.min(width - 1, cx + radius); x++) {
+        const d = (x - cx) ** 2 + (y - cy) ** 2;
+        if (d <= r2 && (fill || d >= inner)) setPixel(x, y, color, alpha);
+      }
+  };
+  const glyphs = {
+    'A':'01110/10001/10001/11111/10001/10001/10001','B':'11110/10001/10001/11110/10001/10001/11110',
+    'C':'01111/10000/10000/10000/10000/10000/01111','D':'11110/10001/10001/10001/10001/10001/11110',
+    'E':'11111/10000/10000/11110/10000/10000/11111','F':'11111/10000/10000/11110/10000/10000/10000',
+    'G':'01111/10000/10000/10111/10001/10001/01111','H':'10001/10001/10001/11111/10001/10001/10001',
+    'I':'11111/00100/00100/00100/00100/00100/11111','J':'00111/00010/00010/00010/10010/10010/01100',
+    'K':'10001/10010/10100/11000/10100/10010/10001','L':'10000/10000/10000/10000/10000/10000/11111',
+    'M':'10001/11011/10101/10101/10001/10001/10001','N':'10001/11001/10101/10011/10001/10001/10001',
+    'O':'01110/10001/10001/10001/10001/10001/01110','P':'11110/10001/10001/11110/10000/10000/10000',
+    'Q':'01110/10001/10001/10001/10101/10010/01101','R':'11110/10001/10001/11110/10100/10010/10001',
+    'S':'01111/10000/10000/01110/00001/00001/11110','T':'11111/00100/00100/00100/00100/00100/00100',
+    'U':'10001/10001/10001/10001/10001/10001/01110','V':'10001/10001/10001/10001/10001/01010/00100',
+    'W':'10001/10001/10001/10101/10101/10101/01010','X':'10001/10001/01010/00100/01010/10001/10001',
+    'Y':'10001/10001/01010/00100/00100/00100/00100','Z':'11111/00001/00010/00100/01000/10000/11111',
+    '0':'01110/10001/10011/10101/11001/10001/01110','1':'00100/01100/00100/00100/00100/00100/01110',
+    '2':'01110/10001/00001/00010/00100/01000/11111','3':'11110/00001/00001/01110/00001/00001/11110',
+    '4':'00010/00110/01010/10010/11111/00010/00010','5':'11111/10000/10000/11110/00001/00001/11110',
+    '6':'01110/10000/10000/11110/10001/10001/01110','7':'11111/00001/00010/00100/01000/01000/01000',
+    '8':'01110/10001/10001/01110/10001/10001/01110','9':'01110/10001/10001/01111/00001/00001/01110',
+    '-':'00000/00000/00000/11111/00000/00000/00000','+':'00000/00100/00100/11111/00100/00100/00000',
+    '=':'00000/11111/00000/11111/00000/00000/00000','/':'00001/00010/00010/00100/01000/01000/10000',
+    '.':'00000/00000/00000/00000/00000/00110/00110',':':'00000/00110/00110/00000/00110/00110/00000',
+    ' ':'00000/00000/00000/00000/00000/00000/00000'
+  };
+  const drawText = (value, x, y, scale, color, maxChars) => {
+    const text = String(value || '').normalize('NFKD').replace(/[^A-Za-z0-9 +\/=.:_-]/g, ' ').toUpperCase().slice(0, maxChars);
+    for (let ci = 0; ci < text.length; ci++) {
+      const rows = (glyphs[text[ci]] || glyphs[' ']).split('/');
+      rows.forEach((row, ry) => {
+        for (let rx = 0; rx < 5; rx++) if (row[rx] === '1') rect(x + ci * 6 * scale + rx * scale, y + ry * scale, scale, scale, color);
+      });
+    }
+  };
+  for (let y = 0; y < height; y++) {
+    const t = y / height;
+    for (let x = 0; x < width; x++) {
+      const glow = Math.max(0, 1 - Math.hypot((x - 990) / 520, (y - 130) / 390));
+      setPixel(x, y, [
+        Math.round(8 + t * 9 + accent[0] / 255 * glow * 22),
+        Math.round(11 + t * 10 + accent[1] / 255 * glow * 22),
+        Math.round(17 + t * 14 + accent[2] / 255 * glow * 22)
+      ]);
+    }
+  }
+  for (let x = 50; x < width; x += 42) rect(x, 0, 1, height, [255, 255, 255], 12);
+  for (let y = 42; y < height; y += 42) rect(0, y, width, 1, [255, 255, 255], 12);
+  rect(64, 62, 1072, 506, [13, 18, 26], 245);
+  rect(64, 62, 1072, 2, [255, 255, 255], 35);
+  rect(96, 104, 7, 42, accent);
+  drawText(page.eyebrow || 'MATHFORGE', 126, 116, 3, accent, 34);
+  drawText(page.title || 'MATHFORGE', 96, 215, 5, [243, 245, 248], 34);
+  rect(96, 300, 850, 2, [255, 255, 255], 24);
+  drawText(page.formula || 'MATH TOOLS', 100, 352, 5, [220, 226, 236], 30);
+  rect(96, 425, 1008, 92, [255, 255, 255], 12);
+  rect(96, 425, 5, 92, accent);
+  drawText('MATHFORGE', 132, 455, 5, [235, 239, 246], 20);
+  circle(1060, 125, 29, accent, 255, false);
+  // A clean geometric M mark in the top-right corner.
+  for (let n = 0; n < 18; n++) {
+    rect(1047 + n, 113 + n, 3, 3, [240, 242, 247]);
+    rect(1064 + n, 131 - n, 3, 3, [240, 242, 247]);
+  }
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[n] = c >>> 0;
+  }
+  const crc32 = (buffer) => {
+    let c = 0xffffffff;
+    for (const byte of buffer) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const name = Buffer.from(type);
+    const out = Buffer.alloc(12 + data.length);
+    out.writeUInt32BE(data.length, 0); name.copy(out, 4); data.copy(out, 8);
+    out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length);
+    return out;
+  };
+  const scanlines = Buffer.alloc(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    const offset = y * (1 + width * 4);
+    scanlines[offset] = 0;
+    pixels.copy(scanlines, offset + 1, y * width * 4, (y + 1) * width * 4);
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4);
+  header[8] = 8; header[9] = 6; header[10] = 0; header[11] = 0; header[12] = 0;
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    chunk('IDAT', zlib.deflateSync(scanlines)),
+    chunk('IEND', Buffer.alloc(0))
+  ]);
 }
-
 function socialHtml(html, pathname) {
   const page = socialPageForPath(pathname);
   if (!page) return html;
@@ -205,7 +296,7 @@ function socialHtml(html, pathname) {
   const publicPath = pathname.startsWith('/app2') ? '/app2' : '/app';
   const routePart = pathname.replace(/^\/app2?/, '').replace(/\/+$/, '') || '/';
   const canonical = 'https://mathforge.hexora.ir' + publicPath + routePart;
-  const imageUrl = 'https://mathforge.hexora.ir' + publicPath + '/social-preview' + routePart.replace(/[^a-zA-Z0-9/_-]/g, '') + '.svg';
+  const imageUrl = 'https://mathforge.hexora.ir' + publicPath + '/social-preview' + routePart.replace(/[^a-zA-Z0-9/_-]/g, '') + '.png';
   const setTag = (source, attribute, key, content) => {
     const tag = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
     const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
@@ -224,7 +315,6 @@ function socialHtml(html, pathname) {
   const imageTags = [
     '<meta property="og:image" content="' + imageUrl + '" />',
     '<meta property="og:image:secure_url" content="' + imageUrl + '" />',
-    '<meta property="og:image:type" content="image/svg+xml" />',
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="' + title + '" />',
@@ -406,14 +496,14 @@ function handle(req, res) {
   if (pathname.includes('/social-preview')) {
     const mount = MOUNT_PREFIXES.find((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
     const routePath = mount ? pathname.slice(mount.length) || '/' : pathname;
-    const match = routePath.match(/^\/social-preview(\/.*)\.svg$/);
+    const match = routePath.match(/^\/social-preview(\/.*)\.png$/);
     if (match) {
       const previewRoute = match[1] || '/';
       const page = socialPageForPath(previewRoute);
       if (!page) { sendError(res, 404, 'Preview not found'); return; }
-      const body = Buffer.from(socialPreviewSvg(page), 'utf8');
+      const body = socialPreviewPng(page);
       res.writeHead(200, {
-        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Content-Type': 'image/png',
         'Content-Length': body.length,
         'Cache-Control': 'public, max-age=3600',
         'X-Content-Type-Options': 'nosniff'

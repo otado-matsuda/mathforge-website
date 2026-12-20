@@ -54,6 +54,7 @@ export default function App() {
           <Header />
           <CalculatorMiniTab />
           <ErrorBoundary>
+            <div className="route-transition" key={window.location.pathname}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/graphing-calculator" element={<GraphingCalculatorPage workspaceMode="graphing" />} />
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="/articles" element={<ArticlesPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </div>
           </ErrorBoundary>
         </BrowserRouter>
       </LanguageProvider>

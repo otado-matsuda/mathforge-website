@@ -135,7 +135,7 @@ function socialPageForPath(pathname) {
   let route = pathname;
   const mount = MOUNT_PREFIXES.find((prefix) => route === prefix || route.startsWith(prefix + '/'));
   if (mount) route = route.slice(mount.length) || '/';
-  if (route.length > 1) route = route.replace(/\\/+$/, '');
+  if (route.length > 1) route = route.replace(/\/+$/, '');
   if (route.startsWith('/articles/')) {
     return {
       title: 'Mathematics Article | MathForge',
@@ -151,21 +151,21 @@ function socialHtml(html, pathname) {
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const canonical = 'https://mathforge.hexora.ir' + (pathname.startsWith('/app2') ? '/app2' : '/app') +
-    (pathname.replace(/^\\/app2?/, '').replace(/\\/+$/, '') || '/') ;
+    (pathname.replace(/^\/app2?/, '').replace(/\/+$/, '') || '/') ;
   const setTag = (source, attribute, key, content) => {
     const tag = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
     const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
-    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\\n  </head>');
+    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\n  </head>');
   };
-  let output = html.replace(/<title>[^<]*<\\/title>/i, '<title>' + title + '</title>');
+  let output = html.replace(/<title>[^<]*<\/title>/i, '<title>' + title + '</title>');
   output = setTag(output, 'name', 'description', description);
   output = setTag(output, 'property', 'og:title', title);
   output = setTag(output, 'property', 'og:description', description);
   output = setTag(output, 'property', 'og:url', escapeHtml(canonical));
   output = setTag(output, 'name', 'twitter:title', title);
   output = setTag(output, 'name', 'twitter:description', description);
-  output = output.replace(/\\s*<meta\\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
-  output = output.replace(/\\s*<meta\\s+name="twitter:image"[^>]*>/gi, '');
+  output = output.replace(/\s*<meta\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
+  output = output.replace(/\s*<meta\s+name="twitter:image"[^>]*>/gi, '');
   const imageTags = [
     '<meta property="og:image" content="' + SOCIAL_IMAGE + '" />',
     '<meta property="og:image:secure_url" content="' + SOCIAL_IMAGE + '" />',
@@ -174,7 +174,7 @@ function socialHtml(html, pathname) {
     '<meta property="og:image:height" content="512" />',
     '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
     '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
-  ].join('\\n    ');
+  ].join('\n    ');
   output = output.replace('</head>', '    <link rel="canonical" href="' + escapeHtml(canonical) + '" />\\n    ' + imageTags + '\\n  </head>');
   return output;
 }

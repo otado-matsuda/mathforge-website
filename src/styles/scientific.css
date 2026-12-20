@@ -373,3 +373,29 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+
+/* Compact, touch-friendly scientific calculator on phones. */
+@media (max-width: 760px) {
+  .sci-page { min-height: calc(100dvh - var(--header-height)); }
+  .sci-main { width: calc(100% - 28px); padding: 24px 0 36px; }
+  .sci-head { margin-bottom: 18px; }
+  .sci-subtitle { font-size: .9rem; line-height: 1.6; }
+  .sci-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .sci-workspace { gap: 12px; }
+  .sci-display { padding: 14px; }
+  .sci-keypad { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sci-sci-keys { gap: 10px; }
+  .sci-key-group, .sci-basic-keys { padding: 11px; }
+  .sci-key-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .sci-key-grid.basic { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .sci-key { min-width: 0; min-height: 44px; padding: 7px 3px; }
+  .sci-history { position: static; max-height: none; padding: 14px; }
+  .sci-result { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .sci-result-value { text-align: start; overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .sci-main { width: calc(100% - 22px); }
+  .sci-key-grid { gap: 5px; }
+  .sci-key { min-height: 41px; font-size: .8rem; }
+}

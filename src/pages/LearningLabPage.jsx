@@ -95,7 +95,7 @@ export default function LearningLabPage() {
   };
   const signOut = async () => {
     setBusy(true);
-    try { await api('logout',{}); setFeedback(null); setAnswer(''); setDailyResults({}); await refresh(); }
+    try { await api('logout',{}); window.dispatchEvent(new Event('mathforge:auth-changed')); setFeedback(null); setAnswer(''); setDailyResults({}); await refresh(); }
     catch (err) { setError(err.message || t.error); }
     finally { setBusy(false); }
   };

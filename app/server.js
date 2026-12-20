@@ -79,7 +79,7 @@ const MOUNT_PREFIX = '/' + path.basename(__dirname);
 // Keep the old /app2 prefix working during hosting-panel migration, even
 // though app2 is no longer built or stored in the repository.
 const MOUNT_PREFIXES = [...new Set([MOUNT_PREFIX, '/app2'])];
-const SOCIAL_BOTS = /facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|skypeuripreview|viber|pinterest|redditbot|google-inspectiontool/i;
+const SOCIAL_BOTS = /facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|skypeuripreview|viber|pinterest|redditbot|google-inspectiontool|googlebot|bingbot|yandexbot/i;
 const SOCIAL_IMAGE = 'https://mathforge.hexora.ir/app/favicon-512x512.png';
 
 const SOCIAL_PAGES = {

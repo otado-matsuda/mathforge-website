@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import '../styles/profile.css';
 
@@ -16,7 +16,7 @@ async function api(action,body,lang){
 }
 
 export default function ProfilePage(){
-  const {lang,dir}=useLanguage();
+  const {lang,dir}=useLanguage();\n  const navigate=useNavigate();
   const fa=lang.startsWith('fa');
   const [data,setData]=useState(null);
   const [loading,setLoading]=useState(true);
@@ -25,7 +25,7 @@ export default function ProfilePage(){
   const [notice,setNotice]=useState('');
   const [name,setName]=useState('');
   const [avatar,setAvatar]=useState('');
-  const [avatarUploading,setAvatarUploading]=useState(false);
+  const [avatarUploading,setAvatarUploading]=useState(false);\n  const [logoutOpen,setLogoutOpen]=useState(false);\n  const [loggingOut,setLoggingOut]=useState(false);
   const [passwords,setPasswords]=useState({current_password:'',new_password:''});
   const t=fa?{
     eyebrow:'MATHFORGE / PROFILE',title:'پروفایل من',subtitle:'حساب کاربری و مسیر یادگیری‌ات را مدیریت کن.',
@@ -34,7 +34,7 @@ export default function ProfilePage(){
     topics:'عملکرد مباحث',security:'امنیت حساب',current:'رمز عبور فعلی',next:'رمز عبور جدید (حداقل ۱۲ نویسه)',
     change:'تغییر رمز عبور',joined:'عضویت از',lab:'رفتن به آزمایشگاه یادگیری',login:'برای دیدن پروفایل وارد حساب شو',
     loading:'در حال بارگذاری پروفایل…',saved:'تغییرات ذخیره شد.',passwordSaved:'رمز عبور تغییر کرد.',
-    noAttempts:'هنوز تمرینی ثبت نکرده‌ای.',
+    noAttempts:'هنوز تمرینی ثبت نکرده‌ای.',logout:'خروج از حساب',logoutTitle:'از حساب کاربری خارج می‌شوی؟',logoutText:'مطمئنی می‌خواهی از حساب خود خارج شوی؟',cancel:'انصراف',confirmLogout:'بله، خارج شو',
   }:{
     eyebrow:'MATHFORGE / PROFILE',title:'Your profile',subtitle:'Manage your account and track your learning journey.',
     account:'Account details',name:'Display name',email:'Email',avatar:'Profile picture',save:'Save changes',upload:'Choose image',uploading:'Uploading image…',avatarSaved:'Profile picture updated.',avatarHint:'Choose an image from your device (up to 4 MB).',
@@ -42,7 +42,7 @@ export default function ProfilePage(){
     topics:'Topic performance',security:'Account security',current:'Current password',next:'New password (at least 12 characters)',
     change:'Change password',joined:'Member since',lab:'Open Learning Lab',login:'Sign in to view your profile',
     loading:'Loading your profile…',saved:'Profile updated.',passwordSaved:'Password changed.',
-    noAttempts:'No practice attempts yet.',
+    noAttempts:'No practice attempts yet.',logout:'Log out',logoutTitle:'Log out of your account?',logoutText:'Are you sure you want to sign out of your account?',cancel:'Cancel',confirmLogout:'Yes, log out',
   };
   const refresh=useCallback(async()=>{
     setLoading(true);setError('');
@@ -78,7 +78,7 @@ export default function ProfilePage(){
     catch(e){setError(e.message);}
     finally{setBusy(false);}
   };
-  const changePassword=async(e)=>{
+  const confirmLogout=async()=>{\n    setLoggingOut(true);setError('');\n    try{\n      await api('logout',{},lang);\n      window.dispatchEvent(new Event('mathforge:auth-changed'));\n      navigate('/',{replace:true});\n    }catch(e){setError(e.message);}\n    finally{setLoggingOut(false);setLogoutOpen(false);}\n  };\n  const changePassword=async(e)=>{
     e.preventDefault();setBusy(true);setError('');setNotice('');
     try{
       await api('change-password',passwords,lang);
@@ -136,5 +136,5 @@ export default function ProfilePage(){
           </form>
         </section>
       </div>}
-  </main>;
+    {logoutOpen&&<div className="profile-modal-backdrop" role="presentation" onMouseDown={(event)=>{if(event.target===event.currentTarget&&!loggingOut)setLogoutOpen(false);}}>\n      <section className="profile-logout-modal" role="alertdialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-description" dir={dir}>\n        <span className="profile-logout-icon" aria-hidden="true">!</span>\n        <h2 id="profile-logout-title">{t.logoutTitle}</h2><p id="profile-logout-description">{t.logoutText}</p>\n        <div className="profile-modal-actions"><button type="button" className="profile-modal-cancel" disabled={loggingOut} onClick={()=>setLogoutOpen(false)}>{t.cancel}</button><button type="button" className="profile-modal-confirm" disabled={loggingOut} onClick={confirmLogout}>{loggingOut?'…':t.confirmLogout}</button></div>\n      </section>\n    </div>}\n  </main>;
 }

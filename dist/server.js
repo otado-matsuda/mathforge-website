@@ -80,56 +80,72 @@ const MOUNT_PREFIX = '/' + path.basename(__dirname);
 // though app2 is no longer built or stored in the repository.
 const MOUNT_PREFIXES = [...new Set([MOUNT_PREFIX, '/app2'])];
 const SOCIAL_BOTS = /facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|skypeuripreview|viber|pinterest|redditbot|google-inspectiontool|googlebot|bingbot|yandexbot/i;
-const SOCIAL_IMAGE = 'https://mathforge.hexora.ir/app/favicon-512x512.png';
+const SOCIAL_ORIGIN = 'https://mathforge.hexora.ir/app';
+const SOCIAL_ARTICLES = {
+  euler: { title: 'Euler’s formula and the unity of mathematics', description: 'How one identity connects exponential functions, trigonometry and the geometry of the complex plane.', eyebrow: 'HISTORY OF MATHEMATICS', formula: 'e^(iπ) + 1 = 0', accent: '#9b8cff' },
+  pythagoras: { title: 'The Pythagorean theorem', description: 'A geometric relationship between the sides of a right triangle.', eyebrow: 'GEOMETRY', formula: 'a² + b² = c²', accent: '#25c99a' },
+  'al-khwarizmi': { title: 'The origins of algebra and algorithms', description: 'The scholar whose work helped shape algebra as a systematic discipline.', eyebrow: 'ALGEBRA & ALGORITHMS', formula: 'ax² + bx + c = 0', accent: '#f3a45c' },
+  'al-biruni': { title: 'Al-Biruni: mathematics for measuring the world', description: 'Geometry and trigonometry applied to astronomy, geography and the measurement of Earth.', eyebrow: 'MATHEMATICS & SCIENCE', formula: 'sin²(θ/2) = (1 − cos θ)/2', accent: '#5eb6ed' },
+  euclid: { title: 'Euclid’s Elements and the structure of proof', description: 'How definitions, axioms and propositions shaped mathematical reasoning.', eyebrow: 'MATHEMATICAL PROOF', formula: 'Axioms → Propositions', accent: '#9b8cff' },
+  newton: { title: 'Newton, motion and the development of calculus', description: 'The mathematical language that transformed the study of motion and change.', eyebrow: 'CALCULUS & MECHANICS', formula: 'F = ma', accent: '#25c99a' },
+  gauss: { title: 'Gauss and the reach of number theory', description: 'A mathematician whose work connected arithmetic, astronomy, geometry and statistics.', eyebrow: 'NUMBER THEORY', formula: '1 + 2 + … + n = n(n+1)/2', accent: '#f3a45c' },
+  noether: { title: 'Emmy Noether: symmetry as a mathematical principle', description: 'The theorem connecting continuous symmetries and conservation laws.', eyebrow: 'MATHEMATICAL PHYSICS', formula: 'Symmetry → Conservation', accent: '#5eb6ed' },
+  ramanujan: { title: 'Ramanujan and the beauty of infinite series', description: 'An extraordinary number theorist whose identities continue to influence mathematics.', eyebrow: 'INFINITE SERIES', formula: '1/π = …', accent: '#9b8cff' },
+  fibonacci: { title: 'Fibonacci and the spread of Hindu-Arabic numerals', description: 'The Liber Abaci helped introduce practical calculation with Hindu-Arabic numerals.', eyebrow: 'NUMBER SEQUENCES', formula: 'Fₙ = Fₙ₋₁ + Fₙ₋₂', accent: '#25c99a' }
+};
 
 const SOCIAL_PAGES = {
   '/': {
     title: 'MathForge — Mathematical Tools, Calculators & Learning',
-    description: 'Explore MathForge: graph functions, solve equations, use scientific and geometry calculators, work with matrices, and learn mathematics in one workspace.'
+    description: 'Explore MathForge: graph functions, solve equations, use scientific and geometry calculators, work with matrices, and learn mathematics in one workspace.',
+    eyebrow: 'YOUR MATHEMATICAL WORKSPACE', formula: '∑  ∫  f(x)  π  √', accent: '#9b8cff'
   },
   '/graphing-calculator': {
     title: 'Online Graphing Calculator | MathForge',
-    description: 'Plot mathematical functions, explore graphs, compare equations and investigate their behavior with the MathForge online graphing calculator.'
+    description: 'Plot mathematical functions, explore graphs, compare equations and investigate their behavior with the MathForge online graphing calculator.',
+    eyebrow: 'GRAPHING CALCULATOR', formula: 'y = f(x)', accent: '#25c99a'
   },
   '/scientific-calculator': {
     title: 'Scientific Calculator Online | MathForge',
-    description: 'Calculate with trigonometry, logarithms, powers, roots and scientific functions using the MathForge online scientific calculator.'
+    description: 'Calculate with trigonometry, logarithms, powers, roots and scientific functions using the MathForge online scientific calculator.',
+    eyebrow: 'SCIENTIFIC CALCULATOR', formula: 'sin θ  ·  log(x)  ·  √x', accent: '#5eb6ed'
   },
   '/equation-solver': {
     title: 'Equation Solver | MathForge',
-    description: 'Solve mathematical equations with MathForge. Work through algebraic problems and understand the steps behind the solution.'
+    description: 'Solve mathematical equations with MathForge. Work through algebraic problems and understand the steps behind the solution.',
+    eyebrow: 'EQUATION SOLVER', formula: 'ax² + bx + c = 0', accent: '#f3a45c'
   },
   '/matrix-calculator': {
     title: 'Matrix Calculator | MathForge',
-    description: 'Perform matrix operations and explore linear algebra with the MathForge online matrix calculator.'
+    description: 'Perform matrix operations and explore linear algebra with the MathForge online matrix calculator.',
+    eyebrow: 'MATRIX CALCULATOR', formula: 'A · B = C', accent: '#9b8cff'
   },
   '/analysis-calculator': {
     title: 'Function Analysis Tools | MathForge',
-    description: 'Explore function behavior, graphs and mathematical analysis with the MathForge analysis workspace.'
+    description: 'Explore function behavior, graphs and mathematical analysis with the MathForge analysis workspace.',
+    eyebrow: 'FUNCTION ANALYSIS', formula: 'f′(x)  ·  lim  ·  ∫', accent: '#25c99a'
   },
   '/geometry-calculator': {
     title: 'Geometry Calculator | MathForge',
-    description: 'Explore geometry, shapes, measurements and mathematical relationships with MathForge geometry tools.'
+    description: 'Explore geometry, shapes, measurements and mathematical relationships with MathForge geometry tools.',
+    eyebrow: 'GEOMETRY WORKSPACE', formula: '△  πr²  ·  a² + b²', accent: '#f3a45c'
   },
   '/math-ai': {
     title: 'Math AI — Mathematics Assistant | MathForge',
-    description: 'Get step-by-step help with mathematical questions using MathForge Math AI, your mathematics learning assistant.'
+    description: 'Get step-by-step help with mathematical questions using MathForge Math AI, your mathematics learning assistant.',
+    eyebrow: 'MATH AI ASSISTANT', formula: 'Question → Steps → Solution', accent: '#5eb6ed'
   },
   '/learning-lab': {
     title: 'Math Learning Lab | MathForge',
-    description: 'Practice mathematics, explore learning activities and build problem-solving skills in the MathForge Learning Lab.'
+    description: 'Practice mathematics, explore learning activities and build problem-solving skills in the MathForge Learning Lab.',
+    eyebrow: 'LEARNING LAB', formula: 'Learn · Practice · Improve', accent: '#25c99a'
   },
   '/articles': {
     title: 'Mathematics Articles & Guides | MathForge',
-    description: 'Read mathematics articles, explanations and learning guides from MathForge.'
+    description: 'Read mathematics articles, explanations and learning guides from MathForge.',
+    eyebrow: 'MATHFORGE JOURNAL', formula: 'Ideas that shape mathematics', accent: '#9b8cff'
   }
 };
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
-}
 
 function socialPageForPath(pathname) {
   let route = pathname;
@@ -137,12 +153,48 @@ function socialPageForPath(pathname) {
   if (mount) route = route.slice(mount.length) || '/';
   if (route.length > 1) route = route.replace(/\/+$/, '');
   if (route.startsWith('/articles/')) {
-    return {
+    const articleId = route.slice('/articles/'.length);
+    const article = SOCIAL_ARTICLES[articleId];
+    return article ? { ...article, description: article.description + ' Read the article on MathForge.' } : {
       title: 'Mathematics Article | MathForge',
-      description: 'Explore this mathematics article on MathForge, with explanations and resources for learning mathematics.'
+      description: 'Explore this mathematics article on MathForge, with explanations and resources for learning mathematics.',
+      eyebrow: 'MATHFORGE JOURNAL', formula: 'Mathematics · Ideas · Discovery', accent: '#9b8cff'
     };
   }
   return SOCIAL_PAGES[route] || null;
+}
+
+function xmlEscape(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
+  })[char]);
+}
+
+function socialPreviewSvg(page) {
+  const title = xmlEscape(page.title);
+  const description = xmlEscape(page.description);
+  const eyebrow = xmlEscape(page.eyebrow || 'MATHFORGE');
+  const formula = xmlEscape(page.formula || 'Mathematics · Made clearer');
+  const accent = /^#[0-9a-f]{6}$/i.test(page.accent || '') ? page.accent : '#9b8cff';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080b10"/><stop offset="1" stop-color="#151a24"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".26"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#ffffff" stroke-opacity=".055"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1010" cy="170" r="360" fill="url(#glow)"/>
+  <rect x="64" y="62" width="1072" height="506" rx="28" fill="#0d121a" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".12"/>
+  <rect x="96" y="104" width="7" height="42" rx="4" fill="${accent}"/>
+  <text x="126" y="133" fill="${accent}" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="4">${eyebrow}</text>
+  <text x="96" y="238" fill="#f3f5f8" font-family="Arial,sans-serif" font-size="53" font-weight="700">${title}</text>
+  <foreignObject x="98" y="274" width="850" height="105"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#aeb8c6;font:24px/1.5 Arial,sans-serif">${description}</div></foreignObject>
+  <rect x="96" y="425" width="1008" height="92" rx="16" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".09"/>
+  <text x="132" y="485" fill="#e8eaf0" font-family="Arial,sans-serif" font-size="34" font-weight="600">${formula}</text>
+  <text x="96" y="548" fill="#7f8a9b" font-family="Arial,sans-serif" font-size="19" letter-spacing="3">MATHFORGE</text>
+  <circle cx="1060" cy="125" r="28" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".8"/>
+  <path d="M1048 137V113l12 14 12-14v24" fill="none" stroke="#f0f2f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 }
 
 function socialHtml(html, pathname) {
@@ -150,12 +202,14 @@ function socialHtml(html, pathname) {
   if (!page) return html;
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
-  const canonical = 'https://mathforge.hexora.ir' + (pathname.startsWith('/app2') ? '/app2' : '/app') +
-    (pathname.replace(/^\/app2?/, '').replace(/\/+$/, '') || '/') ;
+  const publicPath = pathname.startsWith('/app2') ? '/app2' : '/app';
+  const routePart = pathname.replace(/^\/app2?/, '').replace(/\/+$/, '') || '/';
+  const canonical = 'https://mathforge.hexora.ir' + publicPath + routePart;
+  const imageUrl = 'https://mathforge.hexora.ir' + publicPath + '/social-preview' + routePart.replace(/[^a-zA-Z0-9/_-]/g, '') + '.svg';
   const setTag = (source, attribute, key, content) => {
     const tag = new RegExp('<meta\\s+' + attribute + '="' + key + '"[^>]*>', 'i');
     const replacement = '<meta ' + attribute + '="' + key + '" content="' + content + '" />';
-    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\n  </head>');
+    return tag.test(source) ? source.replace(tag, replacement) : source.replace('</head>', '    ' + replacement + '\\n  </head>');
   };
   let output = html.replace(/<title>[^<]*<\/title>/i, '<title>' + title + '</title>');
   output = setTag(output, 'name', 'description', description);
@@ -168,18 +222,23 @@ function socialHtml(html, pathname) {
   output = output.replace(/\s*<meta\s+property="og:image(?::[^"]+)?"[^>]*>/gi, '');
   output = output.replace(/\s*<meta\s+name="twitter:image"[^>]*>/gi, '');
   const imageTags = [
-    '<meta property="og:image" content="' + SOCIAL_IMAGE + '" />',
-    '<meta property="og:image:secure_url" content="' + SOCIAL_IMAGE + '" />',
-    '<meta property="og:image:type" content="image/png" />',
-    '<meta property="og:image:width" content="512" />',
-    '<meta property="og:image:height" content="512" />',
-    '<meta property="og:image:alt" content="MathForge — mathematical tools and learning workspace" />',
-    '<meta name="twitter:image" content="' + SOCIAL_IMAGE + '" />'
+    '<meta property="og:image" content="' + imageUrl + '" />',
+    '<meta property="og:image:secure_url" content="' + imageUrl + '" />',
+    '<meta property="og:image:type" content="image/svg+xml" />',
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="' + title + '" />',
+    '<meta name="twitter:image" content="' + imageUrl + '" />'
   ].join('\n    ');
   output = output.replace('</head>', '    ' + imageTags + '\n  </head>');
   return output;
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
 
 function statFile(base) {
   let filePath = base;
@@ -342,6 +401,27 @@ function handle(req, res) {
     res.writeHead(308, { Location: pathname + '/', 'Cache-Control': 'no-store' });
     res.end();
     return;
+  }
+
+  if (pathname.includes('/social-preview')) {
+    const mount = MOUNT_PREFIXES.find((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+    const routePath = mount ? pathname.slice(mount.length) || '/' : pathname;
+    const match = routePath.match(/^\/social-preview(\/.*)\.svg$/);
+    if (match) {
+      const previewRoute = match[1] || '/';
+      const page = socialPageForPath(previewRoute);
+      if (!page) { sendError(res, 404, 'Preview not found'); return; }
+      const body = Buffer.from(socialPreviewSvg(page), 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Content-Length': body.length,
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      if (req.method === 'HEAD') res.end();
+      else res.end(body);
+      return;
+    }
   }
 
   const base = resolvePath(pathname);

@@ -880,3 +880,28 @@ math-field.mf-input:focus-within {
 @media (max-width: 420px) { .analysis-limit-grid { grid-template-columns: 1fr; } }
 
 .graph-selected-coords{position:absolute;top:14px;inset-inline-end:16px;z-index:8;padding:7px 12px;border:1px solid var(--accent);border-radius:9px;background:var(--surface);color:var(--text-primary);font:600 .82rem var(--font-mono);pointer-events:none}
+
+
+/* Phone layout: graph workspace becomes a natural vertical document. */
+@media (max-width: 620px) {
+  .calculator-page, .calculator-layout { width: 100%; max-width: 100%; }
+  .calculator-sidebar { gap: 12px; padding: 12px 10px 18px; }
+  .expr-panel, .analysis-panel, .geometry-panel, .graph-settings { padding: 13px; border-radius: 14px; }
+  .expr-panel-head { align-items: flex-start; flex-wrap: wrap; }
+  .graph-head { display: block; padding: 12px 12px 8px; }
+  .graph-title { font-size: 1.2rem; }
+  .graph-subtitle { font-size: .8rem; line-height: 1.5; }
+  .graph-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  .graph-toolbar button, .graph-toolbar .btn { min-height: 38px; }
+  .graph-stage { width: 100%; min-height: clamp(300px, 68vw, 420px); height: min(68vh, 520px); }
+  .calculator-graph { min-width: 0; width: 100%; }
+  .expr-row { padding: 10px; }
+  .expr-row-actions { gap: 4px; }
+  .geometry-modes { gap: 5px; }
+  .geo-btn { padding: 7px 9px; }
+}
+@media (max-width: 380px) {
+  .calculator-sidebar { padding-inline: 8px; }
+  .graph-head { padding-inline: 10px; }
+  .graph-stage { min-height: 280px; height: 58vh; }
+}

@@ -144,14 +144,18 @@ export default function Header() {
         </div>
 
         <nav className="menu-nav" aria-label={t('nav.menu')}>
-          {accountChecked && !account ? <div className="menu-auth-actions"> : account ? <Link to="/profile" className="menu-account-link" onClick={() => setMenuOpen(false)}>
-            <span className="menu-account-avatar">{(account.display_name || 'M').slice(0, 1).toUpperCase()}</span>
-            <span><strong>{account.display_name}</strong><small>{account.email}</small></span>
-          </Link> : null}
-          {false && <div className="menu-auth-actions">
-            <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
-            <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
-          </div>}
+          {accountChecked && !account && (
+            <div className="menu-auth-actions">
+              <Link to="/login" className="auth-nav-button" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
+              <Link to="/signup" className="auth-nav-button primary" onClick={() => setMenuOpen(false)}>{t('nav.signup')}</Link>
+            </div>
+          )}
+          {account && (
+            <Link to="/profile" className="menu-account-link" onClick={() => setMenuOpen(false)}>
+              <span className="menu-account-avatar">{(account.display_name || 'M').slice(0, 1).toUpperCase()}</span>
+              <span><strong>{account.display_name}</strong><small>{account.email}</small></span>
+            </Link>
+          )}
           {navItems.map((item) => (
             <Link
               key={item.key}
